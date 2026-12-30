@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 683" width="760" height="683" role="img" aria-labelledby="title desc" font-family="Inter, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+<title id="title">同样是 102，谁先卖出？</title><desc id="desc">甲先卖 2，乙后卖 3，甲加到 4 后重新排队。丙买 4 先拿走乙的 3，再拿甲的 1。撤掉甲的剩余 3，丁的 IOC 买单没有对手。</desc>
+<defs><marker id="head0" markerWidth="5" markerHeight="5" refX="4.5" refY="2.5" orient="auto"><path d="M0 0L5 2.5L0 5Z" fill="#096744"/></marker><marker id="head1" markerWidth="5" markerHeight="5" refX="4.5" refY="2.5" orient="auto"><path d="M0 0L5 2.5L0 5Z" fill="#903914"/></marker></defs>
+<rect x="1" y="1" width="758" height="681" fill="#f5faf7" stroke="#cbdcd3" stroke-width="1.6" rx="17"/>
+<rect x="29" y="26" width="9" height="24" fill="#096744" stroke="#096744" stroke-width="1.6" rx="2"/>
+<text x="50" y="47" text-anchor="start" font-size="18" font-weight="650" fill="#096744">撮合　/　价格与时间优先</text>
+<text x="728" y="47" text-anchor="end" font-size="15" font-weight="650" fill="#096744" font-family="ui-monospace,monospace">MATCHENGINE RAFT</text>
+<text x="28" y="91" text-anchor="start" font-size="29" font-weight="720" fill="#142b24">同样是 102，谁先卖出？</text>
+<text x="28" y="142" text-anchor="start" font-size="18" font-weight="650" fill="#42594f">有序输入</text>
+<text x="268" y="142" text-anchor="middle" font-size="18" font-weight="600" fill="#42594f">卖队列第一位</text>
+<text x="454" y="142" text-anchor="middle" font-size="18" font-weight="600" fill="#42594f">第二位</text>
+<text x="645" y="142" text-anchor="middle" font-size="18" font-weight="600" fill="#42594f">本步结果</text>
+<path d="M28 160L732 160" fill="none" stroke-width="1.6" stroke="#cbdcd3"/>
+<text x="28" y="203" text-anchor="start" font-size="16" font-weight="700" fill="#096744" font-family="ui-monospace,monospace">01</text>
+<text x="61" y="203" text-anchor="start" font-size="18" font-weight="600" fill="#142b24">甲卖 2</text>
+<rect x="183" y="171" width="169" height="50" fill="#bff4d9" stroke="#142b24" stroke-width="1.6" rx="7"/>
+<text x="267.5" y="203" text-anchor="middle" font-size="18" font-weight="600" fill="#142b24">甲　#1　余 2</text>
+<rect x="368" y="171" width="169" height="50" fill="#ffffff" stroke="#cbdcd3" stroke-width="1.6" rx="7"/>
+<text x="452.5" y="203" text-anchor="middle" font-size="18" font-weight="600" fill="#42594f">空</text>
+<text x="645" y="203" text-anchor="middle" font-size="18" font-weight="500" fill="#142b24">无成交</text>
+<path d="M28 232L732 232" fill="none" stroke-width="1.6" stroke="#cbdcd3"/>
+<text x="28" y="275" text-anchor="start" font-size="16" font-weight="700" fill="#096744" font-family="ui-monospace,monospace">02</text>
+<text x="61" y="275" text-anchor="start" font-size="18" font-weight="600" fill="#142b24">乙卖 3</text>
+<rect x="183" y="243" width="169" height="50" fill="#bff4d9" stroke="#142b24" stroke-width="1.6" rx="7"/>
+<text x="267.5" y="275" text-anchor="middle" font-size="18" font-weight="600" fill="#142b24">甲　#1　余 2</text>
+<rect x="368" y="243" width="169" height="50" fill="#d5e7ff" stroke="#142b24" stroke-width="1.6" rx="7"/>
+<text x="452.5" y="275" text-anchor="middle" font-size="18" font-weight="600" fill="#142b24">乙　#2　余 3</text>
+<text x="645" y="275" text-anchor="middle" font-size="18" font-weight="500" fill="#142b24">无成交</text>
+<path d="M28 304L732 304" fill="none" stroke-width="1.6" stroke="#cbdcd3"/>
+<text x="28" y="347" text-anchor="start" font-size="16" font-weight="700" fill="#096744" font-family="ui-monospace,monospace">03</text>
+<text x="61" y="347" text-anchor="start" font-size="18" font-weight="600" fill="#142b24">甲加到 4</text>
+<rect x="183" y="315" width="169" height="50" fill="#d5e7ff" stroke="#142b24" stroke-width="1.6" rx="7"/>
+<text x="267.5" y="347" text-anchor="middle" font-size="18" font-weight="600" fill="#142b24">乙　#2　余 3</text>
+<rect x="368" y="315" width="169" height="50" fill="#bff4d9" stroke="#142b24" stroke-width="1.6" rx="7"/>
+<text x="452.5" y="347" text-anchor="middle" font-size="18" font-weight="600" fill="#142b24">甲　#3　余 4</text>
+<text x="645" y="347" text-anchor="middle" font-size="18" font-weight="500" fill="#142b24">甲排到后面</text>
+<path d="M28 376L732 376" fill="none" stroke-width="1.6" stroke="#cbdcd3"/>
+<text x="28" y="419" text-anchor="start" font-size="16" font-weight="700" fill="#096744" font-family="ui-monospace,monospace">04</text>
+<text x="61" y="419" text-anchor="start" font-size="18" font-weight="600" fill="#142b24">丙买 4</text>
+<rect x="183" y="387" width="169" height="50" fill="#bff4d9" stroke="#142b24" stroke-width="1.6" rx="7"/>
+<text x="267.5" y="419" text-anchor="middle" font-size="18" font-weight="600" fill="#142b24">甲　#3　余 3</text>
+<rect x="368" y="387" width="169" height="50" fill="#ffffff" stroke="#cbdcd3" stroke-width="1.6" rx="7"/>
+<text x="452.5" y="419" text-anchor="middle" font-size="18" font-weight="600" fill="#42594f">空</text>
+<text x="645" y="419" text-anchor="middle" font-size="18" font-weight="700" fill="#096744">乙 3 ＋ 甲 1</text>
+<path d="M28 448L732 448" fill="none" stroke-width="1.6" stroke="#cbdcd3"/>
+<text x="28" y="491" text-anchor="start" font-size="16" font-weight="700" fill="#096744" font-family="ui-monospace,monospace">05</text>
+<text x="61" y="491" text-anchor="start" font-size="18" font-weight="600" fill="#142b24">撤甲 #3</text>
+<rect x="183" y="459" width="169" height="50" fill="#ffffff" stroke="#cbdcd3" stroke-width="1.6" rx="7"/>
+<text x="267.5" y="491" text-anchor="middle" font-size="18" font-weight="600" fill="#42594f">空</text>
+<rect x="368" y="459" width="169" height="50" fill="#ffffff" stroke="#cbdcd3" stroke-width="1.6" rx="7"/>
+<text x="452.5" y="491" text-anchor="middle" font-size="18" font-weight="600" fill="#42594f">空</text>
+<text x="645" y="491" text-anchor="middle" font-size="18" font-weight="500" fill="#142b24">撤余 3</text>
+<path d="M28 520L732 520" fill="none" stroke-width="1.6" stroke="#cbdcd3"/>
+<text x="28" y="563" text-anchor="start" font-size="16" font-weight="700" fill="#096744" font-family="ui-monospace,monospace">06</text>
+<text x="61" y="563" text-anchor="start" font-size="18" font-weight="600" fill="#142b24">丁买 1</text>
+<rect x="183" y="531" width="169" height="50" fill="#ffffff" stroke="#cbdcd3" stroke-width="1.6" rx="7"/>
+<text x="267.5" y="563" text-anchor="middle" font-size="18" font-weight="600" fill="#42594f">空</text>
+<rect x="368" y="531" width="169" height="50" fill="#ffffff" stroke="#cbdcd3" stroke-width="1.6" rx="7"/>
+<text x="452.5" y="563" text-anchor="middle" font-size="18" font-weight="600" fill="#42594f">空</text>
+<text x="645" y="563" text-anchor="middle" font-size="18" font-weight="500" fill="#142b24">IOC 撤 1</text>
+<path d="M28 624L732 624" fill="none" stroke-width="1.6" stroke="#cbdcd3"/>
+<text x="32" y="660" text-anchor="start" font-size="17" font-weight="550" fill="#42594f">编号是引擎分配的排队身份。甲同价加量后换成 3 号，撤单也要跟着换。</text>
+</svg>

@@ -1,0 +1,147 @@
+<!doctype html>
+<!-- 由 build.mjs 从同名讲义生成。请编辑 Markdown。 -->
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>平掉三分之一，可用多了 30，究竟赚了多少？ · 交易系统课</title><link rel="stylesheet" href="../../assets/learn.css"><noscript><style>#menu,.complete,.jump-scene,.player,.meter,.term-filter,.path-tools,.path-stage,.path-dots,.policy-work,.policy-footer,.review-tools,#review-note,.check-question>button,a[href="#draft"],.lab-ui{display:none!important}.hero .wrap{grid-template-columns:1fr}.no-script{font-size:15px;line-height:1.7;padding-block:12px}.no-script a{text-decoration:underline}</style></noscript></head>
+<body data-root="../../" data-id="P3.3"><a class="skip" href="#main">跳至正文</a><header class="top"><div class="wrap"><a class="brand" href="../../learning_roadmap.html"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M2 4H18V9H2ZM10 12H26V17H10ZM2 20H18V25H2Z" fill="currentColor"/></svg>交易系统课</a><nav class="sections" aria-label="本页导航"><a href="#main">原理</a><a href="#lab">实验</a><a href="#quiz">练习</a><a href="#sources">源码</a></nav><a class="md" aria-label="查看本页 Markdown 讲义" href="03_reduce.md">MD</a><button type="button" id="menu" aria-haspopup="dialog"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 5h16M2 10h16M2 15h16" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>目录</button></div><div id="read"></div></header>
+<noscript><p class="no-script wrap">当前可阅读讲义、步骤表和源码。播放动画和交互实验需要启用 JavaScript。<a href="../../learning_roadmap.html#route">查找课程</a>　<a href="../../design/workbook.md">纸笔设计手册</a></p></noscript><section class="hero" id="top"><div class="wrap"><div class="intro"><a class="eyebrow" href="../../learning_roadmap.html#P3">永续　/　仓位的完整生命周期</a><h1>平掉三分之一，可用多了 30，究竟赚了多少？</h1><p>小林用 60 保证金建立 +3，平均价为 100，钱包可用 440。现在卖出 1 枚，实际成交价 110。忽略费用和资金费，为什么可用变成 470，但本次的盈利记录只有 10？</p><div class="module-pips" aria-label="模块内课程"><span>P3.3</span><a href="01_split.html" aria-label="P3.1 同一笔卖出为什么既能平多，又能开空？" title="同一笔卖出为什么既能平多，又能开空？"></a><a href="02_entry.html" aria-label="P3.2 先买 2 枚 99，再买 1 枚 102，均价为什么不是 100.5？" title="先买 2 枚 99，再买 1 枚 102，均价为什么不是 100.5？"></a><a href="03_reduce.html" aria-label="P3.3 平掉三分之一，可用多了 30，究竟赚了多少？" title="平掉三分之一，可用多了 30，究竟赚了多少？" aria-current="page"></a><a href="04_dust.html" aria-label="P3.4 最后一份仓位平完了，为什么还会剩一分钱？" title="最后一份仓位平完了，为什么还会剩一分钱？"></a><a href="05_flip.html" aria-label="P3.5 从多 3 翻成空 2，哪部分盈亏应该结清？" title="从多 3 翻成空 2，哪部分盈亏应该结清？"></a><a href="06_better_sell.html" aria-label="P3.6 空头卖到了更高价格，为什么反而要补保证金？" title="空头卖到了更高价格，为什么反而要补保证金？"></a><a href="07_reduce_only.html" aria-label="P3.7 仓位只有 3，为什么不能同时挂两张卖 2 的只减仓？" title="仓位只有 3，为什么不能同时挂两张卖 2 的只减仓？"></a><a href="08_resize.html" aria-label="P3.8 只剩 2 枚待成交，改单为什么不能照抄最初的 101？" title="只剩 2 枚待成交，改单为什么不能照抄最初的 101？"></a><a href="09_late_fill.html" aria-label="P3.9 已经显示已取消，还会补记更早的成交吗？" title="已经显示已取消，还会补记更早的成交吗？"></a><a href="10_projection.html" aria-label="P3.10 两笔成交分别都不超量，放进同一页为什么失败？" title="两笔成交分别都不超量，放进同一页为什么失败？"></a><a href="11_interest.html" aria-label="P3.11 两个人各开 3 枚，这个项目的持仓统计为什么增加 6？" title="两个人各开 3 枚，这个项目的持仓统计为什么增加 6？"></a><a href="12_perp_desk.html" aria-label="P3.12 永续实训，七步把 500 变成一份可核验的流水" title="永续实训，七步把 500 变成一份可核验的流水"></a></div></div><section class="player" data-scene="margin" data-frames="[[&quot;动作&quot;,&quot;钱包可用&quot;,&quot;仓位抵押&quot;,&quot;本次实现&quot;,&quot;读图&quot;],[&quot;平仓之前&quot;,&quot;440&quot;,&quot;60&quot;,&quot;0&quot;,&quot;原仓 +3，入场 100。&quot;],[&quot;释放一份抵押&quot;,&quot;460&quot;,&quot;40&quot;,&quot;0&quot;,&quot;这 20 的方向是从占用转回可用。&quot;],[&quot;确认价差&quot;,&quot;470&quot;,&quot;40&quot;,&quot;10&quot;,&quot;盈利才使记账总余额从 500 涨到 510。&quot;],[&quot;后续标记变成 95&quot;,&quot;470&quot;,&quot;40&quot;,&quot;10&quot;,&quot;新浮亏为 10，过去平掉的那一份盈利仍为 10。&quot;]]" aria-label="分步动画"><div class="stage"></div><div class="caption" aria-live="polite"></div><div class="controls"><button type="button" class="play">播放</button><button type="button" class="back" aria-label="上一步">←</button><span class="dots"></span><button type="button" class="next" aria-label="下一步">→</button><select class="speed" aria-label="动画速度"><option value="0.7">0.7×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></div></section></div></section>
+<main id="main"><div class="reading wrap"><aside><a class="backlink" href="../../learning_roadmap.html#P3">仓位的完整生命周期</a><nav aria-label="章节定位"><a href="#topic-1">拆开退还本金与实现收益</a><a href="#topic-2">给 30 的变化贴上两张标签</a><a href="#topic-3">亏损时可用也可能增加</a><a href="#topic-4">为什么剩余仓位不能重新按 110 入场？</a><a href="#quiz">自检与设计练习</a><a href="#sources">源码核对</a></nav><div class="meter"><span>课程进度</span><span class="progress-text"></span><progress aria-label="全课程已学完课数" max="200" value="0"></progress></div></aside><article><h2 id="topic-1">拆开退还本金与实现收益</h2><p>同一份净仓只有一笔当前保证金，部分关闭时按关闭量占原绝对数量的比例释放。60 × 1 ÷ 3 = 20。这是从占用转回可用，钱包两栏相加没有变化。随后确认价格收益，（110 − 100）× 1 = 10。账本把这 10 加到可用，在清算科目登记反向变动。</p><p>剩余仓位 +2、入场 100、保证金 40。可用 470 加已占用 40 等于 510，和原来 500 相比只多 10。如果标记价格也恰好是 110，剩下还有浮盈 20，含浮盈的整体权益是 530。这三组数字分别解释了「可继续使用」「已经记账」「按当前参考估值」。</p><h2 id="topic-2">给 30 的变化贴上两张标签</h2><button class="jump-scene" type="button">回到页首逐步播放 ↑</button><div class="table"><table><thead><tr><th scope="col">动作</th><th scope="col">钱包可用</th><th scope="col">仓位抵押</th><th scope="col">本次实现</th><th scope="col">读图</th></tr></thead><tbody><tr><td data-label="动作">平仓之前</td><td data-label="钱包可用">440</td><td data-label="仓位抵押">60</td><td data-label="本次实现">0</td><td data-label="读图">原仓 +3，入场 100。</td></tr><tr><td data-label="动作">释放一份抵押</td><td data-label="钱包可用">460</td><td data-label="仓位抵押">40</td><td data-label="本次实现">0</td><td data-label="读图">这 20 的方向是从占用转回可用。</td></tr><tr><td data-label="动作">确认价差</td><td data-label="钱包可用">470</td><td data-label="仓位抵押">40</td><td data-label="本次实现">10</td><td data-label="读图">盈利才使记账总余额从 500 涨到 510。</td></tr><tr><td data-label="动作">后续标记变成 95</td><td data-label="钱包可用">470</td><td data-label="仓位抵押">40</td><td data-label="本次实现">10</td><td data-label="读图">新浮亏为 10，过去平掉的那一份盈利仍为 10。</td></tr></tbody></table></div><section class="lab" id="lab" data-lab="reducePos"><div class="lab-intro"><strong>动手试一试</strong>　改为按 90 平 1 枚，再按 110 平 2 枚。对照空头的镜像结果。切换标记价，找出哪些字段永远不受后来报价影响。</div><div class="lab-ui"></div></section><h2 id="topic-3">亏损时可用也可能增加</h2><p>如果只卖 1 枚、成交 90，释放仍是 20，价差损失 10。可用从 440 到 450，上升了 10。已占用从 60 降至 40，钱包合计 490。只看「可用增加」这一条通知，就会把亏损的交易当成赚钱的交易。</p><p>空头平仓方向反过来。原来 −3，按 90 买回 1 枚，收益是（100 − 90）× 1 = 10。释放比例和多头完全相同。若有交易费用单独扣，有资金费先把旧仓应计金额结算到保证金，再用结算后的金额计算释放比例。</p><h2 id="topic-4">为什么剩余仓位不能重新按 110 入场？</h2><p>用户只把一份多头卖给了对手，另外两份从未退出。把入场改成 110 会抹掉原本留在这两份里的 20 浮盈。采用平均成本时，减少但未翻向的部分沿用旧入场，才能让平仓前后总收益连得上。</p><h2 id="quiz">自检与设计练习</h2><details class="quiz"><summary>标记 110 时先平一枚，再按相同价格把其余两枚也平掉，合计收益会变吗？</summary><div class="answer"><p>忽略费用、舍入和资金费，第一次实现 10，第二次实现 20，总共 30，与一次全平相同。</p></div></details><details class="quiz"><summary>成交后查询到累计已实现为 25，这是否与本笔 10 矛盾？</summary><div class="answer"><p>未必。要确认字段统计范围，可能此前还有 15 已经实现。用前后累计值求本次差额，同时把费用和资金费的独立记录分开。</p></div></details><nav class="related" aria-label="关联课程"><strong>对应的源码走读</strong><a href="../90_source/10_flip.html"><b>R3.10</b><span>一笔卖两枚，为什么既实现盈利又产生新空仓？</span></a></nav><h2 id="sources">源码核对</h2><details class="proof"><summary>退出价差与保留均价<small>perp_ledger/src/state.rs 4371–4392</small></summary><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/perp_ledger/src/state.rs#L4371-L4392" data-path="perp_ledger/src/state.rs" data-hash="#L4371-L4392">退出价差与保留均价</a><small>perp_ledger/src/state.rs 4371–4392</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>4368</i><span class="rs-text">            .and_then(|decision_id| <span class="rs-keyword">self</span>.decisions.get(&amp;decision_id))</span></span>
+<span class="line"><i>4369</i><span class="rs-text">            .filter(|decision| decision.trigger_kind == TriggerKind::Liquidate)</span></span>
+<span class="line"><i>4370</i><span class="rs-text">            .cloned();</span></span>
+<span class="line marked"><i>4371</i><span class="rs-text">        <span class="rs-keyword">let</span> pnl_at = |close_price: Fixed| {</span></span>
+<span class="line marked"><i>4372</i><span class="rs-text">            <span class="rs-keyword">if</span> close_qty &gt; Fixed::ZERO {</span></span>
+<span class="line marked"><i>4373</i><span class="rs-text">                <span class="rs-keyword">if</span> old.size.raw() &gt; 0 {</span></span>
+<span class="line marked"><i>4374</i><span class="rs-text">                    (close_price - old.entry_price) * close_qty</span></span>
+<span class="line marked"><i>4375</i><span class="rs-text">                } <span class="rs-keyword">else</span> {</span></span>
+<span class="line marked"><i>4376</i><span class="rs-text">                    (old.entry_price - close_price) * close_qty</span></span>
+<span class="line marked"><i>4377</i><span class="rs-text">                }</span></span>
+<span class="line marked"><i>4378</i><span class="rs-text">            } <span class="rs-keyword">else</span> {</span></span>
+<span class="line marked"><i>4379</i><span class="rs-text">                Fixed::ZERO</span></span>
+<span class="line marked"><i>4380</i><span class="rs-text">            }</span></span>
+<span class="line marked"><i>4381</i><span class="rs-text">        };</span></span>
+<span class="line marked"><i>4382</i><span class="rs-text">        <span class="rs-keyword">let</span> actual_realized = pnl_at(price);</span></span>
+<span class="line marked"><i>4383</i><span class="rs-text">        <span class="rs-keyword">let</span> entry_price = <span class="rs-keyword">if</span> new_size == Fixed::ZERO {</span></span>
+<span class="line marked"><i>4384</i><span class="rs-text">            Fixed::ZERO</span></span>
+<span class="line marked"><i>4385</i><span class="rs-text">        } <span class="rs-keyword">else</span> <span class="rs-keyword">if</span> close_qty == old_abs &amp;&amp; open_qty &gt; Fixed::ZERO {</span></span>
+<span class="line marked"><i>4386</i><span class="rs-text">            price</span></span>
+<span class="line marked"><i>4387</i><span class="rs-text">        } <span class="rs-keyword">else</span> <span class="rs-keyword">if</span> close_qty == Fixed::ZERO &amp;&amp; open_qty &gt; Fixed::ZERO {</span></span>
+<span class="line marked"><i>4388</i><span class="rs-text">            <span class="rs-keyword">let</span> old_notional = old.entry_price * old_abs;</span></span>
+<span class="line marked"><i>4389</i><span class="rs-text">            (old_notional + price * open_qty) / new_abs</span></span>
+<span class="line marked"><i>4390</i><span class="rs-text">        } <span class="rs-keyword">else</span> {</span></span>
+<span class="line marked"><i>4391</i><span class="rs-text">            old.entry_price</span></span>
+<span class="line marked"><i>4392</i><span class="rs-text">        };</span></span>
+<span class="line"><i>4393</i><span class="rs-text">        <span class="rs-keyword">let</span> margin_after_funding = <span class="rs-keyword">if</span> accrued_funding != Fixed::ZERO {</span></span>
+<span class="line"><i>4394</i><span class="rs-text">            <span class="rs-keyword">self</span>.settle_funding_margin(user, instrument, current_funding, accrued_funding)</span></span>
+<span class="line"><i>4395</i><span class="rs-text">        } <span class="rs-keyword">else</span> {</span></span></code></pre></div></details><details class="proof"><summary>资金费之后释放抵押<small>perp_ledger/src/state.rs 4393–4409</small></summary><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/perp_ledger/src/state.rs#L4393-L4409" data-path="perp_ledger/src/state.rs" data-hash="#L4393-L4409">资金费之后释放抵押</a><small>perp_ledger/src/state.rs 4393–4409</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>4390</i><span class="rs-text">        } <span class="rs-keyword">else</span> {</span></span>
+<span class="line"><i>4391</i><span class="rs-text">            old.entry_price</span></span>
+<span class="line"><i>4392</i><span class="rs-text">        };</span></span>
+<span class="line marked"><i>4393</i><span class="rs-text">        <span class="rs-keyword">let</span> margin_after_funding = <span class="rs-keyword">if</span> accrued_funding != Fixed::ZERO {</span></span>
+<span class="line marked"><i>4394</i><span class="rs-text">            <span class="rs-keyword">self</span>.settle_funding_margin(user, instrument, current_funding, accrued_funding)</span></span>
+<span class="line marked"><i>4395</i><span class="rs-text">        } <span class="rs-keyword">else</span> {</span></span>
+<span class="line marked"><i>4396</i><span class="rs-text">            old.margin</span></span>
+<span class="line marked"><i>4397</i><span class="rs-text">        };</span></span>
+<span class="line marked"><i>4398</i><span class="rs-text">        <span class="rs-keyword">let</span> released_margin = <span class="rs-keyword">if</span> close_qty &gt; Fixed::ZERO &amp;&amp; old_abs &gt; Fixed::ZERO {</span></span>
+<span class="line marked"><i>4399</i><span class="rs-text">            <span class="rs-keyword">if</span> new_size == Fixed::ZERO {</span></span>
+<span class="line marked"><i>4400</i><span class="rs-text">                <span class="rs-comment">// A full close releases the whole claim. The proportional</span></span></span>
+<span class="line marked"><i>4401</i><span class="rs-text">                <span class="rs-comment">// division below can lose low digits and leave unclaimed dust</span></span></span>
+<span class="line marked"><i>4402</i><span class="rs-text">                <span class="rs-comment">// in `held` (caught by `validate`).</span></span></span>
+<span class="line marked"><i>4403</i><span class="rs-text">                margin_after_funding</span></span>
+<span class="line marked"><i>4404</i><span class="rs-text">            } <span class="rs-keyword">else</span> {</span></span>
+<span class="line marked"><i>4405</i><span class="rs-text">                margin_after_funding * close_qty / old_abs</span></span>
+<span class="line marked"><i>4406</i><span class="rs-text">            }</span></span>
+<span class="line marked"><i>4407</i><span class="rs-text">        } <span class="rs-keyword">else</span> {</span></span>
+<span class="line marked"><i>4408</i><span class="rs-text">            Fixed::ZERO</span></span>
+<span class="line marked"><i>4409</i><span class="rs-text">        };</span></span>
+<span class="line"><i>4410</i><span class="rs-text">        <span class="rs-comment">// A liquidation closes the position at its current equity: the</span></span></span>
+<span class="line"><i>4411</i><span class="rs-text">        <span class="rs-comment">// released margin is exactly the equity at the current bankruptcy</span></span></span>
+<span class="line"><i>4412</i><span class="rs-text">        <span class="rs-comment">// price, including funding settled between the decision and the fill.</span></span></span></code></pre></div></details><details class="proof"><summary>抵押回到可用<small>perp_ledger/src/state.rs 4691–4697</small></summary><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/perp_ledger/src/state.rs#L4691-L4697" data-path="perp_ledger/src/state.rs" data-hash="#L4691-L4697">抵押回到可用</a><small>perp_ledger/src/state.rs 4691–4697</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>4688</i><span class="rs-text">            .available += amount;</span></span>
+<span class="line"><i>4689</i><span class="rs-text">    }</span></span>
+<span class="line"><i>4690</i><span class="rs-text"></span></span>
+<span class="line marked"><i>4691</i><span class="rs-text">    <span class="rs-keyword">fn</span> release_position_margin(&amp;<span class="rs-keyword">mut</span> <span class="rs-keyword">self</span>, user: UserId, asset: AssetId, amount: Fixed) {</span></span>
+<span class="line marked"><i>4692</i><span class="rs-text">        <span class="rs-keyword">if</span> amount &lt;= Fixed::ZERO {</span></span>
+<span class="line marked"><i>4693</i><span class="rs-text">            <span class="rs-keyword">return</span>;</span></span>
+<span class="line marked"><i>4694</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>4695</i><span class="rs-text">        <span class="rs-keyword">self</span>.user_available(user, asset).available += amount;</span></span>
+<span class="line marked"><i>4696</i><span class="rs-text">        <span class="rs-keyword">self</span>.user_held(user, asset).held -= amount;</span></span>
+<span class="line marked"><i>4697</i><span class="rs-text">    }</span></span>
+<span class="line"><i>4698</i><span class="rs-text"></span></span>
+<span class="line"><i>4699</i><span class="rs-text">    <span class="rs-keyword">pub</span> <span class="rs-keyword">fn</span> position_risk(</span></span>
+<span class="line"><i>4700</i><span class="rs-text">        &amp;<span class="rs-keyword">self</span>,</span></span></code></pre></div></details><details class="proof"><summary>清算科目的反向记录<small>perp_ledger/src/state.rs 6279–6288</small></summary><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/perp_ledger/src/state.rs#L6279-L6288" data-path="perp_ledger/src/state.rs" data-hash="#L6279-L6288">清算科目的反向记录</a><small>perp_ledger/src/state.rs 6279–6288</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>6276</i><span class="rs-text">        new_margin</span></span>
+<span class="line"><i>6277</i><span class="rs-text">    }</span></span>
+<span class="line"><i>6278</i><span class="rs-text"></span></span>
+<span class="line marked"><i>6279</i><span class="rs-text">    <span class="rs-keyword">fn</span> settle_pnl(&amp;<span class="rs-keyword">mut</span> <span class="rs-keyword">self</span>, user: UserId, asset: AssetId, pnl: Fixed) {</span></span>
+<span class="line marked"><i>6280</i><span class="rs-text">        <span class="rs-keyword">if</span> pnl == Fixed::ZERO {</span></span>
+<span class="line marked"><i>6281</i><span class="rs-text">            <span class="rs-keyword">return</span>;</span></span>
+<span class="line marked"><i>6282</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>6283</i><span class="rs-text">        <span class="rs-keyword">self</span>.user_available(user, asset).available += pnl;</span></span>
+<span class="line marked"><i>6284</i><span class="rs-text">        <span class="rs-keyword">self</span>.accounts</span></span>
+<span class="line marked"><i>6285</i><span class="rs-text">            .entry(AccountKey::clearing(asset))</span></span>
+<span class="line marked"><i>6286</i><span class="rs-text">            .or_default()</span></span>
+<span class="line marked"><i>6287</i><span class="rs-text">            .available -= pnl;</span></span>
+<span class="line marked"><i>6288</i><span class="rs-text">    }</span></span>
+<span class="line"><i>6289</i><span class="rs-text"></span></span>
+<span class="line"><i>6290</i><span class="rs-text">    <span class="rs-keyword">fn</span> record_seen_fill(&amp;<span class="rs-keyword">mut</span> <span class="rs-keyword">self</span>, key: FillKey) {</span></span>
+<span class="line"><i>6291</i><span class="rs-text">        <span class="rs-keyword">self</span>.record_seen_fill_to(key, MAX_SEEN_FILLS);</span></span></code></pre></div></details><details class="proof"><summary>部分平仓测试<small>perp_ledger/src/state/tests.rs 2969–3028</small></summary><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/perp_ledger/src/state/tests.rs#L2969-L3028" data-path="perp_ledger/src/state/tests.rs" data-hash="#L2969-L3028">部分平仓测试</a><small>perp_ledger/src/state/tests.rs 2969–3028</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>2966</i><span class="rs-text">}</span></span>
+<span class="line"><i>2967</i><span class="rs-text"></span></span>
+<span class="line"><i>2968</i><span class="rs-text">#[test]</span></span>
+<span class="line marked"><i>2969</i><span class="rs-text"><span class="rs-keyword">fn</span> partial_close_releases_proportional_margin_and_realizes_pnl() {</span></span>
+<span class="line marked"><i>2970</i><span class="rs-text">    <span class="rs-keyword">let</span> <span class="rs-keyword">mut</span> state = two_user_state();</span></span>
+<span class="line marked"><i>2971</i><span class="rs-text">    assert!(</span></span>
+<span class="line marked"><i>2972</i><span class="rs-text">        state</span></span>
+<span class="line marked"><i>2973</i><span class="rs-text">            .apply(&amp;place(10, 7, OrderSide::Buy, 100, 2, 10, <span class="rs-keyword">false</span>, 12, 20))</span></span>
+<span class="line marked"><i>2974</i><span class="rs-text">            .is_ok()</span></span>
+<span class="line marked"><i>2975</i><span class="rs-text">    );</span></span>
+<span class="line marked"><i>2976</i><span class="rs-text">    assert!(</span></span>
+<span class="line marked"><i>2977</i><span class="rs-text">        state</span></span>
+<span class="line marked"><i>2978</i><span class="rs-text">            .apply(&amp;place(20, 8, OrderSide::Sell, 100, 2, 10, <span class="rs-keyword">false</span>, 22, 20))</span></span>
+<span class="line marked"><i>2979</i><span class="rs-text">            .is_ok()</span></span>
+<span class="line marked"><i>2980</i><span class="rs-text">    );</span></span>
+<span class="line marked"><i>2981</i><span class="rs-text">    assert!(state.apply(&amp;bind(10, 1)).is_ok());</span></span>
+<span class="line marked"><i>2982</i><span class="rs-text">    assert!(state.apply(&amp;bind(20, 2)).is_ok());</span></span>
+<span class="line marked"><i>2983</i><span class="rs-text">    assert!(</span></span>
+<span class="line marked"><i>2984</i><span class="rs-text">        state</span></span>
+<span class="line marked"><i>2985</i><span class="rs-text">            .apply(&amp;PerpCommand::ApplyPerpEvents {</span></span>
+<span class="line marked"><i>2986</i><span class="rs-text">                target: 1,</span></span>
+<span class="line marked"><i>2987</i><span class="rs-text">                engine_id: 1,</span></span>
+<span class="line marked"><i>2988</i><span class="rs-text">                events: std::sync::Arc::new(vec![fill(1, 1, 2, OrderSide::Buy, 100, 2)]),</span></span>
+<span class="line marked"><i>2989</i><span class="rs-text">            })</span></span>
+<span class="line marked"><i>2990</i><span class="rs-text">            .is_ok()</span></span>
+<span class="line marked"><i>2991</i><span class="rs-text">    );</span></span>
+<span class="line marked"><i>2992</i><span class="rs-text">    assert_eq!(</span></span>
+<span class="line marked"><i>2993</i><span class="rs-text">        state.position_view(7, 1).unwrap().position.margin,</span></span>
+<span class="line marked"><i>2994</i><span class="rs-text">        Fixed::from_units(20)</span></span>
+<span class="line marked"><i>2995</i><span class="rs-text">    );</span></span>
+<span class="line marked"><i>2996</i><span class="rs-text"></span></span>
+<span class="line marked"><i>2997</i><span class="rs-text">    assert!(</span></span>
+<span class="line marked"><i>2998</i><span class="rs-text">        state</span></span>
+<span class="line marked"><i>2999</i><span class="rs-text">            .apply(&amp;place(30, 7, OrderSide::Sell, 110, 1, 10, <span class="rs-keyword">true</span>, 32, 10))</span></span>
+<span class="line marked"><i>3000</i><span class="rs-text">            .is_ok()</span></span>
+<span class="line marked"><i>3001</i><span class="rs-text">    );</span></span>
+<span class="line marked"><i>3002</i><span class="rs-text">    assert!(</span></span>
+<span class="line marked"><i>3003</i><span class="rs-text">        state</span></span>
+<span class="line marked"><i>3004</i><span class="rs-text">            .apply(&amp;place(40, 8, OrderSide::Buy, 110, 1, 10, <span class="rs-keyword">true</span>, 42, 10))</span></span>
+<span class="line marked"><i>3005</i><span class="rs-text">            .is_ok()</span></span>
+<span class="line marked"><i>3006</i><span class="rs-text">    );</span></span>
+<span class="line marked"><i>3007</i><span class="rs-text">    assert!(state.apply(&amp;bind(30, 3)).is_ok());</span></span>
+<span class="line marked"><i>3008</i><span class="rs-text">    assert!(state.apply(&amp;bind(40, 4)).is_ok());</span></span>
+<span class="line marked"><i>3009</i><span class="rs-text">    assert!(</span></span>
+<span class="line marked"><i>3010</i><span class="rs-text">        state</span></span>
+<span class="line marked"><i>3011</i><span class="rs-text">            .apply(&amp;PerpCommand::ApplyPerpEvents {</span></span>
+<span class="line marked"><i>3012</i><span class="rs-text">                target: 1,</span></span>
+<span class="line marked"><i>3013</i><span class="rs-text">                engine_id: 1,</span></span>
+<span class="line marked"><i>3014</i><span class="rs-text">                events: std::sync::Arc::new(vec![fill(2, 3, 4, OrderSide::Sell, 110, 1)]),</span></span>
+<span class="line marked"><i>3015</i><span class="rs-text">            })</span></span>
+<span class="line marked"><i>3016</i><span class="rs-text">            .is_ok()</span></span>
+<span class="line marked"><i>3017</i><span class="rs-text">    );</span></span>
+<span class="line marked"><i>3018</i><span class="rs-text">    <span class="rs-keyword">let</span> partial = state.position_view(7, 1).unwrap().position;</span></span>
+<span class="line marked"><i>3019</i><span class="rs-text">    assert_eq!(partial.size, Fixed::from_units(1));</span></span>
+<span class="line marked"><i>3020</i><span class="rs-text">    assert_eq!(partial.margin, Fixed::from_units(10));</span></span>
+<span class="line marked"><i>3021</i><span class="rs-text">    assert_eq!(partial.entry_price, Fixed::from_units(100));</span></span>
+<span class="line marked"><i>3022</i><span class="rs-text">    assert_eq!(partial.realized_pnl, Fixed::from_units(10));</span></span>
+<span class="line marked"><i>3023</i><span class="rs-text">    assert_eq!(state.available(7, 2), Fixed::from_units(1_000));</span></span>
+<span class="line marked"><i>3024</i><span class="rs-text">    assert_eq!(state.held(7, 2), Fixed::from_units(10));</span></span>
+<span class="line marked"><i>3025</i><span class="rs-text"></span></span>
+<span class="line marked"><i>3026</i><span class="rs-text">    assert!(</span></span>
+<span class="line marked"><i>3027</i><span class="rs-text">        state</span></span>
+<span class="line marked"><i>3028</i><span class="rs-text">            .apply(&amp;place(50, 7, OrderSide::Sell, 90, 1, 10, <span class="rs-keyword">true</span>, 52, 10))</span></span>
+<span class="line"><i>3029</i><span class="rs-text">            .is_ok()</span></span>
+<span class="line"><i>3030</i><span class="rs-text">    );</span></span>
+<span class="line"><i>3031</i><span class="rs-text">    assert!(</span></span></code></pre></div></details><button class="complete" aria-pressed="false" type="button">标记学完</button></article></div></main><nav class="bottom" aria-label="前后课程"><div class="wrap"><a class="previous" href="02_entry.html"><small>← 上一课</small>P3.2　先买 2 枚 99，再买 1 枚 102，均价为什么不是 100.5？</a><a class="forward" href="04_dust.html"><small>下一课 →</small>P3.4　最后一份仓位平完了，为什么还会剩一分钱？</a></div></nav><footer><div class="wrap"><span>Matchengine Raft　/　494d439　·　教学演算</span><a href="#top">回到顶部 ↑</a></div></footer><dialog id="drawer" aria-label="搜索课程"><div class="drawer-head"><div><h2>全部课程</h2><small id="progress">共 200 课</small></div><button type="button" id="close" aria-label="关闭目录">×</button></div><div class="drawer-modes"><button type="button" id="by-course" aria-pressed="true">搜课程</button><button type="button" id="by-term" aria-pressed="false">查术语</button><a href="../../glossary.html">词典</a><a href="../../replay.html">逐笔调试</a></div><input type="search" id="search" placeholder="搜索课名、术语、函数或编号" aria-label="搜索课名、术语、函数或编号"><div id="results"></div></dialog><script src="../../assets/catalog.js"></script><script src="../../assets/terms.js"></script><script src="../../assets/models.js"></script><script src="../../assets/desks.js"></script><script src="../../assets/labs.js"></script><script src="../../assets/studio.js"></script><script src="../../assets/scenes.js"></script><script src="../../assets/reader.js"></script><script src="../../assets/learn.js"></script></body></html>

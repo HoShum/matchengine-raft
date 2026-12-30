@@ -1,0 +1,176 @@
+<!doctype html>
+<!-- 由 build.mjs 从同名讲义生成。请编辑 Markdown。 -->
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>市价单没填价格，系统凭什么先冻结 309.33？ · 交易系统课</title><link rel="stylesheet" href="../../assets/learn.css"><noscript><style>#menu,.complete,.jump-scene,.player,.meter,.term-filter,.path-tools,.path-stage,.path-dots,.policy-work,.policy-footer,.review-tools,#review-note,.check-question>button,a[href="#draft"],.lab-ui{display:none!important}.hero .wrap{grid-template-columns:1fr}.no-script{font-size:15px;line-height:1.7;padding-block:12px}.no-script a{text-decoration:underline}</style></noscript></head>
+<body data-root="../../" data-id="S2.3"><a class="skip" href="#main">跳至正文</a><header class="top"><div class="wrap"><a class="brand" href="../../learning_roadmap.html"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M2 4H18V9H2ZM10 12H26V17H10ZM2 20H18V25H2Z" fill="currentColor"/></svg>交易系统课</a><nav class="sections" aria-label="本页导航"><a href="#main">原理</a><a href="#lab">实验</a><a href="#quiz">练习</a><a href="#sources">源码</a></nav><a class="md" aria-label="查看本页 Markdown 讲义" href="03_protection.md">MD</a><button type="button" id="menu" aria-haspopup="dialog"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 5h16M2 10h16M2 15h16" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>目录</button></div><div id="read"></div></header>
+<noscript><p class="no-script wrap">当前可阅读讲义、步骤表和源码。播放动画和交互实验需要启用 JavaScript。<a href="../../learning_roadmap.html#route">查找课程</a>　<a href="../../design/workbook.md">纸笔设计手册</a></p></noscript><section class="hero" id="top"><div class="wrap"><div class="intro"><a class="eyebrow" href="../../learning_roadmap.html#S2">现货　/　从票据到持久意图</a><h1>市价单没填价格，系统凭什么先冻结 309.33？</h1><p>小林现在要市价买 3 枚。卖盘 100 有 1 枚，103 有 2 枚，最近一次成交却是 98。若只按 98 留钱，连当前盘口的 306 都支付不了。下单台需要另找一个估算依据。</p><div class="module-pips" aria-label="模块内课程"><span>S2.3</span><a href="01_preflight.html" aria-label="S2.1 用户点买入之前，哪一层该先说「不行」？" title="用户点买入之前，哪一层该先说「不行」？"></a><a href="02_freeze.html" aria-label="S2.2 限价买 3 枚，为什么有时要留 306.31？" title="限价买 3 枚，为什么有时要留 306.31？"></a><a href="03_protection.html" aria-label="S2.3 市价单没填价格，系统凭什么先冻结 309.33？" title="市价单没填价格，系统凭什么先冻结 309.33？" aria-current="page"></a><a href="04_intent.html" aria-label="S2.4 冻结、订单、发件箱，为什么必须一起写？" title="冻结、订单、发件箱，为什么必须一起写？"></a><a href="05_receipt.html" aria-label="S2.5 返回 202 后，前端下一次应该查什么？" title="返回 202 后，前端下一次应该查什么？"></a><a href="06_keys.html" aria-label="S2.6 订单改过价之后，第一次请求的重试还算原单吗？" title="订单改过价之后，第一次请求的重试还算原单吗？"></a></div></div><section class="player" data-scene="depth" data-frames="[[&quot;动作&quot;,&quot;剩余需求&quot;,&quot;已见最差价&quot;,&quot;预留估计&quot;,&quot;读图&quot;],[&quot;看第一档&quot;,&quot;2&quot;,&quot;100&quot;,&quot;待定&quot;,&quot;一枚不足以覆盖全部委托。&quot;],[&quot;看第二档&quot;,&quot;0&quot;,&quot;103&quot;,&quot;309&quot;,&quot;按 3 × 103 形成初步估值。&quot;],[&quot;加保护缓冲&quot;,&quot;0&quot;,&quot;103.103&quot;,&quot;309.309&quot;,&quot;103 的千分之一是 0.103，大于一个 0.01 刻度。&quot;],[&quot;对齐价格&quot;,&quot;0&quot;,&quot;103.11&quot;,&quot;309.33&quot;,&quot;保护价向上对齐，再乘 3。本例不另计支付币费用。&quot;]]" aria-label="分步动画"><div class="stage"></div><div class="caption" aria-live="polite"></div><div class="controls"><button type="button" class="play">播放</button><button type="button" class="back" aria-label="上一步">←</button><span class="dots"></span><button type="button" class="next" aria-label="下一步">→</button><select class="speed" aria-label="动画速度"><option value="0.7">0.7×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></div></section></div></section>
+<main id="main"><div class="reading wrap"><aside><a class="backlink" href="../../learning_roadmap.html#S2">从票据到持久意图</a><nav aria-label="章节定位"><a href="#topic-1">模拟走到最后一档</a><a href="#topic-2">按最小价格变动 0.01 计算</a><a href="#topic-3">异常输入时还能不能估？</a><a href="#topic-4">保护价为什么没有阻止 105 的成交？</a><a href="#quiz">自检与设计练习</a><a href="#sources">源码核对</a></nav><div class="meter"><span>课程进度</span><span class="progress-text"></span><progress aria-label="全课程已学完课数" max="200" value="0"></progress></div></aside><article><h2 id="topic-1">模拟走到最后一档</h2><p>首先取得对手方向的正价、正量档位，按买家从低到高、卖家从高到低排列。只在纸上扣需求，不改实际订单簿。碰到 100 的 1 枚，还差 2。碰到 103 的 2 枚，需求满足。于是本次能扫到的最差可见价格为 103，三枚全部按该价估，先得到 309。</p><p>为什么不直接使用 1 × 100 + 2 × 103 = 306？这是此刻无竞争时的估算成交额。若第一档在下单途中被别人抢走，用最差档估整笔能多留一些余地，但仍然不能保证最终足够。</p><h2 id="topic-2">按最小价格变动 0.01 计算</h2><button class="jump-scene" type="button">回到页首逐步播放 ↑</button><div class="table"><table><thead><tr><th scope="col">动作</th><th scope="col">剩余需求</th><th scope="col">已见最差价</th><th scope="col">预留估计</th><th scope="col">读图</th></tr></thead><tbody><tr><td data-label="动作">看第一档</td><td data-label="剩余需求">2</td><td data-label="已见最差价">100</td><td data-label="预留估计">待定</td><td data-label="读图">一枚不足以覆盖全部委托。</td></tr><tr><td data-label="动作">看第二档</td><td data-label="剩余需求">0</td><td data-label="已见最差价">103</td><td data-label="预留估计">309</td><td data-label="读图">按 3 × 103 形成初步估值。</td></tr><tr><td data-label="动作">加保护缓冲</td><td data-label="剩余需求">0</td><td data-label="已见最差价">103.103</td><td data-label="预留估计">309.309</td><td data-label="读图">103 的千分之一是 0.103，大于一个 0.01 刻度。</td></tr><tr><td data-label="动作">对齐价格</td><td data-label="剩余需求">0</td><td data-label="已见最差价">103.11</td><td data-label="预留估计">309.33</td><td data-label="读图">保护价向上对齐，再乘 3。本例不另计支付币费用。</td></tr></tbody></table></div><section class="lab" id="lab" data-lab="protect"><div class="lab-intro"><strong>动手试一试</strong>　把 tick 改成 1，观察最小缓冲如何变化。再把卖盘设为空，依次保留和移除最近成交价。</div><div class="lab-ui"></div></section><h2 id="topic-3">异常输入时还能不能估？</h2><p>项目对普通基础数量市价单读取一定范围内的盘口深度，这条路径取到 200 档。走完可见列表仍然不够时，参考是最后一档可见价格。没有有效对手档时尝试使用正的最新成交价。两者都没有时，不能假设价格为零。缺少可用参考的账本下单要报错。</p><p>缓冲取参考价的 10 个基点与一个价格刻度中的较大值，加到参考价上，再向上对齐到价格刻度。注意这是项目用于<strong>计算预留参考</strong>的函数。卖出方向改变取哪一侧、怎样排序。不要把同一个加法误读为卖家承诺的最低成交价。普通现货卖方主要预留的是 X 数量。</p><h2 id="topic-4">保护价为什么没有阻止 105 的成交？</h2><p>假设收到订单前，低价卖单都被撤掉，当前只有 105。普通市价买单传给引擎的执行语义没有限价。若真的在 105 吃完 3 枚，实际 315，和预留差 5.67。现货账本会尝试从可用部分补足。若不足，消费会遇到资金缺口，不能假装这笔成交没发生。希望严格控制单价时应在订单类型里表达边界。</p><h2 id="quiz">自检与设计练习</h2><details class="quiz"><summary>最差价 100，tick 为 1，保护参考是多少？</summary><div class="answer"><p>10 个基点只给出 0.1，低于一个价格刻度，取 1。加上去得到 101，已经落在整数刻度。</p></div></details><details class="quiz"><summary>为什么普通限价单没填有效价格时不能也回退到最新成交价？</summary><div class="answer"><p>限价代表用户给出的确定边界。替用户猜价会改变授权条款。市价单需要的是记账估算，普通限价单需要明确输入，二者不能混为一件事。</p></div></details><nav class="related" aria-label="关联课程"><strong>对应的源码走读</strong><a href="../90_source/02_freeze.html"><b>R2.2</b><span>一张没填价格的市价单，谁替账本补了参考价？</span></a></nav><h2 id="sources">源码核对</h2><details class="proof"><summary>读取盘口与最近成交<small>order_system/src/state.rs 5990–6025</small></summary><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/order_system/src/state.rs#L5990-L6025" data-path="order_system/src/state.rs" data-hash="#L5990-L6025">读取盘口与最近成交</a><small>order_system/src/state.rs 5990–6025</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>5987</i><span class="rs-text">    <span class="rs-comment">/// own to size the hold: a plain market order. Priced limits, stop-limits</span></span></span>
+<span class="line"><i>5988</i><span class="rs-text">    <span class="rs-comment">/// and stop-markets derive their notional from the order price or trigger.</span></span></span>
+<span class="line"><i>5989</i><span class="rs-text">    <span class="rs-keyword">fn</span> needs_market_reference(order: &amp;Order) -&gt; bool {</span></span>
+<span class="line marked"><i>5990</i><span class="rs-text">        order.live == OrderType::Market</span></span>
+<span class="line marked"><i>5991</i><span class="rs-text">            &amp;&amp; order.price &lt;= Fixed::ZERO</span></span>
+<span class="line marked"><i>5992</i><span class="rs-text">            &amp;&amp; order.stop_price &lt;= Fixed::ZERO</span></span>
+<span class="line marked"><i>5993</i><span class="rs-text">    }</span></span>
+<span class="line marked"><i>5994</i><span class="rs-text"></span></span>
+<span class="line marked"><i>5995</i><span class="rs-text">    <span class="rs-comment">/// Reference price used to size a ledger hold. A base-volume market order</span></span></span>
+<span class="line marked"><i>5996</i><span class="rs-text">    <span class="rs-comment">/// reserves the worst visible level it can sweep plus a protection buffer;</span></span></span>
+<span class="line marked"><i>5997</i><span class="rs-text">    <span class="rs-comment">/// the last trade alone can be far below the next fill. Limit/stop tickets</span></span></span>
+<span class="line marked"><i>5998</i><span class="rs-text">    <span class="rs-comment">/// keep their own price, and the last trade remains the fallback when the</span></span></span>
+<span class="line marked"><i>5999</i><span class="rs-text">    <span class="rs-comment">/// book side is empty.</span></span></span>
+<span class="line marked"><i>6000</i><span class="rs-text">    <span class="rs-keyword">async</span> <span class="rs-keyword">fn</span> market_reference_price(</span></span>
+<span class="line marked"><i>6001</i><span class="rs-text">        &amp;<span class="rs-keyword">self</span>,</span></span>
+<span class="line marked"><i>6002</i><span class="rs-text">        order: &amp;Order,</span></span>
+<span class="line marked"><i>6003</i><span class="rs-text">        symbol: &amp;SymbolConfig,</span></span>
+<span class="line marked"><i>6004</i><span class="rs-text">    ) -&gt; Result&lt;Option&lt;Fixed&gt;, ApiError&gt; {</span></span>
+<span class="line marked"><i>6005</i><span class="rs-text">        <span class="rs-keyword">if</span> order.live != OrderType::Market</span></span>
+<span class="line marked"><i>6006</i><span class="rs-text">            || order.price &gt; Fixed::ZERO</span></span>
+<span class="line marked"><i>6007</i><span class="rs-text">            || order.stop_price &gt; Fixed::ZERO</span></span>
+<span class="line marked"><i>6008</i><span class="rs-text">        {</span></span>
+<span class="line marked"><i>6009</i><span class="rs-text">            <span class="rs-keyword">return</span> <span class="rs-keyword">self</span>.read_optional_fixed(<span class="rs-literal">&quot;orderbook_last_trade_price&quot;</span>).<span class="rs-keyword">await</span>;</span></span>
+<span class="line marked"><i>6010</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>6011</i><span class="rs-text">        <span class="rs-keyword">let</span> depth: BookDepth = <span class="rs-keyword">self</span>.read_json(<span class="rs-literal">&quot;orderbook_depth:200&quot;</span>).<span class="rs-keyword">await</span>?;</span></span>
+<span class="line marked"><i>6012</i><span class="rs-text">        <span class="rs-keyword">let</span> last_trade = <span class="rs-keyword">self</span></span></span>
+<span class="line marked"><i>6013</i><span class="rs-text">            .read_optional_fixed(<span class="rs-literal">&quot;orderbook_last_trade_price&quot;</span>)</span></span>
+<span class="line marked"><i>6014</i><span class="rs-text">            .<span class="rs-keyword">await</span>?;</span></span>
+<span class="line marked"><i>6015</i><span class="rs-text">        <span class="rs-keyword">let</span> levels = <span class="rs-keyword">match</span> order.side {</span></span>
+<span class="line marked"><i>6016</i><span class="rs-text">            OrderSide::Buy =&gt; &amp;depth.asks,</span></span>
+<span class="line marked"><i>6017</i><span class="rs-text">            OrderSide::Sell =&gt; &amp;depth.bids,</span></span>
+<span class="line marked"><i>6018</i><span class="rs-text">        };</span></span>
+<span class="line marked"><i>6019</i><span class="rs-text">        <span class="rs-keyword">Ok</span>(market_protection_price(</span></span>
+<span class="line marked"><i>6020</i><span class="rs-text">            order.side,</span></span>
+<span class="line marked"><i>6021</i><span class="rs-text">            order.open_volume(),</span></span>
+<span class="line marked"><i>6022</i><span class="rs-text">            levels,</span></span>
+<span class="line marked"><i>6023</i><span class="rs-text">            last_trade,</span></span>
+<span class="line marked"><i>6024</i><span class="rs-text">            symbol.price_tick,</span></span>
+<span class="line marked"><i>6025</i><span class="rs-text">        ))</span></span>
+<span class="line"><i>6026</i><span class="rs-text">    }</span></span>
+<span class="line"><i>6027</i><span class="rs-text"></span></span>
+<span class="line"><i>6028</i><span class="rs-text">    <span class="rs-keyword">fn</span> pending_order(</span></span></code></pre></div></details><details class="proof"><summary>保护参考的完整算法<small>order_system/src/freeze.rs 347–395</small></summary><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/order_system/src/freeze.rs#L347-L395" data-path="order_system/src/freeze.rs" data-hash="#L347-L395">保护参考的完整算法</a><small>order_system/src/freeze.rs 347–395</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>344</i><span class="rs-text"></span></span>
+<span class="line"><i>345</i><span class="rs-text"><span class="rs-comment">/// Market-order protection buffer: 10 bps above the worst visible level (or</span></span></span>
+<span class="line"><i>346</i><span class="rs-text"><span class="rs-comment">/// the last trade when the book side is empty).</span></span></span>
+<span class="line marked"><i>347</i><span class="rs-text"><span class="rs-keyword">pub</span> <span class="rs-keyword">const</span> MARKET_PROTECTION_BUFFER: Fixed = Fixed::from_raw(1_000_000_000_000_000);</span></span>
+<span class="line marked"><i>348</i><span class="rs-text"></span></span>
+<span class="line marked"><i>349</i><span class="rs-text"><span class="rs-comment">/// Worst visible price needed to fill `volume` on the order's book side, plus</span></span></span>
+<span class="line marked"><i>350</i><span class="rs-text"><span class="rs-comment">/// the protection buffer, rounded up to the price tick.</span></span></span>
+<span class="line marked"><i>351</i><span class="rs-text"><span class="rs-comment">///</span></span></span>
+<span class="line marked"><i>352</i><span class="rs-text"><span class="rs-comment">/// A base-volume market order has no engine-side spend cap, so the ledger hold</span></span></span>
+<span class="line marked"><i>353</i><span class="rs-text"><span class="rs-comment">/// must be sized from the depth the order can actually sweep rather than the</span></span></span>
+<span class="line marked"><i>354</i><span class="rs-text"><span class="rs-comment">/// last trade. If the visible side cannot cover `volume`, the worst level still</span></span></span>
+<span class="line marked"><i>355</i><span class="rs-text"><span class="rs-comment">/// bounds every fill the current book can produce; the unfilled remainder is</span></span></span>
+<span class="line marked"><i>356</i><span class="rs-text"><span class="rs-comment">/// cancelled by the engine. An empty side falls back to the last trade.</span></span></span>
+<span class="line marked"><i>357</i><span class="rs-text"><span class="rs-keyword">pub</span> <span class="rs-keyword">fn</span> market_protection_price(</span></span>
+<span class="line marked"><i>358</i><span class="rs-text">    side: OrderSide,</span></span>
+<span class="line marked"><i>359</i><span class="rs-text">    volume: Fixed,</span></span>
+<span class="line marked"><i>360</i><span class="rs-text">    levels: &amp;[DepthLevel],</span></span>
+<span class="line marked"><i>361</i><span class="rs-text">    last_trade: Option&lt;Fixed&gt;,</span></span>
+<span class="line marked"><i>362</i><span class="rs-text">    price_tick: Fixed,</span></span>
+<span class="line marked"><i>363</i><span class="rs-text">) -&gt; Option&lt;Fixed&gt; {</span></span>
+<span class="line marked"><i>364</i><span class="rs-text">    <span class="rs-keyword">let</span> <span class="rs-keyword">mut</span> levels: Vec&lt;DepthLevel&gt; = levels</span></span>
+<span class="line marked"><i>365</i><span class="rs-text">        .iter()</span></span>
+<span class="line marked"><i>366</i><span class="rs-text">        .copied()</span></span>
+<span class="line marked"><i>367</i><span class="rs-text">        .filter(|level| level.price &gt; Fixed::ZERO &amp;&amp; level.volume &gt; Fixed::ZERO)</span></span>
+<span class="line marked"><i>368</i><span class="rs-text">        .collect();</span></span>
+<span class="line marked"><i>369</i><span class="rs-text">    levels.sort_by(|a, b| <span class="rs-keyword">match</span> side {</span></span>
+<span class="line marked"><i>370</i><span class="rs-text">        OrderSide::Buy =&gt; a.price.cmp(&amp;b.price),</span></span>
+<span class="line marked"><i>371</i><span class="rs-text">        OrderSide::Sell =&gt; b.price.cmp(&amp;a.price),</span></span>
+<span class="line marked"><i>372</i><span class="rs-text">    });</span></span>
+<span class="line marked"><i>373</i><span class="rs-text"></span></span>
+<span class="line marked"><i>374</i><span class="rs-text">    <span class="rs-keyword">let</span> <span class="rs-keyword">mut</span> remaining = volume.max(Fixed::ZERO);</span></span>
+<span class="line marked"><i>375</i><span class="rs-text">    <span class="rs-keyword">let</span> <span class="rs-keyword">mut</span> reference = <span class="rs-keyword">None</span>;</span></span>
+<span class="line marked"><i>376</i><span class="rs-text">    <span class="rs-keyword">for</span> level <span class="rs-keyword">in</span> &amp;levels {</span></span>
+<span class="line marked"><i>377</i><span class="rs-text">        reference = <span class="rs-keyword">Some</span>(level.price);</span></span>
+<span class="line marked"><i>378</i><span class="rs-text">        remaining = remaining.checked_sub(level.volume).unwrap_or(Fixed::ZERO);</span></span>
+<span class="line marked"><i>379</i><span class="rs-text">        <span class="rs-keyword">if</span> remaining &lt;= Fixed::ZERO {</span></span>
+<span class="line marked"><i>380</i><span class="rs-text">            <span class="rs-keyword">break</span>;</span></span>
+<span class="line marked"><i>381</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>382</i><span class="rs-text">    }</span></span>
+<span class="line marked"><i>383</i><span class="rs-text">    <span class="rs-keyword">let</span> reference = reference</span></span>
+<span class="line marked"><i>384</i><span class="rs-text">        .or(last_trade)</span></span>
+<span class="line marked"><i>385</i><span class="rs-text">        .filter(|price| *price &gt; Fixed::ZERO)?;</span></span>
+<span class="line marked"><i>386</i><span class="rs-text">    <span class="rs-keyword">let</span> buffer = reference</span></span>
+<span class="line marked"><i>387</i><span class="rs-text">        .checked_mul(MARKET_PROTECTION_BUFFER)</span></span>
+<span class="line marked"><i>388</i><span class="rs-text">        .unwrap_or(Fixed::ZERO)</span></span>
+<span class="line marked"><i>389</i><span class="rs-text">        .max(price_tick.max(Fixed::ZERO));</span></span>
+<span class="line marked"><i>390</i><span class="rs-text">    <span class="rs-keyword">let</span> protected = reference.saturating_add(buffer);</span></span>
+<span class="line marked"><i>391</i><span class="rs-text">    <span class="rs-keyword">Some</span>(<span class="rs-keyword">if</span> price_tick &gt; Fixed::ZERO {</span></span>
+<span class="line marked"><i>392</i><span class="rs-text">        protected.ceil_to_multiple(price_tick)</span></span>
+<span class="line marked"><i>393</i><span class="rs-text">    } <span class="rs-keyword">else</span> {</span></span>
+<span class="line marked"><i>394</i><span class="rs-text">        protected</span></span>
+<span class="line marked"><i>395</i><span class="rs-text">    })</span></span>
+<span class="line"><i>396</i><span class="rs-text">}</span></span>
+<span class="line"><i>397</i><span class="rs-text"></span></span>
+<span class="line"><i>398</i><span class="rs-text"><span class="rs-comment">/// Whether the demo can model a linear perpetual for this symbol. The engine's</span></span></span></code></pre></div></details><details class="proof"><summary>最差档与空簿测试<small>order_system/src/freeze.rs 1138–1179</small></summary><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/order_system/src/freeze.rs#L1138-L1179" data-path="order_system/src/freeze.rs" data-hash="#L1138-L1179">最差档与空簿测试</a><small>order_system/src/freeze.rs 1138–1179</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>1135</i><span class="rs-text">    }</span></span>
+<span class="line"><i>1136</i><span class="rs-text"></span></span>
+<span class="line"><i>1137</i><span class="rs-text">    #[test]</span></span>
+<span class="line marked"><i>1138</i><span class="rs-text">    <span class="rs-keyword">fn</span> market_protection_uses_the_worst_level_the_volume_can_reach() {</span></span>
+<span class="line marked"><i>1139</i><span class="rs-text">        <span class="rs-keyword">let</span> asks = [level(<span class="rs-literal">&quot;1.1&quot;</span>, <span class="rs-literal">&quot;2&quot;</span>), level(<span class="rs-literal">&quot;1.111&quot;</span>, <span class="rs-literal">&quot;2&quot;</span>)];</span></span>
+<span class="line marked"><i>1140</i><span class="rs-text">        <span class="rs-comment">// Two units only need the first level; four units cross into the second.</span></span></span>
+<span class="line marked"><i>1141</i><span class="rs-text">        assert_eq!(</span></span>
+<span class="line marked"><i>1142</i><span class="rs-text">            <span class="rs-literal">&quot;1.1011&quot;</span>,</span></span>
+<span class="line marked"><i>1143</i><span class="rs-text">            market_protection_price(</span></span>
+<span class="line marked"><i>1144</i><span class="rs-text">                OrderSide::Buy,</span></span>
+<span class="line marked"><i>1145</i><span class="rs-text">                <span class="rs-literal">&quot;2&quot;</span>.parse().unwrap(),</span></span>
+<span class="line marked"><i>1146</i><span class="rs-text">                &amp;asks,</span></span>
+<span class="line marked"><i>1147</i><span class="rs-text">                <span class="rs-keyword">Some</span>(<span class="rs-literal">&quot;1.089&quot;</span>.parse().unwrap()),</span></span>
+<span class="line marked"><i>1148</i><span class="rs-text">                <span class="rs-literal">&quot;0.0001&quot;</span>.parse().unwrap(),</span></span>
+<span class="line marked"><i>1149</i><span class="rs-text">            )</span></span>
+<span class="line marked"><i>1150</i><span class="rs-text">            .unwrap()</span></span>
+<span class="line marked"><i>1151</i><span class="rs-text">            .to_string()</span></span>
+<span class="line marked"><i>1152</i><span class="rs-text">        );</span></span>
+<span class="line marked"><i>1153</i><span class="rs-text">        assert_eq!(</span></span>
+<span class="line marked"><i>1154</i><span class="rs-text">            <span class="rs-literal">&quot;1.1122&quot;</span>,</span></span>
+<span class="line marked"><i>1155</i><span class="rs-text">            market_protection_price(</span></span>
+<span class="line marked"><i>1156</i><span class="rs-text">                OrderSide::Buy,</span></span>
+<span class="line marked"><i>1157</i><span class="rs-text">                <span class="rs-literal">&quot;4&quot;</span>.parse().unwrap(),</span></span>
+<span class="line marked"><i>1158</i><span class="rs-text">                &amp;asks,</span></span>
+<span class="line marked"><i>1159</i><span class="rs-text">                <span class="rs-keyword">Some</span>(<span class="rs-literal">&quot;1.089&quot;</span>.parse().unwrap()),</span></span>
+<span class="line marked"><i>1160</i><span class="rs-text">                <span class="rs-literal">&quot;0.0001&quot;</span>.parse().unwrap(),</span></span>
+<span class="line marked"><i>1161</i><span class="rs-text">            )</span></span>
+<span class="line marked"><i>1162</i><span class="rs-text">            .unwrap()</span></span>
+<span class="line marked"><i>1163</i><span class="rs-text">            .to_string()</span></span>
+<span class="line marked"><i>1164</i><span class="rs-text">        );</span></span>
+<span class="line marked"><i>1165</i><span class="rs-text">    }</span></span>
+<span class="line marked"><i>1166</i><span class="rs-text"></span></span>
+<span class="line marked"><i>1167</i><span class="rs-text">    #[test]</span></span>
+<span class="line marked"><i>1168</i><span class="rs-text">    <span class="rs-keyword">fn</span> market_protection_falls_back_to_the_last_trade_and_sells_use_bids() {</span></span>
+<span class="line marked"><i>1169</i><span class="rs-text">        <span class="rs-keyword">let</span> tick: Fixed = <span class="rs-literal">&quot;0.0001&quot;</span>.parse().unwrap();</span></span>
+<span class="line marked"><i>1170</i><span class="rs-text">        <span class="rs-keyword">let</span> last: Fixed = <span class="rs-literal">&quot;1.089&quot;</span>.parse().unwrap();</span></span>
+<span class="line marked"><i>1171</i><span class="rs-text">        assert_eq!(</span></span>
+<span class="line marked"><i>1172</i><span class="rs-text">            <span class="rs-literal">&quot;1.0901&quot;</span>,</span></span>
+<span class="line marked"><i>1173</i><span class="rs-text">            market_protection_price(OrderSide::Buy, Fixed::from_units(4), &amp;[], <span class="rs-keyword">Some</span>(last), tick)</span></span>
+<span class="line marked"><i>1174</i><span class="rs-text">                .unwrap()</span></span>
+<span class="line marked"><i>1175</i><span class="rs-text">                .to_string()</span></span>
+<span class="line marked"><i>1176</i><span class="rs-text">        );</span></span>
+<span class="line marked"><i>1177</i><span class="rs-text">        <span class="rs-keyword">let</span> bids = [level(<span class="rs-literal">&quot;1.095&quot;</span>, <span class="rs-literal">&quot;1&quot;</span>), level(<span class="rs-literal">&quot;1.09&quot;</span>, <span class="rs-literal">&quot;5&quot;</span>)];</span></span>
+<span class="line marked"><i>1178</i><span class="rs-text">        assert_eq!(</span></span>
+<span class="line marked"><i>1179</i><span class="rs-text">            <span class="rs-literal">&quot;1.0911&quot;</span>,</span></span>
+<span class="line"><i>1180</i><span class="rs-text">            market_protection_price(</span></span>
+<span class="line"><i>1181</i><span class="rs-text">                OrderSide::Sell,</span></span>
+<span class="line"><i>1182</i><span class="rs-text">                <span class="rs-literal">&quot;4&quot;</span>.parse().unwrap(),</span></span></code></pre></div></details><details class="proof"><summary>超额后的补差<small>ledger/src/state.rs 2280–2302</small></summary><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/ledger/src/state.rs#L2280-L2302" data-path="ledger/src/state.rs" data-hash="#L2280-L2302">超额后的补差</a><small>ledger/src/state.rs 2280–2302</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>2277</i><span class="rs-text">            || buyer_hold.user != buyer.user</span></span>
+<span class="line"><i>2278</i><span class="rs-text">            || seller_hold.user != seller.user</span></span>
+<span class="line"><i>2279</i><span class="rs-text">            || buyer_hold.asset != buyer.quote_asset</span></span>
+<span class="line marked"><i>2280</i><span class="rs-text">            || seller_hold.asset != seller.base_asset</span></span>
+<span class="line marked"><i>2281</i><span class="rs-text">        {</span></span>
+<span class="line marked"><i>2282</i><span class="rs-text">            <span class="rs-keyword">return</span> <span class="rs-keyword">Err</span>(LedgerErrorCode::InsufficientHold);</span></span>
+<span class="line marked"><i>2283</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>2284</i><span class="rs-text">        <span class="rs-comment">// A market order has no engine-side spend cap, so a fill can exceed the</span></span></span>
+<span class="line marked"><i>2285</i><span class="rs-text">        <span class="rs-comment">// protection price it was reserved at. The fill has already executed;</span></span></span>
+<span class="line marked"><i>2286</i><span class="rs-text">        <span class="rs-comment">// fund the shortfall from the owner's available balance instead of</span></span></span>
+<span class="line marked"><i>2287</i><span class="rs-text">        <span class="rs-comment">// stalling ingestion. Only an unavailable balance is a hard rejection.</span></span></span>
+<span class="line marked"><i>2288</i><span class="rs-text">        <span class="rs-keyword">let</span> buyer_shortfall =</span></span>
+<span class="line marked"><i>2289</i><span class="rs-text">            hold_shortfall(buyer_hold.remaining, buyer.hold_amount, buyer_quote_debit);</span></span>
+<span class="line marked"><i>2290</i><span class="rs-text">        <span class="rs-keyword">let</span> seller_shortfall =</span></span>
+<span class="line marked"><i>2291</i><span class="rs-text">            hold_shortfall(seller_hold.remaining, seller.hold_amount, seller_base_debit);</span></span>
+<span class="line marked"><i>2292</i><span class="rs-text">        <span class="rs-keyword">if</span> (buyer_shortfall &gt; Fixed::ZERO</span></span>
+<span class="line marked"><i>2293</i><span class="rs-text">            &amp;&amp; <span class="rs-keyword">self</span>.available(buyer.user, buyer.quote_asset) &lt; buyer_shortfall)</span></span>
+<span class="line marked"><i>2294</i><span class="rs-text">            || (seller_shortfall &gt; Fixed::ZERO</span></span>
+<span class="line marked"><i>2295</i><span class="rs-text">                &amp;&amp; <span class="rs-keyword">self</span>.available(seller.user, seller.base_asset) &lt; seller_shortfall)</span></span>
+<span class="line marked"><i>2296</i><span class="rs-text">        {</span></span>
+<span class="line marked"><i>2297</i><span class="rs-text">            <span class="rs-keyword">return</span> <span class="rs-keyword">Err</span>(LedgerErrorCode::InsufficientHold);</span></span>
+<span class="line marked"><i>2298</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>2299</i><span class="rs-text">        <span class="rs-keyword">self</span>.fund_hold_shortfall(&amp;buyer, buyer.quote_asset, buyer_shortfall)?;</span></span>
+<span class="line marked"><i>2300</i><span class="rs-text">        <span class="rs-keyword">self</span>.fund_hold_shortfall(&amp;seller, seller.base_asset, seller_shortfall)?;</span></span>
+<span class="line marked"><i>2301</i><span class="rs-text"></span></span>
+<span class="line marked"><i>2302</i><span class="rs-text">        <span class="rs-comment">// Quote leg: buyer held -&gt; seller available + fee account.</span></span></span>
+<span class="line"><i>2303</i><span class="rs-text">        <span class="rs-keyword">self</span>.post(</span></span>
+<span class="line"><i>2304</i><span class="rs-text">            AccountOwner::User(buyer.user),</span></span>
+<span class="line"><i>2305</i><span class="rs-text">            buyer.quote_asset,</span></span></code></pre></div></details><button class="complete" aria-pressed="false" type="button">标记学完</button></article></div></main><nav class="bottom" aria-label="前后课程"><div class="wrap"><a class="previous" href="02_freeze.html"><small>← 上一课</small>S2.2　限价买 3 枚，为什么有时要留 306.31？</a><a class="forward" href="04_intent.html"><small>下一课 →</small>S2.4　冻结、订单、发件箱，为什么必须一起写？</a></div></nav><footer><div class="wrap"><span>Matchengine Raft　/　494d439　·　教学演算</span><a href="#top">回到顶部 ↑</a></div></footer><dialog id="drawer" aria-label="搜索课程"><div class="drawer-head"><div><h2>全部课程</h2><small id="progress">共 200 课</small></div><button type="button" id="close" aria-label="关闭目录">×</button></div><div class="drawer-modes"><button type="button" id="by-course" aria-pressed="true">搜课程</button><button type="button" id="by-term" aria-pressed="false">查术语</button><a href="../../glossary.html">词典</a><a href="../../replay.html">逐笔调试</a></div><input type="search" id="search" placeholder="搜索课名、术语、函数或编号" aria-label="搜索课名、术语、函数或编号"><div id="results"></div></dialog><script src="../../assets/catalog.js"></script><script src="../../assets/terms.js"></script><script src="../../assets/models.js"></script><script src="../../assets/desks.js"></script><script src="../../assets/labs.js"></script><script src="../../assets/studio.js"></script><script src="../../assets/scenes.js"></script><script src="../../assets/reader.js"></script><script src="../../assets/learn.js"></script></body></html>

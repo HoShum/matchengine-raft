@@ -1,0 +1,168 @@
+<!doctype html>
+<!-- 由 build.mjs 从同名讲义生成。请编辑 Markdown。 -->
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>把一笔买单放慢 · 交易系统课</title><link rel="stylesheet" href="assets/learn.css"><noscript><style>#menu,.complete,.jump-scene,.player,.meter,.term-filter,.path-tools,.path-stage,.path-dots,.policy-work,.policy-footer,.review-tools,#review-note,.check-question>button,a[href="#draft"],.lab-ui{display:none!important}.hero .wrap{grid-template-columns:1fr}.no-script{font-size:15px;line-height:1.7;padding-block:12px}.no-script a{text-decoration:underline}</style></noscript></head>
+<body data-root="" data-id="replay"><a class="skip" href="#main">跳至正文</a><header class="top"><div class="wrap"><a class="brand" href="learning_roadmap.html"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M2 4H18V9H2ZM10 12H26V17H10ZM2 20H18V25H2Z" fill="currentColor"/></svg>交易系统课</a><nav class="sections" aria-label="本页导航"><a href="#replay">推演订单</a><a href="#explain">手工核对</a><a href="#sources">源码</a><a href="learning_roadmap.html#route">全部课程</a></nav><a class="md" aria-label="查看本页 Markdown 讲义" href="replay.md">MD</a><button type="button" id="menu" aria-haspopup="dialog"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 5h16M2 10h16M2 15h16" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>目录</button></div><div id="read"></div></header>
+<noscript><p class="no-script wrap">当前可阅读讲义、步骤表和源码。播放动画和交互实验需要启用 JavaScript。<a href="learning_roadmap.html#route">查找课程</a>　<a href="design/workbook.md">纸笔设计手册</a></p></noscript><section class="hero" id="top"><div class="wrap"><div><a class="eyebrow" href="learning_roadmap.html">交易系统课　/　逐笔调试</a><h1>把一笔买单放慢</h1></div><p>先按下一步。每次只做一件事。看到引擎有成交后，停下来检查钱包。等到账本真的扣款，再指给同伴看，这两件事之间还缺哪一份证据。</p></div></section>
+<main id="main"><section class="wrap" id="replay" aria-label="跨服务调试台"></section><article class="overview" id="explain"><h2 id="topic-1">把第一笔订单分成 11 步</h2><p>假定是三张已经挂好的卖单。甲 2 枚单价 99，乙 1 枚单价 102，丙 4 枚单价 103。小林带 500 USDT，按最高 102 买 3 枚 X。把同样的剧本交给两个独立的市场跑两次。永续从空仓开始，逐仓、单向、5 倍，初始标记 100。暂不收取交易费和资金费。</p><div class="table"><table><thead><tr><th scope="col">步</th><th scope="col">谁做什么</th><th scope="col">引擎已成</th><th scope="col">现货可用 / 订单冻结</th><th scope="col">永续可用 / 订单预留 / 仓位抵押</th></tr></thead><tbody><tr><td data-label="步">1</td><td data-label="谁做什么">入口读懂票据</td><td data-label="引擎已成">0</td><td data-label="现货可用 / 订单冻结">500 / 0</td><td data-label="永续可用 / 订单预留 / 仓位抵押">500 / 0 / 0</td></tr><tr><td data-label="步">2</td><td data-label="谁做什么">账本受理</td><td data-label="引擎已成">0</td><td data-label="现货可用 / 订单冻结">194 / 306</td><td data-label="永续可用 / 订单预留 / 仓位抵押">438.8 / 61.2 / 0</td></tr><tr><td data-label="步">3</td><td data-label="谁做什么">投递员领取</td><td data-label="引擎已成">0</td><td data-label="现货可用 / 订单冻结">194 / 306</td><td data-label="永续可用 / 订单预留 / 仓位抵押">438.8 / 61.2 / 0</td></tr><tr><td data-label="步">4</td><td data-label="谁做什么">引擎找最优卖价</td><td data-label="引擎已成">0</td><td data-label="现货可用 / 订单冻结">194 / 306</td><td data-label="永续可用 / 订单预留 / 仓位抵押">438.8 / 61.2 / 0</td></tr><tr><td data-label="步">5</td><td data-label="谁做什么">先成交 2 × 99</td><td data-label="引擎已成">2</td><td data-label="现货可用 / 订单冻结">194 / 306</td><td data-label="永续可用 / 订单预留 / 仓位抵押">438.8 / 61.2 / 0</td></tr><tr><td data-label="步">6</td><td data-label="谁做什么">再成交 1 × 102</td><td data-label="引擎已成">3</td><td data-label="现货可用 / 订单冻结">194 / 306</td><td data-label="永续可用 / 订单预留 / 仓位抵押">438.8 / 61.2 / 0</td></tr><tr><td data-label="步">7</td><td data-label="谁做什么">发布两条成交记录</td><td data-label="引擎已成">3</td><td data-label="现货可用 / 订单冻结">194 / 306</td><td data-label="永续可用 / 订单预留 / 仓位抵押">438.8 / 61.2 / 0</td></tr><tr><td data-label="步">8</td><td data-label="谁做什么">业务单找到引擎序号</td><td data-label="引擎已成">3</td><td data-label="现货可用 / 订单冻结">194 / 306</td><td data-label="永续可用 / 订单预留 / 仓位抵押">438.8 / 61.2 / 0</td></tr><tr><td data-label="步">9</td><td data-label="谁做什么">账本处理甲</td><td data-label="引擎已成">3</td><td data-label="现货可用 / 订单冻结">194 / 108</td><td data-label="永续可用 / 订单预留 / 仓位抵押">438.8 / 21.6 / 39.6</td></tr><tr><td data-label="步">10</td><td data-label="谁做什么">账本处理乙并退余款</td><td data-label="引擎已成">3</td><td data-label="现货可用 / 订单冻结">200 / 0</td><td data-label="永续可用 / 订单预留 / 仓位抵押">440 / 0 / 60</td></tr><tr><td data-label="步">11</td><td data-label="谁做什么">核对双方及进度</td><td data-label="引擎已成">3</td><td data-label="现货可用 / 订单冻结">200 / 0</td><td data-label="永续可用 / 订单预留 / 仓位抵押">440 / 0 / 60</td></tr></tbody></table></div><p><strong>最容易看错的两处</strong>　第一，步骤 4 至 6 是一次引擎应用内部的慢镜头，不能在每个画面之间插入另一条外部命令。第二，这里让消费程序一次提交一条事件以展示资金变化。若整页一起提交，中途的钱包状态未必能从外部读到。</p><h2 id="topic-2">先走一遍，再改一个条件</h2><ol><li>把数量改成 4，限价仍为 102，选普通挂单。第三枚成交后买家还有多少预留？为什么申请撤单时不立刻退钱？</li><li>改成只要全成。市场只能给 3 枚，注意比较拒绝前后的三张卖单，以及已受理的余额何时恢复。</li><li>换到毕业案例 Y，执行 4 枚、限价 51。两张小票合计 147，余下 1 枚挂单后撤销。现货剩 353，独立的 5 倍永续钱包剩 470.6 可用和 29.4 仓位保证金。</li><li>选回执丢失。引擎已出现成交，账本还没有绑定。通过同一身份找回结果后，核对卖侧深度只减少过一次。</li><li>选重读整页。第一次消费已生效。对比重读前后一帧的余额、净仓、对手明细与游标，四项都不应再动。</li></ol><h2 id="topic-3">哪些是演算约定？</h2><p>只做整数限价买入，行情固定，无并发插队。GTC 和只挂单的余量在观察后由用户主动申请取消。演示一种收到取消事件再清理的次序，其他到达顺序见 <a href="perp/03_position/09_late_fill.html">永续迟到成交</a>。成交时的买方数量、金额和保证金按整数分计算，限价和数量均为整数，选项中的杠杆使本例整除。均价显示最多六位小数。正式代码使用 18 位定点表示。</p><p>例题假定用户身份、合约、费率、标记健康等其他检查均通过，永续有 5% 开仓价格带。丢回复案例假定提交记录仍在可安全恢复的窗口。演示号 K7 是一次买入的提交键，17 是产品业务单号，90 是目标内订单序号，42.0 是事件在这一条流里的位置。为了方便对比，重置时重复使用这组教学编号。真实市场应使用独立的请求身份与流标识。</p><h2 id="sources">源码核对</h2><details class="proof"><summary>两次实际扫单和撤余<small>docs/tutorial/tests/engine_examples.rs 19–49</small></summary><div class="codebox"><div><div class="code-meta"><a class="source-link" href="tests/engine_examples.rs#L19-L49" data-path="docs/tutorial/tests/engine_examples.rs" data-hash="#L19-L49">两次实际扫单和撤余</a><small>docs/tutorial/tests/engine_examples.rs 19–49</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>16</i><span class="rs-text"></span></span>
+<span class="line"><i>17</i><span class="rs-text">#[test]</span></span>
+<span class="line"><i>18</i><span class="rs-text"><span class="rs-keyword">fn</span> f1_and_d1_price_priority_and_residual() {</span></span>
+<span class="line marked"><i>19</i><span class="rs-text">    <span class="rs-keyword">for</span> (prices, limit, qty, expected, rest) <span class="rs-keyword">in</span> [</span></span>
+<span class="line marked"><i>20</i><span class="rs-text">        ([99, 102, 103], 102, 3, 300, 0),</span></span>
+<span class="line marked"><i>21</i><span class="rs-text">        ([48, 51, 52], 51, 4, 147, 1),</span></span>
+<span class="line marked"><i>22</i><span class="rs-text">    ] {</span></span>
+<span class="line marked"><i>23</i><span class="rs-text">        <span class="rs-keyword">let</span> <span class="rs-keyword">mut</span> book = OrderBook::new();</span></span>
+<span class="line marked"><i>24</i><span class="rs-text">        <span class="rs-keyword">let</span> <span class="rs-keyword">mut</span> sellers = vec![];</span></span>
+<span class="line marked"><i>25</i><span class="rs-text">        <span class="rs-keyword">for</span> (price, n) <span class="rs-keyword">in</span> prices.into_iter().zip([2, 1, 4]) {</span></span>
+<span class="line marked"><i>26</i><span class="rs-text">            <span class="rs-keyword">let</span> <span class="rs-keyword">mut</span> order = Order::new(Sell, price, n, 0);</span></span>
+<span class="line marked"><i>27</i><span class="rs-text">            book.execute_order(&amp;<span class="rs-keyword">mut</span> order);</span></span>
+<span class="line marked"><i>28</i><span class="rs-text">            sellers.push(order);</span></span>
+<span class="line marked"><i>29</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>30</i><span class="rs-text">        <span class="rs-keyword">let</span> <span class="rs-keyword">mut</span> buyer = Order::new(Buy, limit, qty, 0);</span></span>
+<span class="line marked"><i>31</i><span class="rs-text">        <span class="rs-keyword">let</span> o = book.execute_order(&amp;<span class="rs-keyword">mut</span> buyer);</span></span>
+<span class="line marked"><i>32</i><span class="rs-text">        assert_eq!(o.fills.len(), 2);</span></span>
+<span class="line marked"><i>33</i><span class="rs-text">        assert_eq!(o.fills[0].maker.sequence, sellers[0].sequence);</span></span>
+<span class="line marked"><i>34</i><span class="rs-text">        assert_eq!(o.fills[1].maker.sequence, sellers[1].sequence);</span></span>
+<span class="line marked"><i>35</i><span class="rs-text">        <span class="rs-keyword">let</span> money = o</span></span>
+<span class="line marked"><i>36</i><span class="rs-text">            .fills</span></span>
+<span class="line marked"><i>37</i><span class="rs-text">            .iter()</span></span>
+<span class="line marked"><i>38</i><span class="rs-text">            .map(|fill| fill.exact_notional().unwrap())</span></span>
+<span class="line marked"><i>39</i><span class="rs-text">            .fold(Fixed::ZERO, |a, b| a + b);</span></span>
+<span class="line marked"><i>40</i><span class="rs-text">        assert_eq!(money, Fixed::from(expected));</span></span>
+<span class="line marked"><i>41</i><span class="rs-text">        assert_eq!(o.resting, (rest &gt; 0).then_some(Fixed::from(rest)));</span></span>
+<span class="line marked"><i>42</i><span class="rs-text">        assert_eq!(book.resting_volume(&amp;sellers[2]), <span class="rs-keyword">Some</span>(Fixed::from(4)));</span></span>
+<span class="line marked"><i>43</i><span class="rs-text">        <span class="rs-keyword">if</span> rest &gt; 0 {</span></span>
+<span class="line marked"><i>44</i><span class="rs-text">            assert_eq!(</span></span>
+<span class="line marked"><i>45</i><span class="rs-text">                book.cancel(&amp;buyer).unwrap().open_volume(),</span></span>
+<span class="line marked"><i>46</i><span class="rs-text">                Fixed::from(rest)</span></span>
+<span class="line marked"><i>47</i><span class="rs-text">            );</span></span>
+<span class="line marked"><i>48</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>49</i><span class="rs-text">        assert!(book.bids.is_empty());</span></span>
+<span class="line"><i>50</i><span class="rs-text">    }</span></span>
+<span class="line"><i>51</i><span class="rs-text">}</span></span>
+<span class="line"><i>52</i><span class="rs-text"></span></span></code></pre></div></details><details class="proof"><summary>现货真实成交转事件及重放<small>docs/tutorial/tests/spot_examples.rs 97–135</small></summary><div class="codebox"><div><div class="code-meta"><a class="source-link" href="tests/spot_examples.rs#L97-L135" data-path="docs/tutorial/tests/spot_examples.rs" data-hash="#L97-L135">现货真实成交转事件及重放</a><small>docs/tutorial/tests/spot_examples.rs 97–135</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>94</i><span class="rs-text">                engine_sequence: order.sequence,</span></span>
+<span class="line"><i>95</i><span class="rs-text">            },</span></span>
+<span class="line"><i>96</i><span class="rs-text">        );</span></span>
+<span class="line marked"><i>97</i><span class="rs-text">        stream.extend(MatchEvent::for_place(</span></span>
+<span class="line marked"><i>98</i><span class="rs-text">            index as u64 + 1,</span></span>
+<span class="line marked"><i>99</i><span class="rs-text">            &amp;order,</span></span>
+<span class="line marked"><i>100</i><span class="rs-text">            &amp;outcome.fills,</span></span>
+<span class="line marked"><i>101</i><span class="rs-text">            outcome.resting,</span></span>
+<span class="line marked"><i>102</i><span class="rs-text">        ));</span></span>
+<span class="line marked"><i>103</i><span class="rs-text">        submitted.push(order);</span></span>
+<span class="line marked"><i>104</i><span class="rs-text">    }</span></span>
+<span class="line marked"><i>105</i><span class="rs-text">    assert_eq!(ledger.held(7, 2), units(bid * qty));</span></span>
+<span class="line marked"><i>106</i><span class="rs-text">    assert_eq!(ledger.available(7, 2), units(500 - bid * qty));</span></span>
+<span class="line marked"><i>107</i><span class="rs-text">    assert_eq!(stream.len(), <span class="rs-keyword">if</span> qty == 3 { 5 } <span class="rs-keyword">else</span> { 6 });</span></span>
+<span class="line marked"><i>108</i><span class="rs-text">    assert_eq!(</span></span>
+<span class="line marked"><i>109</i><span class="rs-text">        engine_event_from_match(&amp;stream[3]).unwrap().kind,</span></span>
+<span class="line marked"><i>110</i><span class="rs-text">        EngineEventKind::Fill</span></span>
+<span class="line marked"><i>111</i><span class="rs-text">    );</span></span>
+<span class="line marked"><i>112</i><span class="rs-text">    <span class="rs-comment">// First three rests and the first fill. Price improvement remains in the hold.</span></span></span>
+<span class="line marked"><i>113</i><span class="rs-text">    consume(&amp;<span class="rs-keyword">mut</span> ledger, &amp;stream[..4]);</span></span>
+<span class="line marked"><i>114</i><span class="rs-text">    assert_eq!(ledger.held(7, 2), units(bid * qty - ask * 2));</span></span>
+<span class="line marked"><i>115</i><span class="rs-text">    assert_eq!(ledger.available(7, 2), units(500 - bid * qty));</span></span>
+<span class="line marked"><i>116</i><span class="rs-text">    assert_eq!(ledger.available(7, 1), units(2));</span></span>
+<span class="line marked"><i>117</i><span class="rs-text">    assert_eq!(ledger.available(8, 2), units(ask * 2));</span></span>
+<span class="line marked"><i>118</i><span class="rs-text"></span></span>
+<span class="line marked"><i>119</i><span class="rs-text">    <span class="rs-comment">// Restore before the second fill. Replaying the whole page must not double-pay the first.</span></span></span>
+<span class="line marked"><i>120</i><span class="rs-text">    ledger = LedgerState::from_canonical(ledger.canonical());</span></span>
+<span class="line marked"><i>121</i><span class="rs-text">    <span class="rs-keyword">let</span> partial = consume(&amp;<span class="rs-keyword">mut</span> ledger, &amp;stream);</span></span>
+<span class="line marked"><i>122</i><span class="rs-text">    assert!(matches!(</span></span>
+<span class="line marked"><i>123</i><span class="rs-text">        partial,</span></span>
+<span class="line marked"><i>124</i><span class="rs-text">        LedgerOutcome::Ingested { skipped: 4, .. }</span></span>
+<span class="line marked"><i>125</i><span class="rs-text">    ));</span></span>
+<span class="line marked"><i>126</i><span class="rs-text">    <span class="rs-keyword">if</span> qty == 4 {</span></span>
+<span class="line marked"><i>127</i><span class="rs-text">        assert_eq!(ledger.held(7, 2), units(57));</span></span>
+<span class="line marked"><i>128</i><span class="rs-text">        assert_eq!(ledger.available(7, 2), units(296));</span></span>
+<span class="line marked"><i>129</i><span class="rs-text">        post(&amp;<span class="rs-keyword">mut</span> ledger, LedgerCommand::CancelIntent { order_id: 107 });</span></span>
+<span class="line marked"><i>130</i><span class="rs-text">        assert_eq!(ledger.held(7, 2), units(57));</span></span>
+<span class="line marked"><i>131</i><span class="rs-text">        <span class="rs-keyword">let</span> cancelled = book.cancel(&amp;submitted[3]).unwrap();</span></span>
+<span class="line marked"><i>132</i><span class="rs-text">        <span class="rs-keyword">let</span> event = MatchEvent::for_cancel(5, &amp;cancelled);</span></span>
+<span class="line marked"><i>133</i><span class="rs-text">        assert_eq!(event.volume, units(1));</span></span>
+<span class="line marked"><i>134</i><span class="rs-text">        consume(&amp;<span class="rs-keyword">mut</span> ledger, &amp;[event]);</span></span>
+<span class="line marked"><i>135</i><span class="rs-text">        stream.push(event);</span></span>
+<span class="line"><i>136</i><span class="rs-text">        assert_eq!(ledger.order(107).unwrap().state, OrderState::Cancelled);</span></span>
+<span class="line"><i>137</i><span class="rs-text">    } <span class="rs-keyword">else</span> {</span></span>
+<span class="line"><i>138</i><span class="rs-text">        assert_eq!(ledger.order(107).unwrap().state, OrderState::Filled);</span></span></code></pre></div></details><details class="proof"><summary>现货余额与最后进度<small>docs/tutorial/tests/spot_examples.rs 140–157</small></summary><div class="codebox"><div><div class="code-meta"><a class="source-link" href="tests/spot_examples.rs#L140-L157" data-path="docs/tutorial/tests/spot_examples.rs" data-hash="#L140-L157">现货余额与最后进度</a><small>docs/tutorial/tests/spot_examples.rs 140–157</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>137</i><span class="rs-text">    } <span class="rs-keyword">else</span> {</span></span>
+<span class="line"><i>138</i><span class="rs-text">        assert_eq!(ledger.order(107).unwrap().state, OrderState::Filled);</span></span>
+<span class="line"><i>139</i><span class="rs-text">    }</span></span>
+<span class="line marked"><i>140</i><span class="rs-text">    <span class="rs-keyword">let</span> duplicate = consume(&amp;<span class="rs-keyword">mut</span> ledger, &amp;stream);</span></span>
+<span class="line marked"><i>141</i><span class="rs-text">    assert!(matches!(</span></span>
+<span class="line marked"><i>142</i><span class="rs-text">        duplicate,</span></span>
+<span class="line marked"><i>143</i><span class="rs-text">        LedgerOutcome::Ingested { applied: 0, .. }</span></span>
+<span class="line marked"><i>144</i><span class="rs-text">    ));</span></span>
+<span class="line marked"><i>145</i><span class="rs-text">    assert_eq!(ledger.available(7, 2), units(500 - spent));</span></span>
+<span class="line marked"><i>146</i><span class="rs-text">    assert_eq!(ledger.available(7, 1), units(3));</span></span>
+<span class="line marked"><i>147</i><span class="rs-text">    assert_eq!(ledger.held(7, 2), Fixed::ZERO);</span></span>
+<span class="line marked"><i>148</i><span class="rs-text">    assert_eq!(</span></span>
+<span class="line marked"><i>149</i><span class="rs-text">        ledger.available(8, 2) + ledger.available(9, 2),</span></span>
+<span class="line marked"><i>150</i><span class="rs-text">        units(spent)</span></span>
+<span class="line marked"><i>151</i><span class="rs-text">    );</span></span>
+<span class="line marked"><i>152</i><span class="rs-text">    assert_eq!(ledger.held(10, 1), units(4));</span></span>
+<span class="line marked"><i>153</i><span class="rs-text">    assert_eq!(book.resting_volume(&amp;submitted[2]), <span class="rs-keyword">Some</span>(units(4)));</span></span>
+<span class="line marked"><i>154</i><span class="rs-text">    assert_eq!(</span></span>
+<span class="line marked"><i>155</i><span class="rs-text">        ledger.engine_cursor(1, 1),</span></span>
+<span class="line marked"><i>156</i><span class="rs-text">        <span class="rs-keyword">Some</span>(stream.last().unwrap().event_id)</span></span>
+<span class="line marked"><i>157</i><span class="rs-text">    );</span></span>
+<span class="line"><i>158</i><span class="rs-text">    eprintln!(</span></span>
+<span class="line"><i>159</i><span class="rs-text">        <span class="rs-literal">&quot;spot {qty} @ {bid}: paid {spent}, remaining {}, 3 base units&quot;</span>,</span></span>
+<span class="line"><i>160</i><span class="rs-text">        500 - spent</span></span></code></pre></div></details><details class="proof"><summary>两套案例的永续检查<small>docs/tutorial/tests/perp_examples.rs 247–272</small></summary><div class="codebox"><div><div class="code-meta"><a class="source-link" href="tests/perp_examples.rs#L247-L272" data-path="docs/tutorial/tests/perp_examples.rs" data-hash="#L247-L272">两套案例的永续检查</a><small>docs/tutorial/tests/perp_examples.rs 247–272</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>244</i><span class="rs-text">}</span></span>
+<span class="line"><i>245</i><span class="rs-text"></span></span>
+<span class="line"><i>246</i><span class="rs-text">#[test]</span></span>
+<span class="line marked"><i>247</i><span class="rs-text"><span class="rs-keyword">fn</span> f1_and_d1_perp_margin_and_replay() {</span></span>
+<span class="line marked"><i>248</i><span class="rs-text">    <span class="rs-keyword">for</span> (a, b, q, total) <span class="rs-keyword">in</span> [(99, 102, 3, 300), (48, 51, 4, 147)] {</span></span>
+<span class="line marked"><i>249</i><span class="rs-text">        <span class="rs-keyword">let</span> <span class="rs-keyword">mut</span> state = funded(lesson_spec());</span></span>
+<span class="line marked"><i>250</i><span class="rs-text">        <span class="rs-keyword">for</span> (u, p, v) <span class="rs-keyword">in</span> [(7, b, q), (8, a, 2), (9, b, 1)] {</span></span>
+<span class="line marked"><i>251</i><span class="rs-text">            accepted(&amp;<span class="rs-keyword">mut</span> state, ticket(u, p, v, 5, units(p * v) / units(5)));</span></span>
+<span class="line marked"><i>252</i><span class="rs-text">            bind(&amp;<span class="rs-keyword">mut</span> state, u);</span></span>
+<span class="line marked"><i>253</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>254</i><span class="rs-text">        <span class="rs-keyword">let</span> fills = vec![execution(1, 8, a, 2), execution(2, 9, b, 1)];</span></span>
+<span class="line marked"><i>255</i><span class="rs-text">        accepted(&amp;<span class="rs-keyword">mut</span> state, page(fills.clone()));</span></span>
+<span class="line marked"><i>256</i><span class="rs-text">        <span class="rs-keyword">let</span> value = units(total) / units(5);</span></span>
+<span class="line marked"><i>257</i><span class="rs-text">        <span class="rs-keyword">let</span> position = state.position_view(7, 1).unwrap().position;</span></span>
+<span class="line marked"><i>258</i><span class="rs-text">        assert_eq!(position.size, units(3));</span></span>
+<span class="line marked"><i>259</i><span class="rs-text">        assert_eq!(position.entry_price, units(total / 3));</span></span>
+<span class="line marked"><i>260</i><span class="rs-text">        assert_eq!(position.margin, value);</span></span>
+<span class="line marked"><i>261</i><span class="rs-text">        assert_eq!(state.instrument_risk(1).unwrap().open_interest, units(6));</span></span>
+<span class="line marked"><i>262</i><span class="rs-text">        <span class="rs-keyword">if</span> q == 4 {</span></span>
+<span class="line marked"><i>263</i><span class="rs-text">            assert_eq!(state.available(7, 2), units(500) - units(b * q) / units(5));</span></span>
+<span class="line marked"><i>264</i><span class="rs-text">            accepted(&amp;<span class="rs-keyword">mut</span> state, PerpCommand::CancelPerpOrder { order_id: 7 });</span></span>
+<span class="line marked"><i>265</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>266</i><span class="rs-text">        accepted(&amp;<span class="rs-keyword">mut</span> state, page(fills));</span></span>
+<span class="line marked"><i>267</i><span class="rs-text">        assert_eq!(state.available(7, 2), units(500) - value);</span></span>
+<span class="line marked"><i>268</i><span class="rs-text">        assert_eq!(state.held(7, 2), value);</span></span>
+<span class="line marked"><i>269</i><span class="rs-text">        assert_eq!(state.position_view(7, 1).unwrap().position.size, units(3));</span></span>
+<span class="line marked"><i>270</i><span class="rs-text">        state.validate().unwrap();</span></span>
+<span class="line marked"><i>271</i><span class="rs-text">    }</span></span>
+<span class="line marked"><i>272</i><span class="rs-text">}</span></span>
+<span class="line"><i>273</i><span class="rs-text"></span></span>
+<span class="line"><i>274</i><span class="rs-text"><span class="rs-comment">// Synthetic event with a fee supplied by the caller. Test the ordering of</span></span></span>
+<span class="line"><i>275</i><span class="rs-text"><span class="rs-comment">// accounting operations, independently from the engine fee-rate policy.</span></span></span></code></pre></div></details><details class="proof"><summary>第一笔入账后还保留多少<small>docs/tutorial/tests/perp_examples.rs 349–371</small></summary><div class="codebox"><div><div class="code-meta"><a class="source-link" href="tests/perp_examples.rs#L349-L371" data-path="docs/tutorial/tests/perp_examples.rs" data-hash="#L349-L371">第一笔入账后还保留多少</a><small>docs/tutorial/tests/perp_examples.rs 349–371</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>346</i><span class="rs-text"><span class="rs-comment">// One order in each direction is already enough to expose double-counting of</span></span></span>
+<span class="line"><i>347</i><span class="rs-text"><span class="rs-comment">// margin; we also assert the two different intermediate states from the replay.</span></span></span>
+<span class="line"><i>348</i><span class="rs-text">#[test]</span></span>
+<span class="line marked"><i>349</i><span class="rs-text"><span class="rs-keyword">fn</span> f1_and_d1_perp_first_fill_and_remaining_hold() {</span></span>
+<span class="line marked"><i>350</i><span class="rs-text">    <span class="rs-keyword">for</span> (a, b, q, available_tenths, initial_tenths) <span class="rs-keyword">in</span></span></span>
+<span class="line marked"><i>351</i><span class="rs-text">        [(99, 102, 3, 4388, 612), (48, 51, 4, 4592, 408)]</span></span>
+<span class="line marked"><i>352</i><span class="rs-text">    {</span></span>
+<span class="line marked"><i>353</i><span class="rs-text">        <span class="rs-keyword">let</span> <span class="rs-keyword">mut</span> s = funded(lesson_spec());</span></span>
+<span class="line marked"><i>354</i><span class="rs-text">        <span class="rs-keyword">for</span> (u, p, v) <span class="rs-keyword">in</span> [(7, b, q), (8, a, 2), (9, b, 1)] {</span></span>
+<span class="line marked"><i>355</i><span class="rs-text">            accepted(&amp;<span class="rs-keyword">mut</span> s, ticket(u, p, v, 5, units(p * v) / units(5)));</span></span>
+<span class="line marked"><i>356</i><span class="rs-text">            bind(&amp;<span class="rs-keyword">mut</span> s, u);</span></span>
+<span class="line marked"><i>357</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>358</i><span class="rs-text">        assert_eq!(s.available(7, 2), units(available_tenths) / units(10));</span></span>
+<span class="line marked"><i>359</i><span class="rs-text">        assert_eq!(</span></span>
+<span class="line marked"><i>360</i><span class="rs-text">            s.hold_remaining(107),</span></span>
+<span class="line marked"><i>361</i><span class="rs-text">            <span class="rs-keyword">Some</span>(units(initial_tenths) / units(10))</span></span>
+<span class="line marked"><i>362</i><span class="rs-text">        );</span></span>
+<span class="line marked"><i>363</i><span class="rs-text">        accepted(&amp;<span class="rs-keyword">mut</span> s, page(vec![execution(1, 8, a, 2)]));</span></span>
+<span class="line marked"><i>364</i><span class="rs-text">        assert_eq!(s.hold_remaining(107), <span class="rs-keyword">Some</span>(units(216) / units(10)));</span></span>
+<span class="line marked"><i>365</i><span class="rs-text">        assert_eq!(</span></span>
+<span class="line marked"><i>366</i><span class="rs-text">            s.position_view(7, 1).unwrap().position.margin,</span></span>
+<span class="line marked"><i>367</i><span class="rs-text">            units(a * 2) / units(5)</span></span>
+<span class="line marked"><i>368</i><span class="rs-text">        );</span></span>
+<span class="line marked"><i>369</i><span class="rs-text">        assert_eq!(s.available(7, 2), units(available_tenths) / units(10));</span></span>
+<span class="line marked"><i>370</i><span class="rs-text">        s.validate().unwrap();</span></span>
+<span class="line marked"><i>371</i><span class="rs-text">    }</span></span>
+<span class="line"><i>372</i><span class="rs-text">}</span></span>
+<span class="line"><i>373</i><span class="rs-text"></span></span>
+<span class="line"><i>374</i><span class="rs-text">#[test]</span></span></code></pre></div></details></article></main><footer><div class="wrap"><span>Matchengine Raft　/　494d439　·　教学演算</span><a href="#top">回到顶部 ↑</a></div></footer><dialog id="drawer" aria-label="搜索课程"><div class="drawer-head"><div><h2>全部课程</h2><small id="progress">共 200 课</small></div><button type="button" id="close" aria-label="关闭目录">×</button></div><div class="drawer-modes"><button type="button" id="by-course" aria-pressed="true">搜课程</button><button type="button" id="by-term" aria-pressed="false">查术语</button><a href="glossary.html">词典</a><a href="replay.html">逐笔调试</a></div><input type="search" id="search" placeholder="搜索课名、术语、函数或编号" aria-label="搜索课名、术语、函数或编号"><div id="results"></div></dialog><script src="assets/catalog.js"></script><script src="assets/terms.js"></script><script src="assets/models.js"></script><script src="assets/desks.js"></script><script src="assets/labs.js"></script><script src="assets/studio.js"></script><script src="assets/scenes.js"></script><script src="assets/reader.js"></script><script src="assets/learn.js"></script><script src="assets/replay.js"></script><script src="assets/replay-ui.js"></script></body></html>

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 572" width="760" height="572" role="img" aria-labelledby="title desc" font-family="Inter, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+<title id="title">一张成交小票，两个方向的交付</title><desc id="desc">以 99 成交 2 枚 X。198 USDT 从买方冻结转给卖方，2 X 从卖方冻结转给买方。买方还冻结 108 USDT。</desc>
+<defs><marker id="head0" markerWidth="5" markerHeight="5" refX="4.5" refY="2.5" orient="auto"><path d="M0 0L5 2.5L0 5Z" fill="#096744"/></marker><marker id="head1" markerWidth="5" markerHeight="5" refX="4.5" refY="2.5" orient="auto"><path d="M0 0L5 2.5L0 5Z" fill="#903914"/></marker></defs>
+<rect x="1" y="1" width="758" height="570" fill="#f5faf7" stroke="#cbdcd3" stroke-width="1.6" rx="17"/>
+<rect x="29" y="26" width="9" height="24" fill="#096744" stroke="#096744" stroke-width="1.6" rx="2"/>
+<text x="50" y="47" text-anchor="start" font-size="18" font-weight="650" fill="#096744">现货　/　分币种守恒</text>
+<text x="728" y="47" text-anchor="end" font-size="15" font-weight="650" fill="#096744" font-family="ui-monospace,monospace">MATCHENGINE RAFT</text>
+<text x="28" y="91" text-anchor="start" font-size="29" font-weight="720" fill="#142b24">一张成交小票，两个方向的交付</text>
+<text x="28" y="129" text-anchor="start" font-size="18" font-weight="500" fill="#42594f">小林最多出 102 买 3 枚。第一笔只成交 2 枚，价格 99，暂不计费。</text>
+<text x="148" y="180" text-anchor="middle" font-size="22" font-weight="600" fill="#142b24">买方 · 小林</text>
+<text x="612" y="180" text-anchor="middle" font-size="22" font-weight="600" fill="#142b24">卖方 · 小周</text>
+<rect x="28" y="200" width="240" height="92" fill="#bff4d9" stroke="#142b24" stroke-width="1.6" rx="11"/>
+<text x="148" y="237" text-anchor="middle" font-size="22" font-weight="680" fill="#142b24">冻结 −198 USDT</text>
+<text x="148" y="270" text-anchor="middle" font-size="17" font-weight="550" fill="#42594f">306 → 108</text>
+<rect x="492" y="200" width="240" height="92" fill="#bff4d9" stroke="#142b24" stroke-width="1.6" rx="11"/>
+<text x="612" y="237" text-anchor="middle" font-size="22" font-weight="680" fill="#142b24">可用 +198 USDT</text>
+<text x="612" y="270" text-anchor="middle" font-size="17" font-weight="550" fill="#42594f">0 → 198</text>
+<path d="M270 253H488" fill="none" stroke-linejoin="round" stroke-width="2.6" stroke="#096744" marker-end="url(#head0)" />
+<text x="380" y="237" text-anchor="middle" font-size="20" font-weight="600" fill="#096744">99 × 2 = 198</text>
+<rect x="28" y="325" width="240" height="92" fill="#d5e7ff" stroke="#142b24" stroke-width="1.6" rx="11"/>
+<text x="148" y="362" text-anchor="middle" font-size="22" font-weight="680" fill="#142b24">可用 +2 X</text>
+<text x="148" y="395" text-anchor="middle" font-size="17" font-weight="550" fill="#42594f">0 → 2</text>
+<rect x="492" y="325" width="240" height="92" fill="#d5e7ff" stroke="#142b24" stroke-width="1.6" rx="11"/>
+<text x="612" y="362" text-anchor="middle" font-size="22" font-weight="680" fill="#142b24">冻结 −2 X</text>
+<text x="612" y="395" text-anchor="middle" font-size="17" font-weight="550" fill="#42594f">交出 2 枚</text>
+<path d="M491 379H272" fill="none" stroke-linejoin="round" stroke-width="2.6" stroke="#096744" marker-end="url(#head0)" />
+<text x="380" y="363" text-anchor="middle" font-size="20" font-weight="600" fill="#096744">2 枚 X</text>
+<text x="28" y="460" text-anchor="start" font-size="20" font-weight="700" fill="#142b24">买方的 108 还留在订单里</text>
+<text x="28" y="493" text-anchor="start" font-size="18" font-weight="500" fill="#42594f">其中 102 对应还在等的那一枚，另有 6 来自第一笔价格改善。</text>
+<path d="M28 513L732 513" fill="none" stroke-width="1.6" stroke="#cbdcd3"/>
+<text x="32" y="549" text-anchor="start" font-size="17" font-weight="550" fill="#42594f">只看这一笔的变化。USDT 一边减 198，一边加 198。X 一边减 2，一边加 2。</text>
+</svg>

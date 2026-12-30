@@ -1,0 +1,262 @@
+<!doctype html>
+<!-- 由 build.mjs 从同名讲义生成。请编辑 Markdown。 -->
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>价格到 89，为什么先查用户 2，再查 5 和 1？ · 交易系统课</title><link rel="stylesheet" href="../../assets/learn.css"><noscript><style>#menu,.complete,.jump-scene,.player,.meter,.term-filter,.path-tools,.path-stage,.path-dots,.policy-work,.policy-footer,.review-tools,#review-note,.check-question>button,a[href="#draft"],.lab-ui{display:none!important}.hero .wrap{grid-template-columns:1fr}.no-script{font-size:15px;line-height:1.7;padding-block:12px}.no-script a{text-decoration:underline}</style></noscript></head>
+<body data-root="../../" data-id="R3.21"><a class="skip" href="#main">跳至正文</a><header class="top"><div class="wrap"><a class="brand" href="../../learning_roadmap.html"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M2 4H18V9H2ZM10 12H26V17H10ZM2 20H18V25H2Z" fill="currentColor"/></svg>交易系统课</a><nav class="sections" aria-label="本页导航"><a href="#main">导读</a><a href="#lab">实验</a><a href="#tour-controls">逐步走读</a><a href="#quiz">练习</a><a href="#sources">源码</a></nav><a class="md" aria-label="查看本页 Markdown 讲义" href="21_candidates.md">MD</a><button type="button" id="menu" aria-haspopup="dialog"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 5h16M2 10h16M2 15h16" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>目录</button></div><div id="read"></div></header>
+<noscript><p class="no-script wrap">当前可阅读讲义、步骤表和源码。播放动画和交互实验需要启用 JavaScript。<a href="../../learning_roadmap.html#route">查找课程</a>　<a href="../../design/workbook.md">纸笔设计手册</a></p></noscript><section class="hero" id="top"><div class="wrap"><div class="intro"><a class="eyebrow" href="../../learning_roadmap.html#R3">源码　/　永续源码</a><h1>价格到 89，为什么先查用户 2，再查 5 和 1？</h1><p>把三张多单的强平参考分别写成 95、90、92，对应用户 1、2、5。再放两张空单，用户 3 参考 105，用户 4 参考 110。源码会沿两棵有序结构取候选并合并。用同一组数据复算测试中每次查询的顺序。</p><div class="module-pips" aria-label="模块内课程"><span>R3.21</span><a href="01_deposit.html" aria-label="R3.1 从现货划入永续，哪一行允许你真的开始用钱？" title="从现货划入永续，哪一行允许你真的开始用钱？"></a><a href="02_withdraw.html" aria-label="R3.2 永续已扣，现货没到，能不能再发起一笔？" title="永续已扣，现货没到，能不能再发起一笔？"></a><a href="03_backing.html" aria-label="R3.3 托管少了一元，系统在哪里挡住新风险？" title="托管少了一元，系统在哪里挡住新风险？"></a><a href="04_ticket.html" aria-label="R3.4 永续下单为何要检查两张不同的票？" title="永续下单为何要检查两张不同的票？"></a><a href="05_reserve.html" aria-label="R3.5 界面算出 30，账本为什么要求至少 60？" title="界面算出 30，账本为什么要求至少 60？"></a><a href="06_dispatch.html" aria-label="R3.6 小票上的用户是 8，为什么引擎收到的却是 7？" title="小票上的用户是 8，为什么引擎收到的却是 7？"></a><a href="07_projection.html" aria-label="R3.7 每笔单独都合法，为什么整页要拒绝？" title="每笔单独都合法，为什么整页要拒绝？"></a><a href="08_tier.html" aria-label="R3.8 预留了 60，为什么最终仓位只有 30？" title="预留了 60，为什么最终仓位只有 30？"></a><a href="09_open.html" aria-label="R3.9 两次开仓如何合成一个均价，钱包为何没被扣两次？" title="两次开仓如何合成一个均价，钱包为何没被扣两次？"></a><a href="10_flip.html" aria-label="R3.10 一笔卖两枚，为什么既实现盈利又产生新空仓？" title="一笔卖两枚，为什么既实现盈利又产生新空仓？"></a><a href="11_topup.html" aria-label="R3.11 卖得更贵，怎么反倒需要补保证金？" title="卖得更贵，怎么反倒需要补保证金？"></a><a href="12_reduce.html" aria-label="R3.12 两张只减仓单加起来，能不能超过已有仓位？" title="两张只减仓单加起来，能不能超过已有仓位？"></a><a href="13_amend.html" aria-label="R3.13 只剩六枚的订单，改成八枚究竟该补多少？" title="只剩六枚的订单，改成八枚究竟该补多少？"></a><a href="14_late.html" aria-label="R3.14 状态已经取消，迟到的成交为什么还要认？" title="状态已经取消，迟到的成交为什么还要认？"></a><a href="15_mark.html" aria-label="R3.15 最新价一直是 60001，标记价格为何涨到 60002？" title="最新价一直是 60001，标记价格为何涨到 60002？"></a><a href="16_checkpoint.html" aria-label="R3.16 标记从 100 掉到 80，旧挂单是谁撤的？" title="标记从 100 掉到 80，旧挂单是谁撤的？"></a><a href="17_trigger.html" aria-label="R3.17 止损价到了，谁把条件变成了真正的订单？" title="止损价到了，谁把条件变成了真正的订单？"></a><a href="18_funding.html" aria-label="R3.18 费率是负万分之一，为什么多头只收到一元？" title="费率是负万分之一，为什么多头只收到一元？"></a><a href="19_sweep.html" aria-label="R3.19 进程在资金费第一块后退出，接手人实际做了什么？" title="进程在资金费第一块后退出，接手人实际做了什么？"></a><a href="20_risk.html" aria-label="R3.20 未扣的资金费已经让仓位变危险，为什么图上的线还没动？" title="未扣的资金费已经让仓位变危险，为什么图上的线还没动？"></a><a href="21_candidates.html" aria-label="R3.21 价格到 89，为什么先查用户 2，再查 5 和 1？" title="价格到 89，为什么先查用户 2，再查 5 和 1？" aria-current="page"></a><a href="22_budget.html" aria-label="R3.22 扫描出十名危险用户，为什么第一轮只发两份决定？" title="扫描出十名危险用户，为什么第一轮只发两份决定？"></a><a href="23_decision.html" aria-label="R3.23 同一页更新两位用户，为什么第二个强平决定会冲突？" title="同一页更新两位用户，为什么第二个强平决定会冲突？"></a><a href="24_auction.html" aria-label="R3.24 被强平的一方要卖，系统为什么还要创建一张买单？" title="被强平的一方要卖，系统为什么还要创建一张买单？"></a><a href="25_vault.html" aria-label="R3.25 保险池有 40，为什么只能接两枚，实际却只划了 9.9？" title="保险池有 40，为什么只能接两枚，实际却只划了 9.9？"></a><a href="26_delta.html" aria-label="R3.26 真实亏了 110，为什么用户记负 20，保险少 90？" title="真实亏了 110，为什么用户记负 20，保险少 90？"></a><a href="27_waterfall.html" aria-label="R3.27 缺口 100 走完三层，最后剩下的 20 在哪里？" title="缺口 100 走完三层，最后剩下的 20 在哪里？"></a><a href="28_bindings.html" aria-label="R3.28 同一笔成交拆到两个账本，为什么两条消息都写着买？" title="同一笔成交拆到两个账本，为什么两条消息都写着买？"></a><a href="29_page_boundary.html" aria-label="R3.29 三个事件拆成四条命令，写早了会漏哪一笔？" title="三个事件拆成四条命令，写早了会漏哪一笔？"></a><a href="30_consistent_read.html" aria-label="R3.30 刚看到仓位变化，为什么下一次查询宁可等待也不返回旧值？" title="刚看到仓位变化，为什么下一次查询宁可等待也不返回旧值？"></a><a href="31_restore.html" aria-label="R3.31 永续快照能打开，为什么还得试下一张只减仓单？" title="永续快照能打开，为什么还得试下一张只减仓单？"></a><a href="32_leader_change.html" aria-label="R3.32 结束走读前，亲手证明换主以后下一笔成交也能入账" title="结束走读前，亲手证明换主以后下一笔成交也能入账"></a></div></div><section class="player" data-scene="queue" data-frames="[[&quot;标记&quot;,&quot;第 1 位&quot;,&quot;第 2 位&quot;,&quot;第 3 位&quot;,&quot;读图&quot;],[&quot;96&quot;,&quot;空&quot;,&quot;空&quot;,&quot;空&quot;,&quot;多头线都低于当前价，空头线还没有被向上穿过。&quot;],[&quot;94&quot;,&quot;用户 1&quot;,&quot;空&quot;,&quot;空&quot;,&quot;95 已经被向下穿过。&quot;],[&quot;91&quot;,&quot;用户 5&quot;,&quot;用户 1&quot;,&quot;空&quot;,&quot;距 92 只有 1，距 95 有 4。最近者居前。&quot;],[&quot;89&quot;,&quot;用户 2&quot;,&quot;用户 5&quot;,&quot;用户 1&quot;,&quot;三条线相距 1、3、6。若只取两位，返回 2 和 5。&quot;],[&quot;111&quot;,&quot;用户 4&quot;,&quot;用户 3&quot;,&quot;空&quot;,&quot;换成空仓方向，先遇到 110，再到 105。&quot;]]" aria-label="分步动画"><div class="stage"></div><div class="caption" aria-live="polite"></div><div class="controls"><button type="button" class="play">播放</button><button type="button" class="back" aria-label="上一步">←</button><span class="dots"></span><button type="button" class="next" aria-label="下一步">→</button><select class="speed" aria-label="动画速度"><option value="0.7">0.7×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></div></section></div></section>
+<main id="main"><div class="reading wrap"><aside><a class="backlink" href="../../learning_roadmap.html#R3">永续源码</a><nav aria-label="章节定位"><a href="#topic-1">每一帧都是对同一张索引做一次独立查询</a><a href="#topic-2">逐步走读 · 让一次行情变动只读相关区间</a><a href="#topic-3">自己验证</a><a href="#quiz">自检与设计练习</a><a href="#sources">源码核对</a></nav><div class="meter"><span>课程进度</span><span class="progress-text"></span><progress aria-label="全课程已学完课数" max="200" value="0"></progress></div></aside><article><h2 id="topic-1">每一帧都是对同一张索引做一次独立查询</h2><button class="jump-scene" type="button">回到页首逐步播放 ↑</button><div class="table"><table><thead><tr><th scope="col">标记</th><th scope="col">第 1 位</th><th scope="col">第 2 位</th><th scope="col">第 3 位</th><th scope="col">读图</th></tr></thead><tbody><tr><td data-label="标记">96</td><td data-label="第 1 位">空</td><td data-label="第 2 位">空</td><td data-label="第 3 位">空</td><td data-label="读图">多头线都低于当前价，空头线还没有被向上穿过。</td></tr><tr><td data-label="标记">94</td><td data-label="第 1 位">用户 1</td><td data-label="第 2 位">空</td><td data-label="第 3 位">空</td><td data-label="读图">95 已经被向下穿过。</td></tr><tr><td data-label="标记">91</td><td data-label="第 1 位">用户 5</td><td data-label="第 2 位">用户 1</td><td data-label="第 3 位">空</td><td data-label="读图">距 92 只有 1，距 95 有 4。最近者居前。</td></tr><tr><td data-label="标记">89</td><td data-label="第 1 位">用户 2</td><td data-label="第 2 位">用户 5</td><td data-label="第 3 位">用户 1</td><td data-label="读图">三条线相距 1、3、6。若只取两位，返回 2 和 5。</td></tr><tr><td data-label="标记">111</td><td data-label="第 1 位">用户 4</td><td data-label="第 2 位">用户 3</td><td data-label="第 3 位">空</td><td data-label="读图">换成空仓方向，先遇到 110，再到 105。</td></tr></tbody></table></div><section class="lab" id="lab" data-lab="ladder"><div class="lab-intro"><strong>动手试一试</strong>　在项目用例里依次设置 89、91、96、111。然后切换到两侧重叠，移动标记寻找距离相同的情形。最后把页长收紧到一人。</div><div class="lab-ui"></div></section><h2 id="topic-2">逐步走读 · 让一次行情变动只读相关区间</h2><div id="tour-controls"></div><section class="tour-step" id="stop-1"><h3><span>01</span> 先学会维护，才能依赖查询</h3><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/perp_ledger/src/state.rs#L4565-L4581" data-path="perp_ledger/src/state.rs" data-hash="#L4565-L4581">先学会维护，才能依赖查询</a><small>perp_ledger/src/state.rs 4565–4581</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>4562</i><span class="rs-text">    <span class="rs-comment">/// actually changes. A proportional partial close keeps the same</span></span></span>
+<span class="line"><i>4563</i><span class="rs-text">    <span class="rs-comment">/// liquidation price, so an in-place &quot;touch&quot; avoids the remove+insert pair</span></span></span>
+<span class="line"><i>4564</i><span class="rs-text">    <span class="rs-comment">/// (the same idea as updating a partially filled maker in the book).</span></span></span>
+<span class="line marked"><i>4565</i><span class="rs-text">    <span class="rs-keyword">fn</span> update_risk_index(</span></span>
+<span class="line marked"><i>4566</i><span class="rs-text">        &amp;<span class="rs-keyword">mut</span> <span class="rs-keyword">self</span>,</span></span>
+<span class="line marked"><i>4567</i><span class="rs-text">        instrument: InstrumentId,</span></span>
+<span class="line marked"><i>4568</i><span class="rs-text">        user: UserId,</span></span>
+<span class="line marked"><i>4569</i><span class="rs-text">        old_price: Fixed,</span></span>
+<span class="line marked"><i>4570</i><span class="rs-text">        old_size: Fixed,</span></span>
+<span class="line marked"><i>4571</i><span class="rs-text">        new_price: Fixed,</span></span>
+<span class="line marked"><i>4572</i><span class="rs-text">        new_size: Fixed,</span></span>
+<span class="line marked"><i>4573</i><span class="rs-text">    ) {</span></span>
+<span class="line marked"><i>4574</i><span class="rs-text">        <span class="rs-keyword">let</span> old_indexed = old_size != Fixed::ZERO &amp;&amp; old_price &gt; Fixed::ZERO;</span></span>
+<span class="line marked"><i>4575</i><span class="rs-text">        <span class="rs-keyword">let</span> new_indexed = new_size != Fixed::ZERO &amp;&amp; new_price &gt; Fixed::ZERO;</span></span>
+<span class="line marked"><i>4576</i><span class="rs-text">        <span class="rs-keyword">let</span> unchanged = old_indexed == new_indexed</span></span>
+<span class="line marked"><i>4577</i><span class="rs-text">            &amp;&amp; (!old_indexed</span></span>
+<span class="line marked"><i>4578</i><span class="rs-text">                || (old_size.raw().signum() == new_size.raw().signum() &amp;&amp; old_price == new_price));</span></span>
+<span class="line marked"><i>4579</i><span class="rs-text">        <span class="rs-keyword">if</span> unchanged {</span></span>
+<span class="line marked"><i>4580</i><span class="rs-text">            <span class="rs-keyword">return</span>;</span></span>
+<span class="line marked"><i>4581</i><span class="rs-text">        }</span></span>
+<span class="line"><i>4582</i><span class="rs-text">        <span class="rs-keyword">if</span> old_indexed &amp;&amp; <span class="rs-keyword">let</span> <span class="rs-keyword">Some</span>(index) = <span class="rs-keyword">self</span>.risk_index.get_mut(&amp;instrument) {</span></span>
+<span class="line"><i>4583</i><span class="rs-text">            index.remove(old_price, old_size, user);</span></span>
+<span class="line"><i>4584</i><span class="rs-text">            <span class="rs-keyword">if</span> index.is_empty() {</span></span></code></pre></div><p>有非零仓位且参考价为正才值得进索引。新旧状态都不需要索引，或者同向且价格没变，直接结束。真实仓位数量可能变了，但只要排序键不变就不必搬节点。查询时仍会读最新仓位算风险。</p></section><section class="tour-step" id="stop-2"><h3><span>02</span> 换价或翻向时移除旧位置</h3><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/perp_ledger/src/state.rs#L4582-L4594" data-path="perp_ledger/src/state.rs" data-hash="#L4582-L4594">换价或翻向时移除旧位置</a><small>perp_ledger/src/state.rs 4582–4594</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>4579</i><span class="rs-text">        <span class="rs-keyword">if</span> unchanged {</span></span>
+<span class="line"><i>4580</i><span class="rs-text">            <span class="rs-keyword">return</span>;</span></span>
+<span class="line"><i>4581</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>4582</i><span class="rs-text">        <span class="rs-keyword">if</span> old_indexed &amp;&amp; <span class="rs-keyword">let</span> <span class="rs-keyword">Some</span>(index) = <span class="rs-keyword">self</span>.risk_index.get_mut(&amp;instrument) {</span></span>
+<span class="line marked"><i>4583</i><span class="rs-text">            index.remove(old_price, old_size, user);</span></span>
+<span class="line marked"><i>4584</i><span class="rs-text">            <span class="rs-keyword">if</span> index.is_empty() {</span></span>
+<span class="line marked"><i>4585</i><span class="rs-text">                <span class="rs-keyword">self</span>.risk_index.remove(&amp;instrument);</span></span>
+<span class="line marked"><i>4586</i><span class="rs-text">            }</span></span>
+<span class="line marked"><i>4587</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>4588</i><span class="rs-text">        <span class="rs-keyword">if</span> new_indexed {</span></span>
+<span class="line marked"><i>4589</i><span class="rs-text">            <span class="rs-keyword">self</span>.risk_index</span></span>
+<span class="line marked"><i>4590</i><span class="rs-text">                .entry(instrument)</span></span>
+<span class="line marked"><i>4591</i><span class="rs-text">                .or_default()</span></span>
+<span class="line marked"><i>4592</i><span class="rs-text">                .insert(new_price, new_size, user);</span></span>
+<span class="line marked"><i>4593</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>4594</i><span class="rs-text">    }</span></span>
+<span class="line"><i>4595</i><span class="rs-text"></span></span>
+<span class="line"><i>4596</i><span class="rs-text">    <span class="rs-keyword">fn</span> release_hold_amount(&amp;<span class="rs-keyword">mut</span> <span class="rs-keyword">self</span>, hold_id: HoldId, amount: Fixed) -&gt; Result&lt;(), PerpErrorCode&gt; {</span></span>
+<span class="line"><i>4597</i><span class="rs-text">        <span class="rs-keyword">if</span> amount &lt;= Fixed::ZERO {</span></span></code></pre></div><p>先按旧价格、旧方向与用户名移除，空结构还可以被回收。要索引新仓位时再按新键插入。若只做插入，同一个人在两条价格线上反复出现，处置预算会被重复候选浪费。</p></section><section class="tour-step" id="stop-3"><h3><span>03</span> 从标记向上找多仓线</h3><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/perp_ledger/src/state.rs#L4770-L4793" data-path="perp_ledger/src/state.rs" data-hash="#L4770-L4793">从标记向上找多仓线</a><small>perp_ledger/src/state.rs 4770–4793</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>4767</i><span class="rs-text">        <span class="rs-keyword">let</span> <span class="rs-keyword">Some</span>(index) = <span class="rs-keyword">self</span>.risk_index.get(&amp;instrument) <span class="rs-keyword">else</span> {</span></span>
+<span class="line"><i>4768</i><span class="rs-text">            <span class="rs-keyword">return</span> Vec::new();</span></span>
+<span class="line"><i>4769</i><span class="rs-text">        };</span></span>
+<span class="line marked"><i>4770</i><span class="rs-text">        <span class="rs-keyword">let</span> mark = <span class="rs-keyword">if</span> mark &gt; Fixed::ZERO {</span></span>
+<span class="line marked"><i>4771</i><span class="rs-text">            mark</span></span>
+<span class="line marked"><i>4772</i><span class="rs-text">        } <span class="rs-keyword">else</span> {</span></span>
+<span class="line marked"><i>4773</i><span class="rs-text">            <span class="rs-keyword">match</span> <span class="rs-keyword">self</span>.mark_checkpoint.get(&amp;instrument) {</span></span>
+<span class="line marked"><i>4774</i><span class="rs-text">                <span class="rs-keyword">Some</span>(point) =&gt; point.mark,</span></span>
+<span class="line marked"><i>4775</i><span class="rs-text">                <span class="rs-keyword">None</span> =&gt; <span class="rs-keyword">return</span> Vec::new(),</span></span>
+<span class="line marked"><i>4776</i><span class="rs-text">            }</span></span>
+<span class="line marked"><i>4777</i><span class="rs-text">        };</span></span>
+<span class="line marked"><i>4778</i><span class="rs-text">        <span class="rs-keyword">if</span> mark &lt;= Fixed::ZERO {</span></span>
+<span class="line marked"><i>4779</i><span class="rs-text">            <span class="rs-keyword">return</span> Vec::new();</span></span>
+<span class="line marked"><i>4780</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>4781</i><span class="rs-text">        <span class="rs-keyword">let</span> limit = limit.clamp(1, 4096);</span></span>
+<span class="line marked"><i>4782</i><span class="rs-text">        <span class="rs-keyword">let</span> <span class="rs-keyword">mut</span> longs = Vec::new();</span></span>
+<span class="line marked"><i>4783</i><span class="rs-text">        <span class="rs-keyword">for</span> (&amp;(_price, user), ()) <span class="rs-keyword">in</span> index.longs.range((mark, UserId::MIN)..) {</span></span>
+<span class="line marked"><i>4784</i><span class="rs-text">            <span class="rs-keyword">if</span> longs.len() &gt;= limit {</span></span>
+<span class="line marked"><i>4785</i><span class="rs-text">                <span class="rs-keyword">break</span>;</span></span>
+<span class="line marked"><i>4786</i><span class="rs-text">            }</span></span>
+<span class="line marked"><i>4787</i><span class="rs-text">            <span class="rs-keyword">if</span> user == BACKSTOP_USER {</span></span>
+<span class="line marked"><i>4788</i><span class="rs-text">                <span class="rs-keyword">continue</span>;</span></span>
+<span class="line marked"><i>4789</i><span class="rs-text">            }</span></span>
+<span class="line marked"><i>4790</i><span class="rs-text">            <span class="rs-keyword">if</span> <span class="rs-keyword">let</span> <span class="rs-keyword">Some</span>(risk) = <span class="rs-keyword">self</span>.position_risk(user, instrument, mark) {</span></span>
+<span class="line marked"><i>4791</i><span class="rs-text">                longs.push(risk);</span></span>
+<span class="line marked"><i>4792</i><span class="rs-text">            }</span></span>
+<span class="line marked"><i>4793</i><span class="rs-text">        }</span></span>
+<span class="line"><i>4794</i><span class="rs-text">        <span class="rs-keyword">let</span> <span class="rs-keyword">mut</span> shorts = Vec::new();</span></span>
+<span class="line"><i>4795</i><span class="rs-text">        <span class="rs-keyword">for</span> (&amp;(_price, user), ()) <span class="rs-keyword">in</span> index.shorts.range(..=(mark, UserId::MAX)).rev() {</span></span>
+<span class="line"><i>4796</i><span class="rs-text">            <span class="rs-keyword">if</span> shorts.len() &gt;= limit {</span></span></code></pre></div><p>调用没有提供正标记时读检查点，仍没有就返回空。页长限制在 1 到 4096。多仓从标记与最小用户号构成的复合键开始向上扫描，等号包含在内。越往上，当前价离这条多仓线越远。接管账户另行排除。</p></section><section class="tour-step" id="stop-4"><h3><span>04</span> 从标记向下找空仓线</h3><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/perp_ledger/src/state.rs#L4794-L4805" data-path="perp_ledger/src/state.rs" data-hash="#L4794-L4805">从标记向下找空仓线</a><small>perp_ledger/src/state.rs 4794–4805</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>4791</i><span class="rs-text">                longs.push(risk);</span></span>
+<span class="line"><i>4792</i><span class="rs-text">            }</span></span>
+<span class="line"><i>4793</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>4794</i><span class="rs-text">        <span class="rs-keyword">let</span> <span class="rs-keyword">mut</span> shorts = Vec::new();</span></span>
+<span class="line marked"><i>4795</i><span class="rs-text">        <span class="rs-keyword">for</span> (&amp;(_price, user), ()) <span class="rs-keyword">in</span> index.shorts.range(..=(mark, UserId::MAX)).rev() {</span></span>
+<span class="line marked"><i>4796</i><span class="rs-text">            <span class="rs-keyword">if</span> shorts.len() &gt;= limit {</span></span>
+<span class="line marked"><i>4797</i><span class="rs-text">                <span class="rs-keyword">break</span>;</span></span>
+<span class="line marked"><i>4798</i><span class="rs-text">            }</span></span>
+<span class="line marked"><i>4799</i><span class="rs-text">            <span class="rs-keyword">if</span> user == BACKSTOP_USER {</span></span>
+<span class="line marked"><i>4800</i><span class="rs-text">                <span class="rs-keyword">continue</span>;</span></span>
+<span class="line marked"><i>4801</i><span class="rs-text">            }</span></span>
+<span class="line marked"><i>4802</i><span class="rs-text">            <span class="rs-keyword">if</span> <span class="rs-keyword">let</span> <span class="rs-keyword">Some</span>(risk) = <span class="rs-keyword">self</span>.position_risk(user, instrument, mark) {</span></span>
+<span class="line marked"><i>4803</i><span class="rs-text">                shorts.push(risk);</span></span>
+<span class="line marked"><i>4804</i><span class="rs-text">            }</span></span>
+<span class="line marked"><i>4805</i><span class="rs-text">        }</span></span>
+<span class="line"><i>4806</i><span class="rs-text"></span></span>
+<span class="line"><i>4807</i><span class="rs-text">        <span class="rs-keyword">let</span> <span class="rs-keyword">mut</span> out = Vec::with_capacity(limit);</span></span>
+<span class="line"><i>4808</i><span class="rs-text">        <span class="rs-keyword">let</span> (<span class="rs-keyword">mut</span> long, <span class="rs-keyword">mut</span> short) = (0usize, 0usize);</span></span></code></pre></div><p>空仓取不高于当前标记的一侧，再逆向遍历。这样两列都是按到标记的距离由近到远。注意逆向也影响同价用户号的内部顺序，不能笼统规定所有并列项都按用户升序。</p></section><section class="tour-step" id="stop-5"><h3><span>05</span> 合并只比较两列的当前队首</h3><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/perp_ledger/src/state.rs#L4807-L4828" data-path="perp_ledger/src/state.rs" data-hash="#L4807-L4828">合并只比较两列的当前队首</a><small>perp_ledger/src/state.rs 4807–4828</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>4804</i><span class="rs-text">            }</span></span>
+<span class="line"><i>4805</i><span class="rs-text">        }</span></span>
+<span class="line"><i>4806</i><span class="rs-text"></span></span>
+<span class="line marked"><i>4807</i><span class="rs-text">        <span class="rs-keyword">let</span> <span class="rs-keyword">mut</span> out = Vec::with_capacity(limit);</span></span>
+<span class="line marked"><i>4808</i><span class="rs-text">        <span class="rs-keyword">let</span> (<span class="rs-keyword">mut</span> long, <span class="rs-keyword">mut</span> short) = (0usize, 0usize);</span></span>
+<span class="line marked"><i>4809</i><span class="rs-text">        <span class="rs-keyword">while</span> out.len() &lt; limit {</span></span>
+<span class="line marked"><i>4810</i><span class="rs-text">            <span class="rs-keyword">let</span> take_long = <span class="rs-keyword">match</span> (longs.get(long), shorts.get(short)) {</span></span>
+<span class="line marked"><i>4811</i><span class="rs-text">                (<span class="rs-keyword">Some</span>(left), <span class="rs-keyword">Some</span>(right)) =&gt; {</span></span>
+<span class="line marked"><i>4812</i><span class="rs-text">                    <span class="rs-keyword">let</span> left_gap = (left.liquidation_price - mark).abs();</span></span>
+<span class="line marked"><i>4813</i><span class="rs-text">                    <span class="rs-keyword">let</span> right_gap = (right.liquidation_price - mark).abs();</span></span>
+<span class="line marked"><i>4814</i><span class="rs-text">                    left_gap &lt; right_gap || (left_gap == right_gap &amp;&amp; left.user &lt;= right.user)</span></span>
+<span class="line marked"><i>4815</i><span class="rs-text">                }</span></span>
+<span class="line marked"><i>4816</i><span class="rs-text">                (<span class="rs-keyword">Some</span>(_), <span class="rs-keyword">None</span>) =&gt; <span class="rs-keyword">true</span>,</span></span>
+<span class="line marked"><i>4817</i><span class="rs-text">                (<span class="rs-keyword">None</span>, <span class="rs-keyword">Some</span>(_)) =&gt; <span class="rs-keyword">false</span>,</span></span>
+<span class="line marked"><i>4818</i><span class="rs-text">                (<span class="rs-keyword">None</span>, <span class="rs-keyword">None</span>) =&gt; <span class="rs-keyword">break</span>,</span></span>
+<span class="line marked"><i>4819</i><span class="rs-text">            };</span></span>
+<span class="line marked"><i>4820</i><span class="rs-text">            <span class="rs-keyword">if</span> take_long {</span></span>
+<span class="line marked"><i>4821</i><span class="rs-text">                out.push(longs[long]);</span></span>
+<span class="line marked"><i>4822</i><span class="rs-text">                long += 1;</span></span>
+<span class="line marked"><i>4823</i><span class="rs-text">            } <span class="rs-keyword">else</span> {</span></span>
+<span class="line marked"><i>4824</i><span class="rs-text">                out.push(shorts[short]);</span></span>
+<span class="line marked"><i>4825</i><span class="rs-text">                short += 1;</span></span>
+<span class="line marked"><i>4826</i><span class="rs-text">            }</span></span>
+<span class="line marked"><i>4827</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>4828</i><span class="rs-text">        out</span></span>
+<span class="line"><i>4829</i><span class="rs-text">    }</span></span>
+<span class="line"><i>4830</i><span class="rs-text"></span></span>
+<span class="line"><i>4831</i><span class="rs-text">    <span class="rs-keyword">fn</span> begin_funding_sweep(</span></span></code></pre></div><p>有两人时比较距离的绝对值，跨列同距时再比较用户号。如果一列已空就继续另一列，达到页长就停止。这样避免给全部仓位计算风险后再完整排序。返回的候选仍需通过工作进程的健康与预算检查。</p></section><section class="tour-step" id="stop-6"><h3><span>06</span> 用多个断言防止方向写反</h3><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/perp_ledger/src/state/tests.rs#L3283-L3295" data-path="perp_ledger/src/state/tests.rs" data-hash="#L3283-L3295">用多个断言防止方向写反</a><small>perp_ledger/src/state/tests.rs 3283–3295</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>3280</i><span class="rs-text">            .map(|risk| risk.user)</span></span>
+<span class="line"><i>3281</i><span class="rs-text">            .collect()</span></span>
+<span class="line"><i>3282</i><span class="rs-text">    };</span></span>
+<span class="line marked"><i>3283</i><span class="rs-text">    assert_eq!(users(89, 10), vec![2, 5, 1]);</span></span>
+<span class="line marked"><i>3284</i><span class="rs-text">    assert_eq!(users(89, 2), vec![2, 5]);</span></span>
+<span class="line marked"><i>3285</i><span class="rs-text">    assert_eq!(users(91, 10), vec![5, 1]);</span></span>
+<span class="line marked"><i>3286</i><span class="rs-text">    assert_eq!(users(94, 10), vec![1]);</span></span>
+<span class="line marked"><i>3287</i><span class="rs-text">    assert_eq!(users(96, 10), Vec::&lt;UserId&gt;::new());</span></span>
+<span class="line marked"><i>3288</i><span class="rs-text">    assert_eq!(users(106, 10), vec![3]);</span></span>
+<span class="line marked"><i>3289</i><span class="rs-text">    assert_eq!(users(111, 10), vec![4, 3]);</span></span>
+<span class="line marked"><i>3290</i><span class="rs-text">    assert_eq!(users(100, 10), Vec::&lt;UserId&gt;::new());</span></span>
+<span class="line marked"><i>3291</i><span class="rs-text">    assert_eq!(</span></span>
+<span class="line marked"><i>3292</i><span class="rs-text">        state.instrument_risk(1).unwrap().open_interest,</span></span>
+<span class="line marked"><i>3293</i><span class="rs-text">        Fixed::from_units(5)</span></span>
+<span class="line marked"><i>3294</i><span class="rs-text">    );</span></span>
+<span class="line marked"><i>3295</i><span class="rs-text">    state.validate().unwrap();</span></span>
+<span class="line"><i>3296</i><span class="rs-text">}</span></span>
+<span class="line"><i>3297</i><span class="rs-text"></span></span>
+<span class="line"><i>3298</i><span class="rs-text">#[test]</span></span></code></pre></div><p>测试固定了 89 时的三人顺序，又把页长压到二，分别验证 91、94、96 和上涨越过空仓线时的结果。这里直接构造线价用于检验有序查询，不能倒过来拿测试里的抵押值证明每条线都是按正常开仓公式生成。</p></section><h2 id="topic-3">自己验证</h2><p>在仓库根目录用这条命令复现，检查有匹配的测试通过。</p><p><code>cargo test --locked --manifest-path perp_ledger/Cargo.toml --lib liquidation_index_returns_crossed_positions_nearest_first</code></p><p>在仓库根目录用这条命令复现，检查有匹配的测试通过。</p><p><code>cargo test --locked --manifest-path perp_ledger/Cargo.toml --lib risk_index_updates_in_place_when_the_liquidation_price_is_unchanged</code></p><h2 id="quiz">自检与设计练习</h2><details class="quiz"><summary>离标记越近的候选是否意味着亏得最多？</summary><div class="answer"><p>没有这层保证。这里的排序量是存储线与当前标记的距离，仓位大小、浮亏金额、资金费与健康度还可能不同。若业务按潜在损失排序，要另定优先级并评估代价。</p></div></details><details class="quiz"><summary>同一条线价上有十位用户，索引只用价格作唯一键会如何？</summary><div class="answer"><p>后写入的人可能把早先用户覆盖。复合键还能精确删除其中一人，不会在他平仓时误删其他九人。测试应加同价同时平仓、翻向和恢复重建。</p></div></details><nav class="related" aria-label="关联课程"><strong>回到原理与设计</strong><a href="../06_liquidation/03_ladder.html"><b>P6.3</b><span>价格跳了一下，怎样从百万仓位里找出需要检查的人？</span></a><a href="../06_liquidation/01_equity.html"><b>P6.1</b><span>钱包还剩 440，为什么这一份仓位已经危险？</span></a></nav><h2 id="sources">源码核对</h2><details class="proof"><summary>五个测试仓位<small>perp_ledger/src/state/tests.rs 3265–3282</small></summary><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/perp_ledger/src/state/tests.rs#L3265-L3282" data-path="perp_ledger/src/state/tests.rs" data-hash="#L3265-L3282">五个测试仓位</a><small>perp_ledger/src/state/tests.rs 3265–3282</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>3262</i><span class="rs-text">}</span></span>
+<span class="line"><i>3263</i><span class="rs-text"></span></span>
+<span class="line"><i>3264</i><span class="rs-text">#[test]</span></span>
+<span class="line marked"><i>3265</i><span class="rs-text"><span class="rs-keyword">fn</span> liquidation_index_returns_crossed_positions_nearest_first() {</span></span>
+<span class="line marked"><i>3266</i><span class="rs-text">    <span class="rs-keyword">let</span> state = PerpState::from_canonical(canonical(</span></span>
+<span class="line marked"><i>3267</i><span class="rs-text">        vec![</span></span>
+<span class="line marked"><i>3268</i><span class="rs-text">            position(1, 1, 100, 10, 95),</span></span>
+<span class="line marked"><i>3269</i><span class="rs-text">            position(2, 1, 100, 10, 90),</span></span>
+<span class="line marked"><i>3270</i><span class="rs-text">            position(3, -1, 100, 10, 105),</span></span>
+<span class="line marked"><i>3271</i><span class="rs-text">            position(4, -1, 100, 10, 110),</span></span>
+<span class="line marked"><i>3272</i><span class="rs-text">            position(5, 1, 100, 10, 92),</span></span>
+<span class="line marked"><i>3273</i><span class="rs-text">        ],</span></span>
+<span class="line marked"><i>3274</i><span class="rs-text">        Vec::new(),</span></span>
+<span class="line marked"><i>3275</i><span class="rs-text">    ));</span></span>
+<span class="line marked"><i>3276</i><span class="rs-text">    <span class="rs-keyword">let</span> users = |mark: u64, limit: usize| -&gt; Vec&lt;UserId&gt; {</span></span>
+<span class="line marked"><i>3277</i><span class="rs-text">        state</span></span>
+<span class="line marked"><i>3278</i><span class="rs-text">            .liquidation_candidates(1, Fixed::from_units(i128::from(mark)), limit)</span></span>
+<span class="line marked"><i>3279</i><span class="rs-text">            .into_iter()</span></span>
+<span class="line marked"><i>3280</i><span class="rs-text">            .map(|risk| risk.user)</span></span>
+<span class="line marked"><i>3281</i><span class="rs-text">            .collect()</span></span>
+<span class="line marked"><i>3282</i><span class="rs-text">    };</span></span>
+<span class="line"><i>3283</i><span class="rs-text">    assert_eq!(users(89, 10), vec![2, 5, 1]);</span></span>
+<span class="line"><i>3284</i><span class="rs-text">    assert_eq!(users(89, 2), vec![2, 5]);</span></span>
+<span class="line"><i>3285</i><span class="rs-text">    assert_eq!(users(91, 10), vec![5, 1]);</span></span></code></pre></div></details><details class="proof"><summary>两侧索引的插入与删除<small>perp_ledger/src/state.rs 179–195</small></summary><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/perp_ledger/src/state.rs#L179-L195" data-path="perp_ledger/src/state.rs" data-hash="#L179-L195">两侧索引的插入与删除</a><small>perp_ledger/src/state.rs 179–195</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>176</i><span class="rs-text">}</span></span>
+<span class="line"><i>177</i><span class="rs-text"></span></span>
+<span class="line"><i>178</i><span class="rs-text"><span class="rs-keyword">impl</span> RiskIndex {</span></span>
+<span class="line marked"><i>179</i><span class="rs-text">    <span class="rs-keyword">fn</span> insert(&amp;<span class="rs-keyword">mut</span> <span class="rs-keyword">self</span>, price: Fixed, size: Fixed, user: UserId) {</span></span>
+<span class="line marked"><i>180</i><span class="rs-text">        <span class="rs-keyword">if</span> size.raw() &gt; 0 {</span></span>
+<span class="line marked"><i>181</i><span class="rs-text">            <span class="rs-keyword">self</span>.longs.insert((price, user), ());</span></span>
+<span class="line marked"><i>182</i><span class="rs-text">        } <span class="rs-keyword">else</span> <span class="rs-keyword">if</span> size.raw() &lt; 0 {</span></span>
+<span class="line marked"><i>183</i><span class="rs-text">            <span class="rs-keyword">self</span>.shorts.insert((price, user), ());</span></span>
+<span class="line marked"><i>184</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>185</i><span class="rs-text">    }</span></span>
+<span class="line marked"><i>186</i><span class="rs-text"></span></span>
+<span class="line marked"><i>187</i><span class="rs-text">    <span class="rs-keyword">fn</span> remove(&amp;<span class="rs-keyword">mut</span> <span class="rs-keyword">self</span>, price: Fixed, size: Fixed, user: UserId) {</span></span>
+<span class="line marked"><i>188</i><span class="rs-text">        <span class="rs-keyword">if</span> size.raw() &gt; 0 {</span></span>
+<span class="line marked"><i>189</i><span class="rs-text">            <span class="rs-keyword">self</span>.longs.remove(&amp;(price, user));</span></span>
+<span class="line marked"><i>190</i><span class="rs-text">        } <span class="rs-keyword">else</span> <span class="rs-keyword">if</span> size.raw() &lt; 0 {</span></span>
+<span class="line marked"><i>191</i><span class="rs-text">            <span class="rs-keyword">self</span>.shorts.remove(&amp;(price, user));</span></span>
+<span class="line marked"><i>192</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>193</i><span class="rs-text">    }</span></span>
+<span class="line marked"><i>194</i><span class="rs-text"></span></span>
+<span class="line marked"><i>195</i><span class="rs-text">    <span class="rs-keyword">fn</span> is_empty(&amp;<span class="rs-keyword">self</span>) -&gt; bool {</span></span>
+<span class="line"><i>196</i><span class="rs-text">        <span class="rs-keyword">self</span>.longs.is_empty() &amp;&amp; <span class="rs-keyword">self</span>.shorts.is_empty()</span></span>
+<span class="line"><i>197</i><span class="rs-text">    }</span></span>
+<span class="line"><i>198</i><span class="rs-text">}</span></span></code></pre></div></details><details class="proof"><summary>候选进入工作进程后的筛选<small>perp_ledger/src/bin/perp-liquidator.rs 369–389</small></summary><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/perp_ledger/src/bin/perp-liquidator.rs#L369-L389" data-path="perp_ledger/src/bin/perp-liquidator.rs" data-hash="#L369-L389">候选进入工作进程后的筛选</a><small>perp_ledger/src/bin/perp-liquidator.rs 369–389</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>366</i><span class="rs-text">            <span class="rs-keyword">let</span> <span class="rs-keyword">mut</span> submitted = 0usize;</span></span>
+<span class="line"><i>367</i><span class="rs-text">            <span class="rs-keyword">let</span> <span class="rs-keyword">mut</span> skipped = 0usize;</span></span>
+<span class="line"><i>368</i><span class="rs-text">            <span class="rs-keyword">let</span> <span class="rs-keyword">mut</span> pending: Vec&lt;PendingLiquidation&gt; = Vec::new();</span></span>
+<span class="line marked"><i>369</i><span class="rs-text">            <span class="rs-keyword">for</span> risk <span class="rs-keyword">in</span> candidates {</span></span>
+<span class="line marked"><i>370</i><span class="rs-text">                <span class="rs-keyword">if</span> submitted + pending.len() &gt;= opt.budget {</span></span>
+<span class="line marked"><i>371</i><span class="rs-text">                    <span class="rs-keyword">break</span>;</span></span>
+<span class="line marked"><i>372</i><span class="rs-text">                }</span></span>
+<span class="line marked"><i>373</i><span class="rs-text">                <span class="rs-keyword">if</span> opt.cell_budget &gt; 0 &amp;&amp; cell_submitted + pending.len() &gt;= opt.cell_budget {</span></span>
+<span class="line marked"><i>374</i><span class="rs-text">                    <span class="rs-keyword">break</span>;</span></span>
+<span class="line marked"><i>375</i><span class="rs-text">                }</span></span>
+<span class="line marked"><i>376</i><span class="rs-text">                <span class="rs-keyword">if</span> risk.health &gt; Fixed::from_units(1) {</span></span>
+<span class="line marked"><i>377</i><span class="rs-text">                    skipped += 1;</span></span>
+<span class="line marked"><i>378</i><span class="rs-text">                    <span class="rs-keyword">continue</span>;</span></span>
+<span class="line marked"><i>379</i><span class="rs-text">                }</span></span>
+<span class="line marked"><i>380</i><span class="rs-text">                <span class="rs-keyword">let</span> key = (spec.instrument_id, risk.user);</span></span>
+<span class="line marked"><i>381</i><span class="rs-text">                <span class="rs-keyword">if</span> opt.retry_ms &gt; 0</span></span>
+<span class="line marked"><i>382</i><span class="rs-text">                    &amp;&amp; last_attempt</span></span>
+<span class="line marked"><i>383</i><span class="rs-text">                        .get(&amp;key)</span></span>
+<span class="line marked"><i>384</i><span class="rs-text">                        .is_some_and(|last| now.saturating_sub(*last) &lt; opt.retry_ms)</span></span>
+<span class="line marked"><i>385</i><span class="rs-text">                {</span></span>
+<span class="line marked"><i>386</i><span class="rs-text">                    skipped += 1;</span></span>
+<span class="line marked"><i>387</i><span class="rs-text">                    <span class="rs-keyword">continue</span>;</span></span>
+<span class="line marked"><i>388</i><span class="rs-text">                }</span></span>
+<span class="line marked"><i>389</i><span class="rs-text">                <span class="rs-keyword">let</span> position = <span class="rs-keyword">match</span> client.position(risk.user, spec.instrument_id).<span class="rs-keyword">await</span> {</span></span>
+<span class="line"><i>390</i><span class="rs-text">                    <span class="rs-keyword">Ok</span>(<span class="rs-keyword">Some</span>(position)) =&gt; position,</span></span>
+<span class="line"><i>391</i><span class="rs-text">                    <span class="rs-keyword">Ok</span>(<span class="rs-keyword">None</span>) =&gt; {</span></span>
+<span class="line"><i>392</i><span class="rs-text">                        skipped += 1;</span></span></code></pre></div></details><details class="proof"><summary>恢复时重建派生索引<small>perp_ledger/src/state.rs 6765–6813</small></summary><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/perp_ledger/src/state.rs#L6765-L6813" data-path="perp_ledger/src/state.rs" data-hash="#L6765-L6813">恢复时重建派生索引</a><small>perp_ledger/src/state.rs 6765–6813</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>6762</i><span class="rs-text">            .remove(&amp;(transfer.updated_seq, transfer_id));</span></span>
+<span class="line"><i>6763</i><span class="rs-text">    }</span></span>
+<span class="line"><i>6764</i><span class="rs-text"></span></span>
+<span class="line marked"><i>6765</i><span class="rs-text">    <span class="rs-keyword">fn</span> rebuild_derived(&amp;<span class="rs-keyword">mut</span> <span class="rs-keyword">self</span>) {</span></span>
+<span class="line marked"><i>6766</i><span class="rs-text">        <span class="rs-keyword">self</span>.bridge_pending.clear();</span></span>
+<span class="line marked"><i>6767</i><span class="rs-text">        <span class="rs-keyword">self</span>.bridge_complete.clear();</span></span>
+<span class="line marked"><i>6768</i><span class="rs-text">        <span class="rs-keyword">self</span>.bridge_failed.clear();</span></span>
+<span class="line marked"><i>6769</i><span class="rs-text">        <span class="rs-keyword">for</span> transfer <span class="rs-keyword">in</span> <span class="rs-keyword">self</span>.bridge_transfers.values() {</span></span>
+<span class="line marked"><i>6770</i><span class="rs-text">            <span class="rs-keyword">match</span> transfer.state {</span></span>
+<span class="line marked"><i>6771</i><span class="rs-text">                BridgeState::Complete =&gt; {</span></span>
+<span class="line marked"><i>6772</i><span class="rs-text">                    <span class="rs-keyword">self</span>.bridge_complete</span></span>
+<span class="line marked"><i>6773</i><span class="rs-text">                        .insert((transfer.created_ms, transfer.transfer_id));</span></span>
+<span class="line marked"><i>6774</i><span class="rs-text">                }</span></span>
+<span class="line marked"><i>6775</i><span class="rs-text">                BridgeState::Failed =&gt; {</span></span>
+<span class="line marked"><i>6776</i><span class="rs-text">                    <span class="rs-keyword">self</span>.bridge_failed</span></span>
+<span class="line marked"><i>6777</i><span class="rs-text">                        .insert((transfer.created_ms, transfer.transfer_id));</span></span>
+<span class="line marked"><i>6778</i><span class="rs-text">                }</span></span>
+<span class="line marked"><i>6779</i><span class="rs-text">                _ =&gt; {</span></span>
+<span class="line marked"><i>6780</i><span class="rs-text">                    <span class="rs-keyword">self</span>.bridge_pending</span></span>
+<span class="line marked"><i>6781</i><span class="rs-text">                        .insert((transfer.created_ms, transfer.transfer_id));</span></span>
+<span class="line marked"><i>6782</i><span class="rs-text">                }</span></span>
+<span class="line marked"><i>6783</i><span class="rs-text">            }</span></span>
+<span class="line marked"><i>6784</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>6785</i><span class="rs-text">        <span class="rs-keyword">self</span>.order_created.clear();</span></span>
+<span class="line marked"><i>6786</i><span class="rs-text">        <span class="rs-keyword">for</span> order <span class="rs-keyword">in</span> <span class="rs-keyword">self</span>.orders.values() {</span></span>
+<span class="line marked"><i>6787</i><span class="rs-text">            <span class="rs-keyword">self</span>.order_created.insert((order.created_seq, order.id));</span></span>
+<span class="line marked"><i>6788</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>6789</i><span class="rs-text">        <span class="rs-keyword">self</span>.open_interest.clear();</span></span>
+<span class="line marked"><i>6790</i><span class="rs-text">        <span class="rs-keyword">self</span>.position_counts.clear();</span></span>
+<span class="line marked"><i>6791</i><span class="rs-text">        <span class="rs-keyword">self</span>.instrument_positions.clear();</span></span>
+<span class="line marked"><i>6792</i><span class="rs-text">        <span class="rs-keyword">self</span>.user_positions.clear();</span></span>
+<span class="line marked"><i>6793</i><span class="rs-text">        <span class="rs-keyword">self</span>.reduce_reserved.clear();</span></span>
+<span class="line marked"><i>6794</i><span class="rs-text">        <span class="rs-keyword">self</span>.outbox_pending.clear();</span></span>
+<span class="line marked"><i>6795</i><span class="rs-text">        <span class="rs-keyword">self</span>.risk_index.clear();</span></span>
+<span class="line marked"><i>6796</i><span class="rs-text">        <span class="rs-keyword">self</span>.conditional_index.clear();</span></span>
+<span class="line marked"><i>6797</i><span class="rs-text">        <span class="rs-keyword">self</span>.user_conditionals.clear();</span></span>
+<span class="line marked"><i>6798</i><span class="rs-text">        <span class="rs-keyword">self</span>.user_bridge_transfers.clear();</span></span>
+<span class="line marked"><i>6799</i><span class="rs-text">        <span class="rs-keyword">self</span>.active_liquidations.clear();</span></span>
+<span class="line marked"><i>6800</i><span class="rs-text">        <span class="rs-keyword">self</span>.active_adls.clear();</span></span>
+<span class="line marked"><i>6801</i><span class="rs-text">        <span class="rs-keyword">self</span>.adl_index.clear();</span></span>
+<span class="line marked"><i>6802</i><span class="rs-text">        <span class="rs-keyword">self</span>.adl_index_mark.clear();</span></span>
+<span class="line marked"><i>6803</i><span class="rs-text">        <span class="rs-keyword">self</span>.adl_index_dirty.clear();</span></span>
+<span class="line marked"><i>6804</i><span class="rs-text">        <span class="rs-keyword">for</span> instrument <span class="rs-keyword">in</span> <span class="rs-keyword">self</span>.instruments.keys() {</span></span>
+<span class="line marked"><i>6805</i><span class="rs-text">            <span class="rs-keyword">self</span>.adl_index_dirty.insert(*instrument);</span></span>
+<span class="line marked"><i>6806</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>6807</i><span class="rs-text">        <span class="rs-keyword">for</span> order <span class="rs-keyword">in</span> <span class="rs-keyword">self</span>.orders.values() {</span></span>
+<span class="line marked"><i>6808</i><span class="rs-text">            <span class="rs-keyword">if</span> order.state.is_terminal() {</span></span>
+<span class="line marked"><i>6809</i><span class="rs-text">                <span class="rs-keyword">continue</span>;</span></span>
+<span class="line marked"><i>6810</i><span class="rs-text">            }</span></span>
+<span class="line marked"><i>6811</i><span class="rs-text">            <span class="rs-keyword">if</span> order.reduce_only {</span></span>
+<span class="line marked"><i>6812</i><span class="rs-text">                *<span class="rs-keyword">self</span></span></span>
+<span class="line marked"><i>6813</i><span class="rs-text">                    .reduce_reserved</span></span>
+<span class="line"><i>6814</i><span class="rs-text">                    .entry((order.user, order.instrument, order.side))</span></span>
+<span class="line"><i>6815</i><span class="rs-text">                    .or_default() += order.open_volume();</span></span>
+<span class="line"><i>6816</i><span class="rs-text">            }</span></span></code></pre></div></details><button class="complete" aria-pressed="false" type="button">标记学完</button></article></div></main><nav class="bottom" aria-label="前后课程"><div class="wrap"><a class="previous" href="20_risk.html"><small>← 上一课</small>R3.20　未扣的资金费已经让仓位变危险，为什么图上的线还没动？</a><a class="forward" href="22_budget.html"><small>下一课 →</small>R3.22　扫描出十名危险用户，为什么第一轮只发两份决定？</a></div></nav><footer><div class="wrap"><span>Matchengine Raft　/　494d439　·　教学演算</span><a href="#top">回到顶部 ↑</a></div></footer><dialog id="drawer" aria-label="搜索课程"><div class="drawer-head"><div><h2>全部课程</h2><small id="progress">共 200 课</small></div><button type="button" id="close" aria-label="关闭目录">×</button></div><div class="drawer-modes"><button type="button" id="by-course" aria-pressed="true">搜课程</button><button type="button" id="by-term" aria-pressed="false">查术语</button><a href="../../glossary.html">词典</a><a href="../../replay.html">逐笔调试</a></div><input type="search" id="search" placeholder="搜索课名、术语、函数或编号" aria-label="搜索课名、术语、函数或编号"><div id="results"></div></dialog><script src="../../assets/catalog.js"></script><script src="../../assets/terms.js"></script><script src="../../assets/models.js"></script><script src="../../assets/desks.js"></script><script src="../../assets/labs.js"></script><script src="../../assets/studio.js"></script><script src="../../assets/scenes.js"></script><script src="../../assets/reader.js"></script><script src="../../assets/learn.js"></script></body></html>

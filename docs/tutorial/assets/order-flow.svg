@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 629" width="760" height="629" role="img" aria-labelledby="title desc" font-family="Inter, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+<title id="title">点击买入，什么时候才算到账？</title><desc id="desc">下单入口交给产品账本，投递程序领取待办送入独立的撮合引擎。成交由消费程序带回账本。公共行情可以先到。</desc>
+<defs><marker id="head0" markerWidth="5" markerHeight="5" refX="4.5" refY="2.5" orient="auto"><path d="M0 0L5 2.5L0 5Z" fill="#096744"/></marker><marker id="head1" markerWidth="5" markerHeight="5" refX="4.5" refY="2.5" orient="auto"><path d="M0 0L5 2.5L0 5Z" fill="#903914"/></marker></defs>
+<rect x="1" y="1" width="758" height="627" fill="#f5faf7" stroke="#cbdcd3" stroke-width="1.6" rx="17"/>
+<rect x="29" y="26" width="9" height="24" fill="#096744" stroke="#096744" stroke-width="1.6" rx="2"/>
+<text x="50" y="47" text-anchor="start" font-size="18" font-weight="650" fill="#096744">全局　/　订单与资金</text>
+<text x="728" y="47" text-anchor="end" font-size="15" font-weight="650" fill="#096744" font-family="ui-monospace,monospace">MATCHENGINE RAFT</text>
+<text x="28" y="91" text-anchor="start" font-size="29" font-weight="720" fill="#142b24">点击买入，什么时候才算到账？</text>
+<rect x="28" y="134" width="188" height="92" fill="#ffffff" stroke="#142b24" stroke-width="1.6" rx="11"/>
+<text x="122" y="171" text-anchor="middle" font-size="22" font-weight="680" fill="#142b24">01  下单入口</text>
+<text x="122" y="204" text-anchor="middle" font-size="17" font-weight="550" fill="#42594f">校验票据与目标</text>
+<rect x="287" y="134" width="187" height="92" fill="#bff4d9" stroke="#142b24" stroke-width="1.6" rx="11"/>
+<text x="380.5" y="171" text-anchor="middle" font-size="22" font-weight="680" fill="#142b24">02  产品账本</text>
+<text x="380.5" y="204" text-anchor="middle" font-size="17" font-weight="550" fill="#42594f">冻结、意图、待办</text>
+<rect x="544" y="134" width="188" height="92" fill="#ffffff" stroke="#142b24" stroke-width="1.6" rx="11"/>
+<text x="638" y="171" text-anchor="middle" font-size="22" font-weight="680" fill="#142b24">03  投递程序</text>
+<text x="638" y="204" text-anchor="middle" font-size="17" font-weight="550" fill="#42594f">领取待办，查回执</text>
+<rect x="544" y="332" width="188" height="92" fill="#ffe297" stroke="#142b24" stroke-width="1.6" rx="11"/>
+<text x="638" y="369" text-anchor="middle" font-size="22" font-weight="680" fill="#142b24">04  撮合引擎</text>
+<text x="638" y="402" text-anchor="middle" font-size="17" font-weight="550" fill="#42594f">排序并逐笔成交</text>
+<rect x="287" y="332" width="187" height="92" fill="#ffffff" stroke="#142b24" stroke-width="1.6" rx="11"/>
+<text x="380.5" y="369" text-anchor="middle" font-size="22" font-weight="680" fill="#142b24">05  消费程序</text>
+<text x="380.5" y="402" text-anchor="middle" font-size="17" font-weight="550" fill="#42594f">按顺序交回事件</text>
+<rect x="28" y="332" width="188" height="92" fill="#d5e7ff" stroke="#142b24" stroke-width="1.6" rx="11"/>
+<text x="122" y="369" text-anchor="middle" font-size="22" font-weight="680" fill="#142b24">用户查单</text>
+<text x="122" y="402" text-anchor="middle" font-size="17" font-weight="550" fill="#42594f">受理后仍要查状态</text>
+<path d="M217 181H283" fill="none" stroke-linejoin="round" stroke-width="2.6" stroke="#096744" marker-end="url(#head0)" />
+<text x="251" y="167" text-anchor="middle" font-size="16" font-weight="600" fill="#096744">申请</text>
+<path d="M475 163H540" fill="none" stroke-linejoin="round" stroke-width="2.6" stroke="#096744" marker-end="url(#head0)" />
+<text x="508" y="151" text-anchor="middle" font-size="16" font-weight="600" fill="#096744">待办</text>
+<path d="M543 205H478" fill="none" stroke-linejoin="round" stroke-width="2.6" stroke="#096744" marker-end="url(#head0)" />
+<text x="510" y="195" text-anchor="middle" font-size="16" font-weight="600" fill="#096744">绑定</text>
+<path d="M638 227V328" fill="none" stroke-linejoin="round" stroke-width="2.6" stroke="#096744" marker-end="url(#head0)" />
+<text x="653" y="285" text-anchor="start" font-size="17" font-weight="600" fill="#096744">送单</text>
+<path d="M543 378H478" fill="none" stroke-linejoin="round" stroke-width="2.6" stroke="#096744" marker-end="url(#head0)" />
+<text x="509" y="363" text-anchor="middle" font-size="16" font-weight="600" fill="#096744">成交</text>
+<path d="M380 331V230" fill="none" stroke-linejoin="round" stroke-width="2.6" stroke="#096744" marker-end="url(#head0)" />
+<text x="396" y="285" text-anchor="start" font-size="17" font-weight="600" fill="#096744">结算</text>
+<path d="M122 227V328" fill="none" stroke-linejoin="round" stroke-width="2.6" stroke="#903914" marker-end="url(#head1)" />
+<text x="137" y="274" text-anchor="start" font-size="17" font-weight="680" fill="#903914">202</text>
+<text x="137" y="300" text-anchor="start" font-size="16" font-weight="600" fill="#903914">已受理</text>
+<path d="M638 425V484" fill="none" stroke-linejoin="round" stroke-width="2.6" stroke="#903914" marker-end="url(#head1)" />
+<rect x="544" y="488" width="188" height="58" fill="#d5e7ff" stroke="#142b24" stroke-width="1.6" rx="11"/>
+<text x="638" y="525" text-anchor="middle" font-size="20" font-weight="600" fill="#142b24">公共行情</text>
+<text x="28" y="474" text-anchor="start" font-size="21" font-weight="680" fill="#142b24">同一套撮合规则，分开的市场和账本</text>
+<text x="28" y="508" text-anchor="start" font-size="18" font-weight="500" fill="#42594f">现货按币种交割。永续改变抵押和仓位。</text>
+<text x="28" y="538" text-anchor="start" font-size="18" font-weight="500" fill="#42594f">账本确认以后，才能据此更新个人资产。</text>
+<path d="M28 570L732 570" fill="none" stroke-width="1.6" stroke="#cbdcd3"/>
+<text x="32" y="606" text-anchor="start" font-size="17" font-weight="550" fill="#42594f">橙色箭头表示可以先到达的信息。受理回执和公共成交都不能单独证明入账。</text>
+</svg>

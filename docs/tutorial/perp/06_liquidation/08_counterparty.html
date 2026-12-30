@@ -1,0 +1,267 @@
+<!doctype html>
+<!-- 由 build.mjs 从同名讲义生成。请编辑 Markdown。 -->
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>强平卖单到达前，为什么先为盈利空头准备买单？ · 交易系统课</title><link rel="stylesheet" href="../../assets/learn.css"><noscript><style>#menu,.complete,.jump-scene,.player,.meter,.term-filter,.path-tools,.path-stage,.path-dots,.policy-work,.policy-footer,.review-tools,#review-note,.check-question>button,a[href="#draft"],.lab-ui{display:none!important}.hero .wrap{grid-template-columns:1fr}.no-script{font-size:15px;line-height:1.7;padding-block:12px}.no-script a{text-decoration:underline}</style></noscript></head>
+<body data-root="../../" data-id="P6.8"><a class="skip" href="#main">跳至正文</a><header class="top"><div class="wrap"><a class="brand" href="../../learning_roadmap.html"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M2 4H18V9H2ZM10 12H26V17H10ZM2 20H18V25H2Z" fill="currentColor"/></svg>交易系统课</a><nav class="sections" aria-label="本页导航"><a href="#main">原理</a><a href="#lab">实验</a><a href="#quiz">练习</a><a href="#sources">源码</a></nav><a class="md" aria-label="查看本页 Markdown 讲义" href="08_counterparty.md">MD</a><button type="button" id="menu" aria-haspopup="dialog"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 5h16M2 10h16M2 15h16" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>目录</button></div><div id="read"></div></header>
+<noscript><p class="no-script wrap">当前可阅读讲义、步骤表和源码。播放动画和交互实验需要启用 JavaScript。<a href="../../learning_roadmap.html#route">查找课程</a>　<a href="../../design/workbook.md">纸笔设计手册</a></p></noscript><section class="hero" id="top"><div class="wrap"><div class="intro"><a class="eyebrow" href="../../learning_roadmap.html#P6">永续　/　维持保证金与强平</a><h1>强平卖单到达前，为什么先为盈利空头准备买单？</h1><p>小林持有 +10，入场 100，只剩 10 保证金，破产参考为 99，标记已经跌到 89。若直接按 89 卖掉，实际亏损 110，超过他的抵押 100。谁愿意在 99 接下这批风险？</p><div class="module-pips" aria-label="模块内课程"><span>P6.8</span><a href="01_equity.html" aria-label="P6.1 钱包还剩 440，为什么这一份仓位已经危险？" title="钱包还剩 440，为什么这一份仓位已经危险？"></a><a href="02_lines.html" aria-label="P6.2 强平价 80.81 和破产价 80 是怎样推出来的？" title="强平价 80.81 和破产价 80 是怎样推出来的？"></a><a href="03_ladder.html" aria-label="P6.3 价格跳了一下，怎样从百万仓位里找出需要检查的人？" title="价格跳了一下，怎样从百万仓位里找出需要检查的人？"></a><a href="04_partial.html" aria-label="P6.4 一份 10 枚的仓位出险，怎样估算先平几枚？" title="一份 10 枚的仓位出险，怎样估算先平几枚？"></a><a href="05_budget.html" aria-label="P6.5 同一秒有一千个危险仓位，为什么不能全部发出去？" title="同一秒有一千个危险仓位，为什么不能全部发出去？"></a><a href="06_permission.html" aria-label="P6.6 风险进程说要强平 4 枚，账本为什么最后只允许 2 枚？" title="风险进程说要强平 4 枚，账本为什么最后只允许 2 枚？"></a><a href="07_ioc.html" aria-label="P6.7 已经决定强平，能按任何价格卖出吗？" title="已经决定强平，能按任何价格卖出吗？"></a><a href="08_counterparty.html" aria-label="P6.8 强平卖单到达前，为什么先为盈利空头准备买单？" title="强平卖单到达前，为什么先为盈利空头准备买单？" aria-current="page"></a><a href="09_vault.html" aria-label="P6.9 没有足够的盈利对手，保险池有 40，最多接几枚？" title="没有足够的盈利对手，保险池有 40，最多接几枚？"></a><a href="10_settlement.html" aria-label="P6.10 实际亏了 110，强平结算为何只记给用户 20？" title="实际亏了 110，强平结算为何只记给用户 20？"></a><a href="11_waterfall.html" aria-label="P6.11 保险只剩 30，剩余的 70 由谁承担？" title="保险只剩 30，剩余的 70 由谁承担？"></a><a href="12_retry.html" aria-label="P6.12 强平单没成交，为什么不能每次看到低价就再发一张？" title="强平单没成交，为什么不能每次看到低价就再发一张？"></a><a href="13_lab.html" aria-label="P6.13 实验 · 连续两次强平，能把每一笔钱对上吗？" title="实验 · 连续两次强平，能把每一笔钱对上吗？"></a></div></div><section class="player" data-scene="queue" data-frames="[[&quot;动作&quot;,&quot;风险侧&quot;,&quot;盈利对手侧&quot;,&quot;当前进度&quot;,&quot;读图&quot;],[&quot;找到多头&quot;,&quot;卖 10&quot;,&quot;等筛选&quot;,&quot;触发&quot;,&quot;破产参考 99，标记 89。&quot;],[&quot;选中空头&quot;,&quot;等待提交&quot;,&quot;买 10 · 99&quot;,&quot;创建对手&quot;,&quot;对手是只减仓的 GTC 限价单。&quot;],[&quot;投递强平&quot;,&quot;卖 10 · IOC&quot;,&quot;买 10 · 99&quot;,&quot;正常撮合&quot;,&quot;假设这张买单已挂好且最优。&quot;],[&quot;真实成交&quot;,&quot;多仓归零&quot;,&quot;空仓归零&quot;,&quot;各自结算&quot;,&quot;双方分别实现 −10 与 +10，保险无需填价差。&quot;]]" aria-label="分步动画"><div class="stage"></div><div class="caption" aria-live="polite"></div><div class="controls"><button type="button" class="play">播放</button><button type="button" class="back" aria-label="上一步">←</button><span class="dots"></span><button type="button" class="next" aria-label="下一步">→</button><select class="speed" aria-label="动画速度"><option value="0.7">0.7×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></div></section></div></section>
+<main id="main"><div class="reading wrap"><aside><a class="backlink" href="../../learning_roadmap.html#P6">维持保证金与强平</a><nav aria-label="章节定位"><a href="#topic-1">先认识自动减仓 ADL</a><a href="#topic-2">沿着对手订单和强平单走一遍</a><a href="#topic-3">选择对手要看哪些信息？</a><a href="#quiz">自检与设计练习</a><a href="#sources">源码核对</a></nav><div class="meter"><span>课程进度</span><span class="progress-text"></span><progress aria-label="全课程已学完课数" max="200" value="0"></progress></div></aside><article><h2 id="topic-1">先认识自动减仓 ADL</h2><p>另一边小周有 −10，入场 100，按 89 估算浮盈 110。如果改按 99 买回，实际只赚 10，相对当前估值减少 100 的收益。项目的强平拍卖可选择符合条件的对手，把他们的盈利反向仓通过强制减仓订单参与配对。这项规则会影响没有主动要求退出的用户，需要在产品设计中清楚披露和审计。</p><p>本例两边都在 99 全部成交时，小林按抵押承担 10，小周实现 10。忽略额外费用，没有 100 的空洞需要保险池填补。同时要看到小周少获得了按 89 买回本来可能得到的那部分收益。若外部簿本就能提供更好价格，实际结果仍由撮合顺序决定。</p><h2 id="topic-2">沿着对手订单和强平单走一遍</h2><button class="jump-scene" type="button">回到页首逐步播放 ↑</button><div class="table"><table><thead><tr><th scope="col">动作</th><th scope="col">风险侧</th><th scope="col">盈利对手侧</th><th scope="col">当前进度</th><th scope="col">读图</th></tr></thead><tbody><tr><td data-label="动作">找到多头</td><td data-label="风险侧">卖 10</td><td data-label="盈利对手侧">等筛选</td><td data-label="当前进度">触发</td><td data-label="读图">破产参考 99，标记 89。</td></tr><tr><td data-label="动作">选中空头</td><td data-label="风险侧">等待提交</td><td data-label="盈利对手侧">买 10 · 99</td><td data-label="当前进度">创建对手</td><td data-label="读图">对手是只减仓的 GTC 限价单。</td></tr><tr><td data-label="动作">投递强平</td><td data-label="风险侧">卖 10 · IOC</td><td data-label="盈利对手侧">买 10 · 99</td><td data-label="当前进度">正常撮合</td><td data-label="读图">假设这张买单已挂好且最优。</td></tr><tr><td data-label="动作">真实成交</td><td data-label="风险侧">多仓归零</td><td data-label="盈利对手侧">空仓归零</td><td data-label="当前进度">各自结算</td><td data-label="读图">双方分别实现 −10 与 +10，保险无需填价差。</td></tr></tbody></table></div><section class="lab" id="lab" data-lab="adlRank"><div class="lab-intro"><strong>动手试一试</strong>　修改三位空头的保证金、已有减仓和是否正在被处置。看盈利金额更大的人为什么有时反而排在后面。实验按实时价格构造一份新索引。</div><div class="lab-ui"></div></section><h2 id="topic-3">选择对手要看哪些信息？</h2><p>先选与待平用户持仓相反且当前有盈利的仓位。以浮盈除以保证金衡量相对收益，较高的优先。若使用的候选索引来自较早参考价，代码会核对当前是否仍盈利。被处置用户本人、特殊接管用户、已有活动自动减仓或强平者不会按普通候选再选。扣除这名对手已承诺给其他只减单的数量，再向下对齐到数量步长。</p><p>破产价未必恰好落在网格上。为多头卖出准备的买单将破产参考向上对齐，为空头买回准备的卖单向下对齐。对手单按 GTC 创建，可以在簿上等待。它与强平 IOC 是可追踪的两份订单，创建后仍有未成交、被其他订单先成交和超时清理的可能。</p><h2 id="quiz">自检与设计练习</h2><details class="quiz"><summary>小周浮盈 110、抵押 100，小陈浮盈 60、抵押 30，谁的相对排名更高？</summary><div class="answer"><p>小周约为 1.1，小陈为 2。若方向、状态、可用数量都合格，小陈相对收益更高，先看小陈。</p></div></details><details class="quiz"><summary>直接从盈利者保证金扣钱与这里的自动减仓买单是同一件事吗？</summary><div class="answer"><p>两条路径不同。这里产生真实订单，可能改变对手仓位和已实现收益。后面若仍有损失缺口，还有一条直接扣减保证金的处理。</p></div></details><nav class="related" aria-label="关联课程"><strong>对应的源码走读</strong><a href="../90_source/24_auction.html"><b>R3.24</b><span>被强平的一方要卖，系统为什么还要创建一张买单？</span></a><a href="../90_source/25_vault.html"><b>R3.25</b><span>保险池有 40，为什么只能接两枚，实际却只划了 9.9？</span></a></nav><h2 id="sources">源码核对</h2><details class="proof"><summary>选择匹配方向与可用量<small>perp_ledger/src/state.rs 5474–5546</small></summary><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/perp_ledger/src/state.rs#L5474-L5546" data-path="perp_ledger/src/state.rs" data-hash="#L5474-L5546">选择匹配方向与可用量</a><small>perp_ledger/src/state.rs 5474–5546</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>5471</i><span class="rs-text">        <span class="rs-keyword">if</span> auction &amp;&amp; bankruptcy_price &gt; Fixed::ZERO {</span></span>
+<span class="line"><i>5472</i><span class="rs-text">            <span class="rs-keyword">let</span> adl_side = <span class="rs-keyword">if</span> side == OrderSide::Sell {</span></span>
+<span class="line"><i>5473</i><span class="rs-text">                OrderSide::Buy</span></span>
+<span class="line marked"><i>5474</i><span class="rs-text">            } <span class="rs-keyword">else</span> {</span></span>
+<span class="line marked"><i>5475</i><span class="rs-text">                OrderSide::Sell</span></span>
+<span class="line marked"><i>5476</i><span class="rs-text">            };</span></span>
+<span class="line marked"><i>5477</i><span class="rs-text">            <span class="rs-comment">// Engine orders must be tick-aligned. Round the auction price in</span></span></span>
+<span class="line marked"><i>5478</i><span class="rs-text">            <span class="rs-comment">// favor of the liquidated user (a small surplus goes to the pool,</span></span></span>
+<span class="line marked"><i>5479</i><span class="rs-text">            <span class="rs-comment">// never a deficit).</span></span></span>
+<span class="line marked"><i>5480</i><span class="rs-text">            <span class="rs-keyword">let</span> auction_price = <span class="rs-keyword">if</span> adl_side == OrderSide::Buy {</span></span>
+<span class="line marked"><i>5481</i><span class="rs-text">                Self::ceil_to_step(bankruptcy_price, spec.price_tick)</span></span>
+<span class="line marked"><i>5482</i><span class="rs-text">            } <span class="rs-keyword">else</span> {</span></span>
+<span class="line marked"><i>5483</i><span class="rs-text">                Self::floor_to_step(bankruptcy_price, spec.price_tick)</span></span>
+<span class="line marked"><i>5484</i><span class="rs-text">            };</span></span>
+<span class="line marked"><i>5485</i><span class="rs-text">            <span class="rs-keyword">let</span> index_mark = <span class="rs-keyword">self</span></span></span>
+<span class="line marked"><i>5486</i><span class="rs-text">                .mark_checkpoint</span></span>
+<span class="line marked"><i>5487</i><span class="rs-text">                .get(&amp;instrument)</span></span>
+<span class="line marked"><i>5488</i><span class="rs-text">                .map_or(mark, |point| point.mark);</span></span>
+<span class="line marked"><i>5489</i><span class="rs-text">            <span class="rs-keyword">self</span>.ensure_adl_index(instrument, index_mark);</span></span>
+<span class="line marked"><i>5490</i><span class="rs-text">            <span class="rs-keyword">let</span> index_exact = <span class="rs-keyword">self</span>.adl_index_mark.get(&amp;instrument) == <span class="rs-keyword">Some</span>(&amp;mark);</span></span>
+<span class="line marked"><i>5491</i><span class="rs-text">            <span class="rs-keyword">let</span> <span class="rs-keyword">mut</span> selected: Vec&lt;(Fixed, UserId, Fixed)&gt; = Vec::new();</span></span>
+<span class="line marked"><i>5492</i><span class="rs-text">            <span class="rs-comment">// The index is keyed by the counterparty's position side, which is</span></span></span>
+<span class="line marked"><i>5493</i><span class="rs-text">            <span class="rs-comment">// the same as the liquidation order side.</span></span></span>
+<span class="line marked"><i>5494</i><span class="rs-text">            <span class="rs-keyword">if</span> <span class="rs-keyword">let</span> <span class="rs-keyword">Some</span>(candidates) = <span class="rs-keyword">self</span>.adl_index.get(&amp;(instrument, side)) {</span></span>
+<span class="line marked"><i>5495</i><span class="rs-text">                <span class="rs-keyword">for</span> (rank, candidate) <span class="rs-keyword">in</span> candidates.iter().rev() {</span></span>
+<span class="line marked"><i>5496</i><span class="rs-text">                    <span class="rs-keyword">if</span> remaining &lt;= Fixed::ZERO {</span></span>
+<span class="line marked"><i>5497</i><span class="rs-text">                        <span class="rs-keyword">break</span>;</span></span>
+<span class="line marked"><i>5498</i><span class="rs-text">                    }</span></span>
+<span class="line marked"><i>5499</i><span class="rs-text">                    <span class="rs-keyword">if</span> *candidate == user</span></span>
+<span class="line marked"><i>5500</i><span class="rs-text">                        || *candidate == BACKSTOP_USER</span></span>
+<span class="line marked"><i>5501</i><span class="rs-text">                        || <span class="rs-keyword">self</span>.active_adls.contains_key(&amp;(*candidate, instrument))</span></span>
+<span class="line marked"><i>5502</i><span class="rs-text">                        || <span class="rs-keyword">self</span></span></span>
+<span class="line marked"><i>5503</i><span class="rs-text">                            .active_liquidations</span></span>
+<span class="line marked"><i>5504</i><span class="rs-text">                            .contains_key(&amp;(*candidate, instrument))</span></span>
+<span class="line marked"><i>5505</i><span class="rs-text">                    {</span></span>
+<span class="line marked"><i>5506</i><span class="rs-text">                        <span class="rs-keyword">continue</span>;</span></span>
+<span class="line marked"><i>5507</i><span class="rs-text">                    }</span></span>
+<span class="line marked"><i>5508</i><span class="rs-text">                    <span class="rs-keyword">let</span> <span class="rs-keyword">Some</span>(candidate_position) = <span class="rs-keyword">self</span>.positions.get(&amp;(*candidate, instrument))</span></span>
+<span class="line marked"><i>5509</i><span class="rs-text">                    <span class="rs-keyword">else</span> {</span></span>
+<span class="line marked"><i>5510</i><span class="rs-text">                        <span class="rs-keyword">continue</span>;</span></span>
+<span class="line marked"><i>5511</i><span class="rs-text">                    };</span></span>
+<span class="line marked"><i>5512</i><span class="rs-text">                    <span class="rs-keyword">if</span> !candidate_position.is_open()</span></span>
+<span class="line marked"><i>5513</i><span class="rs-text">                        || candidate_position.size.raw().signum() == adl_side.sign()</span></span>
+<span class="line marked"><i>5514</i><span class="rs-text">                    {</span></span>
+<span class="line marked"><i>5515</i><span class="rs-text">                        <span class="rs-keyword">continue</span>;</span></span>
+<span class="line marked"><i>5516</i><span class="rs-text">                    }</span></span>
+<span class="line marked"><i>5517</i><span class="rs-text">                    <span class="rs-comment">// The index rank may be from a coarse mark; only pair a</span></span></span>
+<span class="line marked"><i>5518</i><span class="rs-text">                    <span class="rs-comment">// counterparty that is still profitable at this live mark.</span></span></span>
+<span class="line marked"><i>5519</i><span class="rs-text">                    <span class="rs-comment">// When the index was built at this exact mark, the entry</span></span></span>
+<span class="line marked"><i>5520</i><span class="rs-text">                    <span class="rs-comment">// already proves profitability.</span></span></span>
+<span class="line marked"><i>5521</i><span class="rs-text">                    <span class="rs-keyword">if</span> !index_exact</span></span>
+<span class="line marked"><i>5522</i><span class="rs-text">                        &amp;&amp; <span class="rs-keyword">self</span></span></span>
+<span class="line marked"><i>5523</i><span class="rs-text">                            .position_risk(*candidate, instrument, mark)</span></span>
+<span class="line marked"><i>5524</i><span class="rs-text">                            .is_none_or(|risk| {</span></span>
+<span class="line marked"><i>5525</i><span class="rs-text">                                risk.unrealized_pnl &lt;= Fixed::ZERO || risk.margin &lt;= Fixed::ZERO</span></span>
+<span class="line marked"><i>5526</i><span class="rs-text">                            })</span></span>
+<span class="line marked"><i>5527</i><span class="rs-text">                    {</span></span>
+<span class="line marked"><i>5528</i><span class="rs-text">                        <span class="rs-keyword">continue</span>;</span></span>
+<span class="line marked"><i>5529</i><span class="rs-text">                    }</span></span>
+<span class="line marked"><i>5530</i><span class="rs-text">                    <span class="rs-keyword">let</span> reserved = <span class="rs-keyword">self</span></span></span>
+<span class="line marked"><i>5531</i><span class="rs-text">                        .reduce_reserved</span></span>
+<span class="line marked"><i>5532</i><span class="rs-text">                        .get(&amp;(*candidate, instrument, adl_side))</span></span>
+<span class="line marked"><i>5533</i><span class="rs-text">                        .copied()</span></span>
+<span class="line marked"><i>5534</i><span class="rs-text">                        .unwrap_or_default();</span></span>
+<span class="line marked"><i>5535</i><span class="rs-text">                    <span class="rs-keyword">let</span> available = Self::floor_to_step(</span></span>
+<span class="line marked"><i>5536</i><span class="rs-text">                        candidate_position.size.abs().saturating_sub(reserved),</span></span>
+<span class="line marked"><i>5537</i><span class="rs-text">                        spec.qty_step,</span></span>
+<span class="line marked"><i>5538</i><span class="rs-text">                    );</span></span>
+<span class="line marked"><i>5539</i><span class="rs-text">                    <span class="rs-keyword">let</span> take = remaining.min(available);</span></span>
+<span class="line marked"><i>5540</i><span class="rs-text">                    <span class="rs-keyword">if</span> take &lt;= Fixed::ZERO {</span></span>
+<span class="line marked"><i>5541</i><span class="rs-text">                        <span class="rs-keyword">continue</span>;</span></span>
+<span class="line marked"><i>5542</i><span class="rs-text">                    }</span></span>
+<span class="line marked"><i>5543</i><span class="rs-text">                    selected.push((*rank, *candidate, take));</span></span>
+<span class="line marked"><i>5544</i><span class="rs-text">                    remaining -= take;</span></span>
+<span class="line marked"><i>5545</i><span class="rs-text">                }</span></span>
+<span class="line marked"><i>5546</i><span class="rs-text">            }</span></span>
+<span class="line"><i>5547</i><span class="rs-text">            <span class="rs-keyword">if</span> <span class="rs-keyword">let</span> <span class="rs-keyword">Some</span>(candidates) = <span class="rs-keyword">self</span>.adl_index.get_mut(&amp;(instrument, side)) {</span></span>
+<span class="line"><i>5548</i><span class="rs-text">                <span class="rs-keyword">for</span> (rank, candidate, _) <span class="rs-keyword">in</span> &amp;selected {</span></span>
+<span class="line"><i>5549</i><span class="rs-text">                    candidates.remove(&amp;(*rank, *candidate));</span></span></code></pre></div></details><details class="proof"><summary>盈利和相对排名<small>perp_ledger/src/state.rs 6928–6946</small></summary><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/perp_ledger/src/state.rs#L6928-L6946" data-path="perp_ledger/src/state.rs" data-hash="#L6928-L6946">盈利和相对排名</a><small>perp_ledger/src/state.rs 6928–6946</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>6925</i><span class="rs-text">        <span class="rs-keyword">self</span>.adl_index_dirty.remove(&amp;instrument);</span></span>
+<span class="line"><i>6926</i><span class="rs-text">    }</span></span>
+<span class="line"><i>6927</i><span class="rs-text"></span></span>
+<span class="line marked"><i>6928</i><span class="rs-text">    <span class="rs-keyword">fn</span> adl_entry(&amp;<span class="rs-keyword">self</span>, position: &amp;Position, mark: Fixed) -&gt; Option&lt;(OrderSide, Fixed)&gt; {</span></span>
+<span class="line marked"><i>6929</i><span class="rs-text">        <span class="rs-keyword">if</span> !position.is_open() || position.user == BACKSTOP_USER || position.margin &lt;= Fixed::ZERO {</span></span>
+<span class="line marked"><i>6930</i><span class="rs-text">            <span class="rs-keyword">return</span> <span class="rs-keyword">None</span>;</span></span>
+<span class="line marked"><i>6931</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>6932</i><span class="rs-text">        <span class="rs-keyword">let</span> unrealized = <span class="rs-keyword">if</span> position.size.raw() &gt; 0 {</span></span>
+<span class="line marked"><i>6933</i><span class="rs-text">            (mark - position.entry_price) * position.size</span></span>
+<span class="line marked"><i>6934</i><span class="rs-text">        } <span class="rs-keyword">else</span> {</span></span>
+<span class="line marked"><i>6935</i><span class="rs-text">            (position.entry_price - mark) * position.size.abs()</span></span>
+<span class="line marked"><i>6936</i><span class="rs-text">        };</span></span>
+<span class="line marked"><i>6937</i><span class="rs-text">        <span class="rs-keyword">if</span> unrealized &lt;= Fixed::ZERO {</span></span>
+<span class="line marked"><i>6938</i><span class="rs-text">            <span class="rs-keyword">return</span> <span class="rs-keyword">None</span>;</span></span>
+<span class="line marked"><i>6939</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>6940</i><span class="rs-text">        <span class="rs-keyword">let</span> side = <span class="rs-keyword">if</span> position.size.raw() &gt; 0 {</span></span>
+<span class="line marked"><i>6941</i><span class="rs-text">            OrderSide::Buy</span></span>
+<span class="line marked"><i>6942</i><span class="rs-text">        } <span class="rs-keyword">else</span> {</span></span>
+<span class="line marked"><i>6943</i><span class="rs-text">            OrderSide::Sell</span></span>
+<span class="line marked"><i>6944</i><span class="rs-text">        };</span></span>
+<span class="line marked"><i>6945</i><span class="rs-text">        <span class="rs-keyword">Some</span>((side, unrealized / position.margin))</span></span>
+<span class="line marked"><i>6946</i><span class="rs-text">    }</span></span>
+<span class="line"><i>6947</i><span class="rs-text"></span></span>
+<span class="line"><i>6948</i><span class="rs-text">    <span class="rs-comment">/// Keep the ADL index accurate after a position/margin change without a</span></span></span>
+<span class="line"><i>6949</i><span class="rs-text">    <span class="rs-comment">/// full rebuild. If the index is not warm or the mark changed, leave it</span></span></span></code></pre></div></details><details class="proof"><summary>对手单形态<small>perp_ledger/src/state.rs 5074–5097</small></summary><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/perp_ledger/src/state.rs#L5074-L5097" data-path="perp_ledger/src/state.rs" data-hash="#L5074-L5097">对手单形态</a><small>perp_ledger/src/state.rs 5074–5097</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>5071</i><span class="rs-text">        <span class="rs-keyword">if</span> <span class="rs-keyword">self</span>.orders.contains_key(&amp;order_id) {</span></span>
+<span class="line"><i>5072</i><span class="rs-text">            <span class="rs-keyword">return</span> <span class="rs-keyword">None</span>;</span></span>
+<span class="line"><i>5073</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>5074</i><span class="rs-text">        <span class="rs-keyword">let</span> engine_side = <span class="rs-keyword">match</span> side {</span></span>
+<span class="line marked"><i>5075</i><span class="rs-text">            OrderSide::Buy =&gt; matchengine_raft::order_book::OrderSide::Buy,</span></span>
+<span class="line marked"><i>5076</i><span class="rs-text">            OrderSide::Sell =&gt; matchengine_raft::order_book::OrderSide::Sell,</span></span>
+<span class="line marked"><i>5077</i><span class="rs-text">        };</span></span>
+<span class="line marked"><i>5078</i><span class="rs-text">        <span class="rs-keyword">let</span> <span class="rs-keyword">mut</span> engine_order = Order::new(engine_side, price, volume, 0);</span></span>
+<span class="line marked"><i>5079</i><span class="rs-text">        engine_order.live = OrderType::Limit;</span></span>
+<span class="line marked"><i>5080</i><span class="rs-text">        engine_order.tif = TimeInForce::Gtc;</span></span>
+<span class="line marked"><i>5081</i><span class="rs-text">        engine_order.symbol_id = spec.symbol_id;</span></span>
+<span class="line marked"><i>5082</i><span class="rs-text">        engine_order.owner_id = <span class="rs-keyword">Some</span>(user);</span></span>
+<span class="line marked"><i>5083</i><span class="rs-text">        engine_order.id = order_id as u64;</span></span>
+<span class="line marked"><i>5084</i><span class="rs-text">        engine_order.maker_fee_rate = Fixed::ZERO;</span></span>
+<span class="line marked"><i>5085</i><span class="rs-text">        engine_order.taker_fee_rate = Fixed::ZERO;</span></span>
+<span class="line marked"><i>5086</i><span class="rs-text">        <span class="rs-keyword">let</span> intent = OrderIntent {</span></span>
+<span class="line marked"><i>5087</i><span class="rs-text">            id: order_id,</span></span>
+<span class="line marked"><i>5088</i><span class="rs-text">            client_key: order_id,</span></span>
+<span class="line marked"><i>5089</i><span class="rs-text">            user,</span></span>
+<span class="line marked"><i>5090</i><span class="rs-text">            instrument,</span></span>
+<span class="line marked"><i>5091</i><span class="rs-text">            side,</span></span>
+<span class="line marked"><i>5092</i><span class="rs-text">            price,</span></span>
+<span class="line marked"><i>5093</i><span class="rs-text">            volume,</span></span>
+<span class="line marked"><i>5094</i><span class="rs-text">            filled_volume: Fixed::ZERO,</span></span>
+<span class="line marked"><i>5095</i><span class="rs-text">            reduce_only: <span class="rs-keyword">true</span>,</span></span>
+<span class="line marked"><i>5096</i><span class="rs-text">            leverage: 1,</span></span>
+<span class="line marked"><i>5097</i><span class="rs-text">            hold_id: order_id,</span></span>
+<span class="line"><i>5098</i><span class="rs-text">            hold_asset: spec.quote_asset,</span></span>
+<span class="line"><i>5099</i><span class="rs-text">            hold_amount: Fixed::ZERO,</span></span>
+<span class="line"><i>5100</i><span class="rs-text">            state: OrderState::PendingSubmit,</span></span></code></pre></div></details><details class="proof"><summary>以 99 配对的完整案例<small>perp_ledger/src/state/tests.rs 3987–4059</small></summary><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/perp_ledger/src/state/tests.rs#L3987-L4059" data-path="perp_ledger/src/state/tests.rs" data-hash="#L3987-L4059">以 99 配对的完整案例</a><small>perp_ledger/src/state/tests.rs 3987–4059</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>3984</i><span class="rs-text">}</span></span>
+<span class="line"><i>3985</i><span class="rs-text"></span></span>
+<span class="line"><i>3986</i><span class="rs-text">#[test]</span></span>
+<span class="line marked"><i>3987</i><span class="rs-text"><span class="rs-keyword">fn</span> engine_adl_auction_pairs_a_profitable_counterparty_at_bankruptcy() {</span></span>
+<span class="line marked"><i>3988</i><span class="rs-text">    <span class="rs-keyword">let</span> <span class="rs-keyword">mut</span> state = PerpState::from_canonical(canonical(</span></span>
+<span class="line marked"><i>3989</i><span class="rs-text">        vec![</span></span>
+<span class="line marked"><i>3990</i><span class="rs-text">            position(7, 10, 100, 10, 90),</span></span>
+<span class="line marked"><i>3991</i><span class="rs-text">            position(8, -10, 100, 100, 111),</span></span>
+<span class="line marked"><i>3992</i><span class="rs-text">        ],</span></span>
+<span class="line marked"><i>3993</i><span class="rs-text">        credit_accounts(&amp;[7, 8], 1_000),</span></span>
+<span class="line marked"><i>3994</i><span class="rs-text">    ));</span></span>
+<span class="line marked"><i>3995</i><span class="rs-text">    <span class="rs-keyword">let</span> liquidation_order = <span class="rs-keyword">match</span> state</span></span>
+<span class="line marked"><i>3996</i><span class="rs-text">        .apply(&amp;PerpCommand::StartLiquidationAuction {</span></span>
+<span class="line marked"><i>3997</i><span class="rs-text">            decision_id: 71,</span></span>
+<span class="line marked"><i>3998</i><span class="rs-text">            user: 7,</span></span>
+<span class="line marked"><i>3999</i><span class="rs-text">            instrument: 1,</span></span>
+<span class="line marked"><i>4000</i><span class="rs-text">            position_seq: 1,</span></span>
+<span class="line marked"><i>4001</i><span class="rs-text">            volume: Fixed::from_units(10),</span></span>
+<span class="line marked"><i>4002</i><span class="rs-text">            mark_epoch: 1,</span></span>
+<span class="line marked"><i>4003</i><span class="rs-text">            mark: Fixed::from_units(89),</span></span>
+<span class="line marked"><i>4004</i><span class="rs-text">            reason: <span class="rs-literal">&quot;auction test&quot;</span>.to_string(),</span></span>
+<span class="line marked"><i>4005</i><span class="rs-text">            evidence: <span class="rs-literal">&quot;engine_adl&quot;</span>.to_string(),</span></span>
+<span class="line marked"><i>4006</i><span class="rs-text">        })</span></span>
+<span class="line marked"><i>4007</i><span class="rs-text">        .outcome</span></span>
+<span class="line marked"><i>4008</i><span class="rs-text">    {</span></span>
+<span class="line marked"><i>4009</i><span class="rs-text">        PerpOutcome::Liquidation { order_id, .. } =&gt; order_id,</span></span>
+<span class="line marked"><i>4010</i><span class="rs-text">        other =&gt; panic!(<span class="rs-literal">&quot;unexpected liquidation outcome: {other:?}&quot;</span>),</span></span>
+<span class="line marked"><i>4011</i><span class="rs-text">    };</span></span>
+<span class="line marked"><i>4012</i><span class="rs-text">    <span class="rs-keyword">let</span> risk = state.risk_orders(1, 10);</span></span>
+<span class="line marked"><i>4013</i><span class="rs-text">    assert_eq!(risk.len(), 1);</span></span>
+<span class="line marked"><i>4014</i><span class="rs-text">    <span class="rs-keyword">let</span> adl = &amp;risk[0];</span></span>
+<span class="line marked"><i>4015</i><span class="rs-text">    assert_eq!(adl.user, 8);</span></span>
+<span class="line marked"><i>4016</i><span class="rs-text">    assert_eq!(adl.side, OrderSide::Buy);</span></span>
+<span class="line marked"><i>4017</i><span class="rs-text">    assert!(adl.reduce_only);</span></span>
+<span class="line marked"><i>4018</i><span class="rs-text">    assert_eq!(adl.price, Fixed::from_units(99));</span></span>
+<span class="line marked"><i>4019</i><span class="rs-text">    assert_eq!(adl.volume, Fixed::from_units(10));</span></span>
+<span class="line marked"><i>4020</i><span class="rs-text">    assert_eq!(adl.engine_order.live, OrderType::Limit);</span></span>
+<span class="line marked"><i>4021</i><span class="rs-text">    assert_eq!(adl.engine_order.tif, TimeInForce::Gtc);</span></span>
+<span class="line marked"><i>4022</i><span class="rs-text">    assert_eq!(adl.engine_order.owner_id, <span class="rs-keyword">Some</span>(8));</span></span>
+<span class="line marked"><i>4023</i><span class="rs-text">    assert_eq!(</span></span>
+<span class="line marked"><i>4024</i><span class="rs-text">        state</span></span>
+<span class="line marked"><i>4025</i><span class="rs-text">            .decisions</span></span>
+<span class="line marked"><i>4026</i><span class="rs-text">            .values()</span></span>
+<span class="line marked"><i>4027</i><span class="rs-text">            .filter(|decision| decision.trigger_kind == TriggerKind::Adl)</span></span>
+<span class="line marked"><i>4028</i><span class="rs-text">            .count(),</span></span>
+<span class="line marked"><i>4029</i><span class="rs-text">        1</span></span>
+<span class="line marked"><i>4030</i><span class="rs-text">    );</span></span>
+<span class="line marked"><i>4031</i><span class="rs-text"></span></span>
+<span class="line marked"><i>4032</i><span class="rs-text">    <span class="rs-comment">// The engine matches the liquidation IOC and the ADL buy at bankruptcy</span></span></span>
+<span class="line marked"><i>4033</i><span class="rs-text">    <span class="rs-comment">// 99. The trader settles at equity; the counterparty keeps only the</span></span></span>
+<span class="line marked"><i>4034</i><span class="rs-text">    <span class="rs-comment">// bankruptcy-price profit, so the insurance pool is untouched.</span></span></span>
+<span class="line marked"><i>4035</i><span class="rs-text">    state</span></span>
+<span class="line marked"><i>4036</i><span class="rs-text">        .apply_fill_to_order(</span></span>
+<span class="line marked"><i>4037</i><span class="rs-text">            liquidation_order,</span></span>
+<span class="line marked"><i>4038</i><span class="rs-text">            Fixed::from_units(99),</span></span>
+<span class="line marked"><i>4039</i><span class="rs-text">            Fixed::from_units(10),</span></span>
+<span class="line marked"><i>4040</i><span class="rs-text">            Fixed::ZERO,</span></span>
+<span class="line marked"><i>4041</i><span class="rs-text">            2,</span></span>
+<span class="line marked"><i>4042</i><span class="rs-text">        )</span></span>
+<span class="line marked"><i>4043</i><span class="rs-text">        .unwrap();</span></span>
+<span class="line marked"><i>4044</i><span class="rs-text">    state</span></span>
+<span class="line marked"><i>4045</i><span class="rs-text">        .apply_fill_to_order(</span></span>
+<span class="line marked"><i>4046</i><span class="rs-text">            adl.id,</span></span>
+<span class="line marked"><i>4047</i><span class="rs-text">            Fixed::from_units(99),</span></span>
+<span class="line marked"><i>4048</i><span class="rs-text">            Fixed::from_units(10),</span></span>
+<span class="line marked"><i>4049</i><span class="rs-text">            Fixed::ZERO,</span></span>
+<span class="line marked"><i>4050</i><span class="rs-text">            2,</span></span>
+<span class="line marked"><i>4051</i><span class="rs-text">        )</span></span>
+<span class="line marked"><i>4052</i><span class="rs-text">        .unwrap();</span></span>
+<span class="line marked"><i>4053</i><span class="rs-text">    <span class="rs-keyword">let</span> liquidated = state.position_view(7, 1).unwrap().position;</span></span>
+<span class="line marked"><i>4054</i><span class="rs-text">    assert_eq!(liquidated.size, Fixed::ZERO);</span></span>
+<span class="line marked"><i>4055</i><span class="rs-text">    assert_eq!(liquidated.margin, Fixed::ZERO);</span></span>
+<span class="line marked"><i>4056</i><span class="rs-text">    assert_eq!(liquidated.realized_pnl, Fixed::from_units(-10));</span></span>
+<span class="line marked"><i>4057</i><span class="rs-text">    assert_eq!(state.available(7, 2), Fixed::from_units(1_000));</span></span>
+<span class="line marked"><i>4058</i><span class="rs-text">    <span class="rs-keyword">let</span> counterparty = state.position_view(8, 1).unwrap().position;</span></span>
+<span class="line marked"><i>4059</i><span class="rs-text">    assert_eq!(counterparty.size, Fixed::ZERO);</span></span>
+<span class="line"><i>4060</i><span class="rs-text">    assert_eq!(counterparty.margin, Fixed::ZERO);</span></span>
+<span class="line"><i>4061</i><span class="rs-text">    assert_eq!(counterparty.realized_pnl, Fixed::from_units(10));</span></span>
+<span class="line"><i>4062</i><span class="rs-text">    assert_eq!(state.available(8, 2), Fixed::from_units(1_110));</span></span></code></pre></div></details><details class="proof"><summary>接到真实引擎的测试<small>perp_ledger/tests/perp_pipeline.rs 1063–1109</small></summary><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/perp_ledger/tests/perp_pipeline.rs#L1063-L1109" data-path="perp_ledger/tests/perp_pipeline.rs" data-hash="#L1063-L1109">接到真实引擎的测试</a><small>perp_ledger/tests/perp_pipeline.rs 1063–1109</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>1060</i><span class="rs-text">        matches!(</span></span>
+<span class="line"><i>1061</i><span class="rs-text">            liquidation.outcome,</span></span>
+<span class="line"><i>1062</i><span class="rs-text">            matchengine_perp_ledger::types::PerpOutcome::Liquidation { .. }</span></span>
+<span class="line marked"><i>1063</i><span class="rs-text">        ),</span></span>
+<span class="line marked"><i>1064</i><span class="rs-text">        <span class="rs-literal">&quot;auction liquidation decision: {liquidation:?}&quot;</span></span></span>
+<span class="line marked"><i>1065</i><span class="rs-text">    );</span></span>
+<span class="line marked"><i>1066</i><span class="rs-text">    <span class="rs-comment">// The ADL counterparty order is durable before the dispatcher writes it.</span></span></span>
+<span class="line marked"><i>1067</i><span class="rs-text">    <span class="rs-keyword">let</span> risk = perp.risk_orders(INSTRUMENT, 10).<span class="rs-keyword">await</span>.unwrap();</span></span>
+<span class="line marked"><i>1068</i><span class="rs-text">    assert_eq!(risk.len(), 1, <span class="rs-literal">&quot;expected one engine ADL order: {risk:?}&quot;</span>);</span></span>
+<span class="line marked"><i>1069</i><span class="rs-text">    assert_eq!(risk[0].user, 8);</span></span>
+<span class="line marked"><i>1070</i><span class="rs-text">    assert_eq!(risk[0].side, OrderSide::Buy);</span></span>
+<span class="line marked"><i>1071</i><span class="rs-text">    assert!(risk[0].reduce_only);</span></span>
+<span class="line marked"><i>1072</i><span class="rs-text">    assert_eq!(risk[0].price, Fixed::from_units(90));</span></span>
+<span class="line marked"><i>1073</i><span class="rs-text">    assert_eq!(risk[0].volume, Fixed::from_units(1));</span></span>
+<span class="line marked"><i>1074</i><span class="rs-text"></span></span>
+<span class="line marked"><i>1075</i><span class="rs-text">    <span class="rs-keyword">let</span> deadline = tokio::time::Instant::now() + Duration::from_secs(8);</span></span>
+<span class="line marked"><i>1076</i><span class="rs-text">    <span class="rs-keyword">loop</span> {</span></span>
+<span class="line marked"><i>1077</i><span class="rs-text">        dispatcher.tick().<span class="rs-keyword">await</span>;</span></span>
+<span class="line marked"><i>1078</i><span class="rs-text">        <span class="rs-keyword">let</span> long = perp.position(7, INSTRUMENT).<span class="rs-keyword">await</span>.unwrap();</span></span>
+<span class="line marked"><i>1079</i><span class="rs-text">        <span class="rs-keyword">let</span> short = perp.position(8, INSTRUMENT).<span class="rs-keyword">await</span>.unwrap();</span></span>
+<span class="line marked"><i>1080</i><span class="rs-text">        <span class="rs-keyword">let</span> long_closed = long.as_ref().is_none_or(|view| !view.position.is_open());</span></span>
+<span class="line marked"><i>1081</i><span class="rs-text">        <span class="rs-keyword">let</span> short_closed = short.as_ref().is_none_or(|view| !view.position.is_open());</span></span>
+<span class="line marked"><i>1082</i><span class="rs-text">        <span class="rs-keyword">if</span> long_closed &amp;&amp; short_closed {</span></span>
+<span class="line marked"><i>1083</i><span class="rs-text">            <span class="rs-keyword">break</span>;</span></span>
+<span class="line marked"><i>1084</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>1085</i><span class="rs-text">        <span class="rs-keyword">if</span> tokio::time::Instant::now() &gt;= deadline {</span></span>
+<span class="line marked"><i>1086</i><span class="rs-text">            <span class="rs-keyword">let</span> risk = perp.risk_orders(INSTRUMENT, 10).<span class="rs-keyword">await</span>.unwrap();</span></span>
+<span class="line marked"><i>1087</i><span class="rs-text">            <span class="rs-keyword">let</span> user9 = perp.position(9, INSTRUMENT).<span class="rs-keyword">await</span>.unwrap();</span></span>
+<span class="line marked"><i>1088</i><span class="rs-text">            <span class="rs-keyword">let</span> order30 = perp.order(30).<span class="rs-keyword">await</span>.unwrap();</span></span>
+<span class="line marked"><i>1089</i><span class="rs-text">            panic!(</span></span>
+<span class="line marked"><i>1090</i><span class="rs-text">                &quot;auction fill did not close both sides: long={long:?} short={short:?} \</span></span>
+<span class="line marked"><i>1091</i><span class="rs-text">                 risk={risk:?} user9={user9:?} order30={order30:?} stats={:?}&quot;,</span></span>
+<span class="line marked"><i>1092</i><span class="rs-text">                dispatcher.stats()</span></span>
+<span class="line marked"><i>1093</i><span class="rs-text">            );</span></span>
+<span class="line marked"><i>1094</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>1095</i><span class="rs-text">        tokio::time::sleep(Duration::from_millis(20)).<span class="rs-keyword">await</span>;</span></span>
+<span class="line marked"><i>1096</i><span class="rs-text">    }</span></span>
+<span class="line marked"><i>1097</i><span class="rs-text">    assert!(perp.risk_orders(INSTRUMENT, 10).<span class="rs-keyword">await</span>.unwrap().is_empty());</span></span>
+<span class="line marked"><i>1098</i><span class="rs-text">    assert_eq!(</span></span>
+<span class="line marked"><i>1099</i><span class="rs-text">        perp.insurance(1).<span class="rs-keyword">await</span>.unwrap().unwrap().balance,</span></span>
+<span class="line marked"><i>1100</i><span class="rs-text">        Fixed::ZERO</span></span>
+<span class="line marked"><i>1101</i><span class="rs-text">    );</span></span>
+<span class="line marked"><i>1102</i><span class="rs-text">    <span class="rs-comment">// The competing user-9 bid was not touched.</span></span></span>
+<span class="line marked"><i>1103</i><span class="rs-text">    assert!(</span></span>
+<span class="line marked"><i>1104</i><span class="rs-text">        perp.order(30).<span class="rs-keyword">await</span>.unwrap().is_some_and(</span></span>
+<span class="line marked"><i>1105</i><span class="rs-text">            |view| view.order.state == matchengine_perp_ledger::types::OrderState::Open</span></span>
+<span class="line marked"><i>1106</i><span class="rs-text">        )</span></span>
+<span class="line marked"><i>1107</i><span class="rs-text">    );</span></span>
+<span class="line marked"><i>1108</i><span class="rs-text">    assert!(</span></span>
+<span class="line marked"><i>1109</i><span class="rs-text">        perp.target_status(TARGET)</span></span>
+<span class="line"><i>1110</i><span class="rs-text">            .<span class="rs-keyword">await</span></span></span>
+<span class="line"><i>1111</i><span class="rs-text">            .unwrap()</span></span>
+<span class="line"><i>1112</i><span class="rs-text">            .as_ref()</span></span></code></pre></div></details><button class="complete" aria-pressed="false" type="button">标记学完</button></article></div></main><nav class="bottom" aria-label="前后课程"><div class="wrap"><a class="previous" href="07_ioc.html"><small>← 上一课</small>P6.7　已经决定强平，能按任何价格卖出吗？</a><a class="forward" href="09_vault.html"><small>下一课 →</small>P6.9　没有足够的盈利对手，保险池有 40，最多接几枚？</a></div></nav><footer><div class="wrap"><span>Matchengine Raft　/　494d439　·　教学演算</span><a href="#top">回到顶部 ↑</a></div></footer><dialog id="drawer" aria-label="搜索课程"><div class="drawer-head"><div><h2>全部课程</h2><small id="progress">共 200 课</small></div><button type="button" id="close" aria-label="关闭目录">×</button></div><div class="drawer-modes"><button type="button" id="by-course" aria-pressed="true">搜课程</button><button type="button" id="by-term" aria-pressed="false">查术语</button><a href="../../glossary.html">词典</a><a href="../../replay.html">逐笔调试</a></div><input type="search" id="search" placeholder="搜索课名、术语、函数或编号" aria-label="搜索课名、术语、函数或编号"><div id="results"></div></dialog><script src="../../assets/catalog.js"></script><script src="../../assets/terms.js"></script><script src="../../assets/models.js"></script><script src="../../assets/desks.js"></script><script src="../../assets/labs.js"></script><script src="../../assets/studio.js"></script><script src="../../assets/scenes.js"></script><script src="../../assets/reader.js"></script><script src="../../assets/learn.js"></script></body></html>

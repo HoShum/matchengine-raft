@@ -1,0 +1,269 @@
+<!doctype html>
+<!-- 由 build.mjs 从同名讲义生成。请编辑 Markdown。 -->
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>永续快照能打开，为什么还得试下一张只减仓单？ · 交易系统课</title><link rel="stylesheet" href="../../assets/learn.css"><noscript><style>#menu,.complete,.jump-scene,.player,.meter,.term-filter,.path-tools,.path-stage,.path-dots,.policy-work,.policy-footer,.review-tools,#review-note,.check-question>button,a[href="#draft"],.lab-ui{display:none!important}.hero .wrap{grid-template-columns:1fr}.no-script{font-size:15px;line-height:1.7;padding-block:12px}.no-script a{text-decoration:underline}</style></noscript></head>
+<body data-root="../../" data-id="R3.31"><a class="skip" href="#main">跳至正文</a><header class="top"><div class="wrap"><a class="brand" href="../../learning_roadmap.html"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M2 4H18V9H2ZM10 12H26V17H10ZM2 20H18V25H2Z" fill="currentColor"/></svg>交易系统课</a><nav class="sections" aria-label="本页导航"><a href="#main">导读</a><a href="#lab">实验</a><a href="#tour-controls">逐步走读</a><a href="#quiz">练习</a><a href="#sources">源码</a></nav><a class="md" aria-label="查看本页 Markdown 讲义" href="31_restore.md">MD</a><button type="button" id="menu" aria-haspopup="dialog"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 5h16M2 10h16M2 15h16" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>目录</button></div><div id="read"></div></header>
+<noscript><p class="no-script wrap">当前可阅读讲义、步骤表和源码。播放动画和交互实验需要启用 JavaScript。<a href="../../learning_roadmap.html#route">查找课程</a>　<a href="../../design/workbook.md">纸笔设计手册</a></p></noscript><section class="hero" id="top"><div class="wrap"><div class="intro"><a class="eyebrow" href="../../learning_roadmap.html#R3">源码　/　永续源码</a><h1>永续快照能打开，为什么还得试下一张只减仓单？</h1><p>一名用户有 5 枚多仓，一张只减卖单还剩 2 枚。重启前再卖 4 枚会被拒绝。恢复后余额和仓位都正确，可新单却被接受了。沿快照读入、规范状态、派生索引和校验，找出这个假设故障最可能丢掉的那一步。</p><div class="module-pips" aria-label="模块内课程"><span>R3.31</span><a href="01_deposit.html" aria-label="R3.1 从现货划入永续，哪一行允许你真的开始用钱？" title="从现货划入永续，哪一行允许你真的开始用钱？"></a><a href="02_withdraw.html" aria-label="R3.2 永续已扣，现货没到，能不能再发起一笔？" title="永续已扣，现货没到，能不能再发起一笔？"></a><a href="03_backing.html" aria-label="R3.3 托管少了一元，系统在哪里挡住新风险？" title="托管少了一元，系统在哪里挡住新风险？"></a><a href="04_ticket.html" aria-label="R3.4 永续下单为何要检查两张不同的票？" title="永续下单为何要检查两张不同的票？"></a><a href="05_reserve.html" aria-label="R3.5 界面算出 30，账本为什么要求至少 60？" title="界面算出 30，账本为什么要求至少 60？"></a><a href="06_dispatch.html" aria-label="R3.6 小票上的用户是 8，为什么引擎收到的却是 7？" title="小票上的用户是 8，为什么引擎收到的却是 7？"></a><a href="07_projection.html" aria-label="R3.7 每笔单独都合法，为什么整页要拒绝？" title="每笔单独都合法，为什么整页要拒绝？"></a><a href="08_tier.html" aria-label="R3.8 预留了 60，为什么最终仓位只有 30？" title="预留了 60，为什么最终仓位只有 30？"></a><a href="09_open.html" aria-label="R3.9 两次开仓如何合成一个均价，钱包为何没被扣两次？" title="两次开仓如何合成一个均价，钱包为何没被扣两次？"></a><a href="10_flip.html" aria-label="R3.10 一笔卖两枚，为什么既实现盈利又产生新空仓？" title="一笔卖两枚，为什么既实现盈利又产生新空仓？"></a><a href="11_topup.html" aria-label="R3.11 卖得更贵，怎么反倒需要补保证金？" title="卖得更贵，怎么反倒需要补保证金？"></a><a href="12_reduce.html" aria-label="R3.12 两张只减仓单加起来，能不能超过已有仓位？" title="两张只减仓单加起来，能不能超过已有仓位？"></a><a href="13_amend.html" aria-label="R3.13 只剩六枚的订单，改成八枚究竟该补多少？" title="只剩六枚的订单，改成八枚究竟该补多少？"></a><a href="14_late.html" aria-label="R3.14 状态已经取消，迟到的成交为什么还要认？" title="状态已经取消，迟到的成交为什么还要认？"></a><a href="15_mark.html" aria-label="R3.15 最新价一直是 60001，标记价格为何涨到 60002？" title="最新价一直是 60001，标记价格为何涨到 60002？"></a><a href="16_checkpoint.html" aria-label="R3.16 标记从 100 掉到 80，旧挂单是谁撤的？" title="标记从 100 掉到 80，旧挂单是谁撤的？"></a><a href="17_trigger.html" aria-label="R3.17 止损价到了，谁把条件变成了真正的订单？" title="止损价到了，谁把条件变成了真正的订单？"></a><a href="18_funding.html" aria-label="R3.18 费率是负万分之一，为什么多头只收到一元？" title="费率是负万分之一，为什么多头只收到一元？"></a><a href="19_sweep.html" aria-label="R3.19 进程在资金费第一块后退出，接手人实际做了什么？" title="进程在资金费第一块后退出，接手人实际做了什么？"></a><a href="20_risk.html" aria-label="R3.20 未扣的资金费已经让仓位变危险，为什么图上的线还没动？" title="未扣的资金费已经让仓位变危险，为什么图上的线还没动？"></a><a href="21_candidates.html" aria-label="R3.21 价格到 89，为什么先查用户 2，再查 5 和 1？" title="价格到 89，为什么先查用户 2，再查 5 和 1？"></a><a href="22_budget.html" aria-label="R3.22 扫描出十名危险用户，为什么第一轮只发两份决定？" title="扫描出十名危险用户，为什么第一轮只发两份决定？"></a><a href="23_decision.html" aria-label="R3.23 同一页更新两位用户，为什么第二个强平决定会冲突？" title="同一页更新两位用户，为什么第二个强平决定会冲突？"></a><a href="24_auction.html" aria-label="R3.24 被强平的一方要卖，系统为什么还要创建一张买单？" title="被强平的一方要卖，系统为什么还要创建一张买单？"></a><a href="25_vault.html" aria-label="R3.25 保险池有 40，为什么只能接两枚，实际却只划了 9.9？" title="保险池有 40，为什么只能接两枚，实际却只划了 9.9？"></a><a href="26_delta.html" aria-label="R3.26 真实亏了 110，为什么用户记负 20，保险少 90？" title="真实亏了 110，为什么用户记负 20，保险少 90？"></a><a href="27_waterfall.html" aria-label="R3.27 缺口 100 走完三层，最后剩下的 20 在哪里？" title="缺口 100 走完三层，最后剩下的 20 在哪里？"></a><a href="28_bindings.html" aria-label="R3.28 同一笔成交拆到两个账本，为什么两条消息都写着买？" title="同一笔成交拆到两个账本，为什么两条消息都写着买？"></a><a href="29_page_boundary.html" aria-label="R3.29 三个事件拆成四条命令，写早了会漏哪一笔？" title="三个事件拆成四条命令，写早了会漏哪一笔？"></a><a href="30_consistent_read.html" aria-label="R3.30 刚看到仓位变化，为什么下一次查询宁可等待也不返回旧值？" title="刚看到仓位变化，为什么下一次查询宁可等待也不返回旧值？"></a><a href="31_restore.html" aria-label="R3.31 永续快照能打开，为什么还得试下一张只减仓单？" title="永续快照能打开，为什么还得试下一张只减仓单？" aria-current="page"></a><a href="32_leader_change.html" aria-label="R3.32 结束走读前，亲手证明换主以后下一笔成交也能入账" title="结束走读前，亲手证明换主以后下一笔成交也能入账"></a></div></div><section class="player" data-scene="replica" data-frames="[[&quot;阶段&quot;,&quot;仓量&quot;,&quot;已经预留&quot;,&quot;下一张卖 4&quot;,&quot;读图&quot;],[&quot;停机前&quot;,&quot;多 5&quot;,&quot;2&quot;,&quot;拒绝&quot;,&quot;只能再减 3，旧单随时可能成交。&quot;],[&quot;读文件头&quot;,&quot;未知&quot;,&quot;未知&quot;,&quot;不开放&quot;,&quot;检查文件种类、支持的格式和正文校验值。&quot;],[&quot;还原业务事实&quot;,&quot;多 5&quot;,&quot;待重算&quot;,&quot;不开放&quot;,&quot;订单已经读回，快速查询用的表还需重新形成。&quot;],[&quot;重建索引&quot;,&quot;多 5&quot;,&quot;2&quot;,&quot;拒绝&quot;,&quot;从未结束的只减仓订单累加剩余数量，按用户、合约、方向归组。&quot;],[&quot;撤完旧单后&quot;,&quot;多 5&quot;,&quot;0&quot;,&quot;可接受&quot;,&quot;此时才有 5 的容量。假设其他准入条件均通过。&quot;]]" aria-label="分步动画"><div class="stage"></div><div class="caption" aria-live="polite"></div><div class="controls"><button type="button" class="play">播放</button><button type="button" class="back" aria-label="上一步">←</button><span class="dots"></span><button type="button" class="next" aria-label="下一步">→</button><select class="speed" aria-label="动画速度"><option value="0.7">0.7×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></div></section></div></section>
+<main id="main"><div class="reading wrap"><aside><a class="backlink" href="../../learning_roadmap.html#R3">永续源码</a><nav aria-label="章节定位"><a href="#topic-1">把一张仍在等待的订单放回风险计算</a><a href="#topic-2">逐步走读 · 区分字节可读、事实还原和行为等价</a><a href="#topic-3">自己验证</a><a href="#quiz">自检与设计练习</a><a href="#sources">源码核对</a></nav><div class="meter"><span>课程进度</span><span class="progress-text"></span><progress aria-label="全课程已学完课数" max="200" value="0"></progress></div></aside><article><h2 id="topic-1">把一张仍在等待的订单放回风险计算</h2><button class="jump-scene" type="button">回到页首逐步播放 ↑</button><div class="table"><table><thead><tr><th scope="col">阶段</th><th scope="col">仓量</th><th scope="col">已经预留</th><th scope="col">下一张卖 4</th><th scope="col">读图</th></tr></thead><tbody><tr><td data-label="阶段">停机前</td><td data-label="仓量">多 5</td><td data-label="已经预留">2</td><td data-label="下一张卖 4">拒绝</td><td data-label="读图">只能再减 3，旧单随时可能成交。</td></tr><tr><td data-label="阶段">读文件头</td><td data-label="仓量">未知</td><td data-label="已经预留">未知</td><td data-label="下一张卖 4">不开放</td><td data-label="读图">检查文件种类、支持的格式和正文校验值。</td></tr><tr><td data-label="阶段">还原业务事实</td><td data-label="仓量">多 5</td><td data-label="已经预留">待重算</td><td data-label="下一张卖 4">不开放</td><td data-label="读图">订单已经读回，快速查询用的表还需重新形成。</td></tr><tr><td data-label="阶段">重建索引</td><td data-label="仓量">多 5</td><td data-label="已经预留">2</td><td data-label="下一张卖 4">拒绝</td><td data-label="读图">从未结束的只减仓订单累加剩余数量，按用户、合约、方向归组。</td></tr><tr><td data-label="阶段">撤完旧单后</td><td data-label="仓量">多 5</td><td data-label="已经预留">0</td><td data-label="下一张卖 4">可接受</td><td data-label="读图">此时才有 5 的容量。假设其他准入条件均通过。</td></tr></tbody></table></div><section class="lab" id="lab" data-lab="snapshotGate"><div class="lab-intro"><strong>动手试一试</strong>　先用旧的 v6 文件，再尝试校验失败、假设漏建索引和已撤旧单三种情况。实验的“不开放”是我们为故障演练设的验收门槛，源码中每一项检查的调用位置要分别追踪。</div><div class="lab-ui"></div></section><h2 id="topic-2">逐步走读 · 区分字节可读、事实还原和行为等价</h2><div id="tour-controls"></div><section class="tour-step" id="stop-1"><h3><span>01</span> 先看版本分支</h3><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/perp_ledger/src/store/state_machine.rs#L755-L782" data-path="perp_ledger/src/store/state_machine.rs" data-hash="#L755-L782">先看版本分支</a><small>perp_ledger/src/store/state_machine.rs 755–782</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>752</i><span class="rs-text"></span></span>
+<span class="line"><i>753</i><span class="rs-text">    <span class="rs-keyword">let</span> <span class="rs-keyword">mut</span> bytes = Vec::new();</span></span>
+<span class="line"><i>754</i><span class="rs-text">    file.read_to_end(&amp;<span class="rs-keyword">mut</span> bytes)?;</span></span>
+<span class="line marked"><i>755</i><span class="rs-text">    <span class="rs-keyword">if</span> bytes.len() &lt; SNAPSHOT_HEADER_LEN {</span></span>
+<span class="line marked"><i>756</i><span class="rs-text">        <span class="rs-keyword">return</span> <span class="rs-keyword">Err</span>(io::Error::new(</span></span>
+<span class="line marked"><i>757</i><span class="rs-text">            io::ErrorKind::InvalidData,</span></span>
+<span class="line marked"><i>758</i><span class="rs-text">            <span class="rs-literal">&quot;perp snapshot is shorter than its header&quot;</span>,</span></span>
+<span class="line marked"><i>759</i><span class="rs-text">        ));</span></span>
+<span class="line marked"><i>760</i><span class="rs-text">    }</span></span>
+<span class="line marked"><i>761</i><span class="rs-text">    <span class="rs-keyword">if</span> &amp;bytes[..SNAPSHOT_MAGIC.len()] != SNAPSHOT_MAGIC {</span></span>
+<span class="line marked"><i>762</i><span class="rs-text">        <span class="rs-keyword">return</span> <span class="rs-keyword">Err</span>(io::Error::new(</span></span>
+<span class="line marked"><i>763</i><span class="rs-text">            io::ErrorKind::InvalidData,</span></span>
+<span class="line marked"><i>764</i><span class="rs-text">            <span class="rs-literal">&quot;perp snapshot magic mismatch&quot;</span>,</span></span>
+<span class="line marked"><i>765</i><span class="rs-text">        ));</span></span>
+<span class="line marked"><i>766</i><span class="rs-text">    }</span></span>
+<span class="line marked"><i>767</i><span class="rs-text">    <span class="rs-keyword">let</span> version_offset = SNAPSHOT_MAGIC.len();</span></span>
+<span class="line marked"><i>768</i><span class="rs-text">    <span class="rs-keyword">let</span> version = u32::from_le_bytes(</span></span>
+<span class="line marked"><i>769</i><span class="rs-text">        bytes[version_offset..version_offset + 4]</span></span>
+<span class="line marked"><i>770</i><span class="rs-text">            .try_into()</span></span>
+<span class="line marked"><i>771</i><span class="rs-text">            .expect(<span class="rs-literal">&quot;slice length checked&quot;</span>),</span></span>
+<span class="line marked"><i>772</i><span class="rs-text">    );</span></span>
+<span class="line marked"><i>773</i><span class="rs-text">    <span class="rs-keyword">if</span> version != SNAPSHOT_VERSION</span></span>
+<span class="line marked"><i>774</i><span class="rs-text">        &amp;&amp; version != SNAPSHOT_VERSION_V8</span></span>
+<span class="line marked"><i>775</i><span class="rs-text">        &amp;&amp; version != SNAPSHOT_VERSION_V7</span></span>
+<span class="line marked"><i>776</i><span class="rs-text">        &amp;&amp; version != SNAPSHOT_VERSION_V6</span></span>
+<span class="line marked"><i>777</i><span class="rs-text">    {</span></span>
+<span class="line marked"><i>778</i><span class="rs-text">        <span class="rs-keyword">return</span> <span class="rs-keyword">Err</span>(io::Error::new(</span></span>
+<span class="line marked"><i>779</i><span class="rs-text">            io::ErrorKind::InvalidData,</span></span>
+<span class="line marked"><i>780</i><span class="rs-text">            format!(<span class="rs-literal">&quot;unsupported perp snapshot version {version}&quot;</span>),</span></span>
+<span class="line marked"><i>781</i><span class="rs-text">        ));</span></span>
+<span class="line marked"><i>782</i><span class="rs-text">    }</span></span>
+<span class="line"><i>783</i><span class="rs-text">    <span class="rs-keyword">let</span> crc_offset = version_offset + 4;</span></span>
+<span class="line"><i>784</i><span class="rs-text">    <span class="rs-keyword">let</span> expected_crc = u32::from_le_bytes(</span></span>
+<span class="line"><i>785</i><span class="rs-text">        bytes[crc_offset..crc_offset + 4]</span></span></code></pre></div><p>长度必须够读文件头，开头标记必须属于永续快照。以小端整数读取版本，当前版本和列明的三个旧版本可以继续。消息线上使用的版本号由另一处定义。能迁移旧文件并不意味着不同版本的投票节点可以混在一起滚动升级。</p></section><section class="tour-step" id="stop-2"><h3><span>02</span> 核实正文再解码</h3><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/perp_ledger/src/store/state_machine.rs#L783-L801" data-path="perp_ledger/src/store/state_machine.rs" data-hash="#L783-L801">核实正文再解码</a><small>perp_ledger/src/store/state_machine.rs 783–801</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>780</i><span class="rs-text">            format!(<span class="rs-literal">&quot;unsupported perp snapshot version {version}&quot;</span>),</span></span>
+<span class="line"><i>781</i><span class="rs-text">        ));</span></span>
+<span class="line"><i>782</i><span class="rs-text">    }</span></span>
+<span class="line marked"><i>783</i><span class="rs-text">    <span class="rs-keyword">let</span> crc_offset = version_offset + 4;</span></span>
+<span class="line marked"><i>784</i><span class="rs-text">    <span class="rs-keyword">let</span> expected_crc = u32::from_le_bytes(</span></span>
+<span class="line marked"><i>785</i><span class="rs-text">        bytes[crc_offset..crc_offset + 4]</span></span>
+<span class="line marked"><i>786</i><span class="rs-text">            .try_into()</span></span>
+<span class="line marked"><i>787</i><span class="rs-text">            .expect(<span class="rs-literal">&quot;slice length checked&quot;</span>),</span></span>
+<span class="line marked"><i>788</i><span class="rs-text">    );</span></span>
+<span class="line marked"><i>789</i><span class="rs-text">    <span class="rs-keyword">let</span> body = &amp;bytes[SNAPSHOT_HEADER_LEN..];</span></span>
+<span class="line marked"><i>790</i><span class="rs-text">    <span class="rs-keyword">let</span> actual_crc = crc32fast::hash(body);</span></span>
+<span class="line marked"><i>791</i><span class="rs-text">    <span class="rs-keyword">if</span> actual_crc != expected_crc {</span></span>
+<span class="line marked"><i>792</i><span class="rs-text">        <span class="rs-keyword">return</span> <span class="rs-keyword">Err</span>(io::Error::new(</span></span>
+<span class="line marked"><i>793</i><span class="rs-text">            io::ErrorKind::InvalidData,</span></span>
+<span class="line marked"><i>794</i><span class="rs-text">            <span class="rs-literal">&quot;perp snapshot CRC mismatch&quot;</span>,</span></span>
+<span class="line marked"><i>795</i><span class="rs-text">        ));</span></span>
+<span class="line marked"><i>796</i><span class="rs-text">    }</span></span>
+<span class="line marked"><i>797</i><span class="rs-text"></span></span>
+<span class="line marked"><i>798</i><span class="rs-text">    <span class="rs-keyword">let</span> (meta, canonical) = <span class="rs-keyword">match</span> version {</span></span>
+<span class="line marked"><i>799</i><span class="rs-text">        SNAPSHOT_VERSION =&gt; {</span></span>
+<span class="line marked"><i>800</i><span class="rs-text">            <span class="rs-keyword">let</span> payload: SnapshotFile&lt;C&gt; = postcard::from_bytes(body)</span></span>
+<span class="line marked"><i>801</i><span class="rs-text">                .map_err(|error| io::Error::new(io::ErrorKind::InvalidData, error))?;</span></span>
+<span class="line"><i>802</i><span class="rs-text">            (payload.meta, payload.state)</span></span>
+<span class="line"><i>803</i><span class="rs-text">        }</span></span>
+<span class="line"><i>804</i><span class="rs-text">        SNAPSHOT_VERSION_V8 | SNAPSHOT_VERSION_V7 =&gt; {</span></span></code></pre></div><p>从头部取出预存校验值，与正文重新计算的值比较。不同就返回无效数据。校验值匹配只表明没有在这一步发现字节损伤，不能证明当初写入的业务状态正确，也无法替你确认备份来源。</p></section><section class="tour-step" id="stop-3"><h3><span>03</span> 把旧布局翻成统一形状</h3><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/perp_ledger/src/store/state_machine.rs#L804-L818" data-path="perp_ledger/src/store/state_machine.rs" data-hash="#L804-L818">把旧布局翻成统一形状</a><small>perp_ledger/src/store/state_machine.rs 804–818</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>801</i><span class="rs-text">                .map_err(|error| io::Error::new(io::ErrorKind::InvalidData, error))?;</span></span>
+<span class="line"><i>802</i><span class="rs-text">            (payload.meta, payload.state)</span></span>
+<span class="line"><i>803</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>804</i><span class="rs-text">        SNAPSHOT_VERSION_V8 | SNAPSHOT_VERSION_V7 =&gt; {</span></span>
+<span class="line marked"><i>805</i><span class="rs-text">            <span class="rs-keyword">let</span> payload: SnapshotFileV8&lt;C&gt; = postcard::from_bytes(body)</span></span>
+<span class="line marked"><i>806</i><span class="rs-text">                .map_err(|error| io::Error::new(io::ErrorKind::InvalidData, error))?;</span></span>
+<span class="line marked"><i>807</i><span class="rs-text">            (payload.meta, CanonicalState::from(payload.state))</span></span>
+<span class="line marked"><i>808</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>809</i><span class="rs-text">        SNAPSHOT_VERSION_V6 =&gt; {</span></span>
+<span class="line marked"><i>810</i><span class="rs-text">            <span class="rs-keyword">let</span> payload: SnapshotFileV6&lt;C&gt; = postcard::from_bytes(body)</span></span>
+<span class="line marked"><i>811</i><span class="rs-text">                .map_err(|error| io::Error::new(io::ErrorKind::InvalidData, error))?;</span></span>
+<span class="line marked"><i>812</i><span class="rs-text">            (payload.meta, CanonicalState::from(payload.state))</span></span>
+<span class="line marked"><i>813</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>814</i><span class="rs-text">        _ =&gt; unreachable!(<span class="rs-literal">&quot;version checked above&quot;</span>),</span></span>
+<span class="line marked"><i>815</i><span class="rs-text">    };</span></span>
+<span class="line marked"><i>816</i><span class="rs-text">    <span class="rs-keyword">Ok</span>(<span class="rs-keyword">Some</span>((</span></span>
+<span class="line marked"><i>817</i><span class="rs-text">        meta,</span></span>
+<span class="line marked"><i>818</i><span class="rs-text">        PerpState::from_canonical(canonical),</span></span>
+<span class="line"><i>819</i><span class="rs-text">        Arc::&lt;[u8]&gt;::from(body.to_vec()),</span></span>
+<span class="line"><i>820</i><span class="rs-text">    )))</span></span>
+<span class="line"><i>821</i><span class="rs-text">}</span></span></code></pre></div><p>v7 和 v8 共用一条旧布局分支，v6 单独一条。先读取对应结构，转成当前规范状态，再走相同的恢复入口。自己新增字段时要明确老快照缺少该字段时的业务含义。比如没有活动任务与尚未读取任务，恢复决策可能完全不同。</p></section><section class="tour-step" id="stop-4"><h3><span>04</span> 去重和绑定也要带回来</h3><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/perp_ledger/src/state.rs#L6476-L6499" data-path="perp_ledger/src/state.rs" data-hash="#L6476-L6499">去重和绑定也要带回来</a><small>perp_ledger/src/state.rs 6476–6499</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>6473</i><span class="rs-text">        }</span></span>
+<span class="line"><i>6474</i><span class="rs-text">    }</span></span>
+<span class="line"><i>6475</i><span class="rs-text"></span></span>
+<span class="line marked"><i>6476</i><span class="rs-text">    <span class="rs-keyword">pub</span> <span class="rs-keyword">fn</span> from_canonical(state: CanonicalState) -&gt; Self {</span></span>
+<span class="line marked"><i>6477</i><span class="rs-text">        <span class="rs-keyword">let</span> <span class="rs-keyword">mut</span> decisions = FxHashMap::default();</span></span>
+<span class="line marked"><i>6478</i><span class="rs-text">        <span class="rs-keyword">let</span> <span class="rs-keyword">mut</span> decision_queue = VecDeque::new();</span></span>
+<span class="line marked"><i>6479</i><span class="rs-text">        <span class="rs-keyword">for</span> record <span class="rs-keyword">in</span> state.decisions {</span></span>
+<span class="line marked"><i>6480</i><span class="rs-text">            decision_queue.push_back(record.decision_id);</span></span>
+<span class="line marked"><i>6481</i><span class="rs-text">            decisions.insert(record.decision_id, record);</span></span>
+<span class="line marked"><i>6482</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>6483</i><span class="rs-text">        <span class="rs-keyword">let</span> <span class="rs-keyword">mut</span> bindings = FxHashMap::default();</span></span>
+<span class="line marked"><i>6484</i><span class="rs-text">        <span class="rs-keyword">let</span> <span class="rs-keyword">mut</span> binding_log = VecDeque::new();</span></span>
+<span class="line marked"><i>6485</i><span class="rs-text">        <span class="rs-keyword">let</span> <span class="rs-keyword">mut</span> router_seq = state.router_seq;</span></span>
+<span class="line marked"><i>6486</i><span class="rs-text">        <span class="rs-keyword">for</span> binding <span class="rs-keyword">in</span> state.bindings {</span></span>
+<span class="line marked"><i>6487</i><span class="rs-text">            router_seq = router_seq.max(binding.seq);</span></span>
+<span class="line marked"><i>6488</i><span class="rs-text">            bindings.insert((binding.target, binding.engine_sequence), binding);</span></span>
+<span class="line marked"><i>6489</i><span class="rs-text">            binding_log.push_back(binding);</span></span>
+<span class="line marked"><i>6490</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>6491</i><span class="rs-text">        <span class="rs-keyword">let</span> <span class="rs-keyword">mut</span> canonical_seen = state.seen_fills;</span></span>
+<span class="line marked"><i>6492</i><span class="rs-text">        canonical_seen.sort_unstable();</span></span>
+<span class="line marked"><i>6493</i><span class="rs-text">        <span class="rs-keyword">let</span> skip = canonical_seen.len().saturating_sub(MAX_SEEN_FILLS);</span></span>
+<span class="line marked"><i>6494</i><span class="rs-text">        <span class="rs-keyword">let</span> <span class="rs-keyword">mut</span> seen_fills = FxHashSet::default();</span></span>
+<span class="line marked"><i>6495</i><span class="rs-text">        <span class="rs-keyword">let</span> <span class="rs-keyword">mut</span> seen_fill_order = VecDeque::new();</span></span>
+<span class="line marked"><i>6496</i><span class="rs-text">        <span class="rs-keyword">for</span> key <span class="rs-keyword">in</span> canonical_seen.into_iter().skip(skip) {</span></span>
+<span class="line marked"><i>6497</i><span class="rs-text">            seen_fills.insert(key);</span></span>
+<span class="line marked"><i>6498</i><span class="rs-text">            seen_fill_order.push_back(key);</span></span>
+<span class="line marked"><i>6499</i><span class="rs-text">        }</span></span>
+<span class="line"><i>6500</i><span class="rs-text">        <span class="rs-keyword">let</span> <span class="rs-keyword">mut</span> state = Self {</span></span>
+<span class="line"><i>6501</i><span class="rs-text">            accounts: state.accounts.into_iter().collect(),</span></span>
+<span class="line"><i>6502</i><span class="rs-text">            holds: state.holds.into_iter().collect(),</span></span></code></pre></div><p>决定记录恢复成按号查询的表和保留顺序的队列。绑定恢复时核对流水最大值。已见成交键经过排序和保留上限处理，重新形成集合与队列。纯余额备份即使金额对得上，也不能独自回答旧事件重播会不会再扣一次。</p></section><section class="tour-step" id="stop-5"><h3><span>05</span> 找回那 2 枚只减预留</h3><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/perp_ledger/src/state.rs#L6804-L6827" data-path="perp_ledger/src/state.rs" data-hash="#L6804-L6827">找回那 2 枚只减预留</a><small>perp_ledger/src/state.rs 6804–6827</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>6801</i><span class="rs-text">        <span class="rs-keyword">self</span>.adl_index.clear();</span></span>
+<span class="line"><i>6802</i><span class="rs-text">        <span class="rs-keyword">self</span>.adl_index_mark.clear();</span></span>
+<span class="line"><i>6803</i><span class="rs-text">        <span class="rs-keyword">self</span>.adl_index_dirty.clear();</span></span>
+<span class="line marked"><i>6804</i><span class="rs-text">        <span class="rs-keyword">for</span> instrument <span class="rs-keyword">in</span> <span class="rs-keyword">self</span>.instruments.keys() {</span></span>
+<span class="line marked"><i>6805</i><span class="rs-text">            <span class="rs-keyword">self</span>.adl_index_dirty.insert(*instrument);</span></span>
+<span class="line marked"><i>6806</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>6807</i><span class="rs-text">        <span class="rs-keyword">for</span> order <span class="rs-keyword">in</span> <span class="rs-keyword">self</span>.orders.values() {</span></span>
+<span class="line marked"><i>6808</i><span class="rs-text">            <span class="rs-keyword">if</span> order.state.is_terminal() {</span></span>
+<span class="line marked"><i>6809</i><span class="rs-text">                <span class="rs-keyword">continue</span>;</span></span>
+<span class="line marked"><i>6810</i><span class="rs-text">            }</span></span>
+<span class="line marked"><i>6811</i><span class="rs-text">            <span class="rs-keyword">if</span> order.reduce_only {</span></span>
+<span class="line marked"><i>6812</i><span class="rs-text">                *<span class="rs-keyword">self</span></span></span>
+<span class="line marked"><i>6813</i><span class="rs-text">                    .reduce_reserved</span></span>
+<span class="line marked"><i>6814</i><span class="rs-text">                    .entry((order.user, order.instrument, order.side))</span></span>
+<span class="line marked"><i>6815</i><span class="rs-text">                    .or_default() += order.open_volume();</span></span>
+<span class="line marked"><i>6816</i><span class="rs-text">            }</span></span>
+<span class="line marked"><i>6817</i><span class="rs-text">            <span class="rs-keyword">if</span> <span class="rs-keyword">let</span> <span class="rs-keyword">Some</span>(decision_id) = order.decision_id</span></span>
+<span class="line marked"><i>6818</i><span class="rs-text">                &amp;&amp; <span class="rs-keyword">let</span> <span class="rs-keyword">Some</span>(decision) = <span class="rs-keyword">self</span>.decisions.get(&amp;decision_id)</span></span>
+<span class="line marked"><i>6819</i><span class="rs-text">            {</span></span>
+<span class="line marked"><i>6820</i><span class="rs-text">                <span class="rs-keyword">match</span> decision.trigger_kind {</span></span>
+<span class="line marked"><i>6821</i><span class="rs-text">                    TriggerKind::Liquidate =&gt; {</span></span>
+<span class="line marked"><i>6822</i><span class="rs-text">                        <span class="rs-keyword">self</span>.active_liquidations</span></span>
+<span class="line marked"><i>6823</i><span class="rs-text">                            .insert((order.user, order.instrument), order.id);</span></span>
+<span class="line marked"><i>6824</i><span class="rs-text">                    }</span></span>
+<span class="line marked"><i>6825</i><span class="rs-text">                    TriggerKind::Adl =&gt; {</span></span>
+<span class="line marked"><i>6826</i><span class="rs-text">                        <span class="rs-keyword">self</span>.active_adls</span></span>
+<span class="line marked"><i>6827</i><span class="rs-text">                            .insert((order.user, order.instrument), order.id);</span></span>
+<span class="line"><i>6828</i><span class="rs-text">                    }</span></span>
+<span class="line"><i>6829</i><span class="rs-text">                    TriggerKind::TakeProfit | TriggerKind::StopLoss =&gt; {}</span></span>
+<span class="line"><i>6830</i><span class="rs-text">                }</span></span></code></pre></div><p>跳过终态订单。对每张只减单，按用户、合约和方向累加未成交数。还要从关联决定找到活跃强平与自动减仓。若把原始委托量全算进去，部分成交的用户就会少一部分可减额度。若只读仓位又会高估。</p></section><section class="tour-step" id="stop-6"><h3><span>06</span> 逐个认领已占用资金</h3><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/perp_ledger/src/state.rs#L7047-L7074" data-path="perp_ledger/src/state.rs" data-hash="#L7047-L7074">逐个认领已占用资金</a><small>perp_ledger/src/state.rs 7047–7074</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>7044</i><span class="rs-text">                <span class="rs-keyword">return</span> <span class="rs-keyword">Err</span>(format!(<span class="rs-literal">&quot;hold {hold_id} points at missing order {order_id}&quot;</span>));</span></span>
+<span class="line"><i>7045</i><span class="rs-text">            }</span></span>
+<span class="line"><i>7046</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>7047</i><span class="rs-text">        <span class="rs-comment">// Every held balance must be claimed by exactly one live order hold or</span></span></span>
+<span class="line marked"><i>7048</i><span class="rs-text">        <span class="rs-comment">// position margin. This catches a margin release/take that forgot one</span></span></span>
+<span class="line marked"><i>7049</i><span class="rs-text">        <span class="rs-comment">// side of the user available↔held move.</span></span></span>
+<span class="line marked"><i>7050</i><span class="rs-text">        <span class="rs-keyword">let</span> <span class="rs-keyword">mut</span> claims: BTreeMap&lt;(UserId, AssetId), Fixed&gt; = BTreeMap::new();</span></span>
+<span class="line marked"><i>7051</i><span class="rs-text">        <span class="rs-keyword">for</span> hold <span class="rs-keyword">in</span> <span class="rs-keyword">self</span>.holds.values() {</span></span>
+<span class="line marked"><i>7052</i><span class="rs-text">            *claims.entry((hold.user, hold.asset)).or_insert(Fixed::ZERO) += hold.remaining;</span></span>
+<span class="line marked"><i>7053</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>7054</i><span class="rs-text">        <span class="rs-keyword">for</span> ((user, instrument), position) <span class="rs-keyword">in</span> &amp;<span class="rs-keyword">self</span>.positions {</span></span>
+<span class="line marked"><i>7055</i><span class="rs-text">            <span class="rs-keyword">if</span> position.margin &lt; Fixed::ZERO {</span></span>
+<span class="line marked"><i>7056</i><span class="rs-text">                <span class="rs-keyword">return</span> <span class="rs-keyword">Err</span>(format!(<span class="rs-literal">&quot;negative position margin for user {user}&quot;</span>));</span></span>
+<span class="line marked"><i>7057</i><span class="rs-text">            }</span></span>
+<span class="line marked"><i>7058</i><span class="rs-text">            <span class="rs-keyword">if</span> position.margin == Fixed::ZERO {</span></span>
+<span class="line marked"><i>7059</i><span class="rs-text">                <span class="rs-keyword">continue</span>;</span></span>
+<span class="line marked"><i>7060</i><span class="rs-text">            }</span></span>
+<span class="line marked"><i>7061</i><span class="rs-text">            <span class="rs-keyword">let</span> <span class="rs-keyword">Some</span>(spec) = <span class="rs-keyword">self</span>.instruments.get(instrument) <span class="rs-keyword">else</span> {</span></span>
+<span class="line marked"><i>7062</i><span class="rs-text">                <span class="rs-keyword">return</span> <span class="rs-keyword">Err</span>(format!(<span class="rs-literal">&quot;position for missing instrument {instrument}&quot;</span>));</span></span>
+<span class="line marked"><i>7063</i><span class="rs-text">            };</span></span>
+<span class="line marked"><i>7064</i><span class="rs-text">            *claims</span></span>
+<span class="line marked"><i>7065</i><span class="rs-text">                .entry((*user, spec.quote_asset))</span></span>
+<span class="line marked"><i>7066</i><span class="rs-text">                .or_insert(Fixed::ZERO) += position.margin;</span></span>
+<span class="line marked"><i>7067</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>7068</i><span class="rs-text">        <span class="rs-keyword">for</span> ((user, asset), claimed) <span class="rs-keyword">in</span> claims {</span></span>
+<span class="line marked"><i>7069</i><span class="rs-text">            <span class="rs-keyword">let</span> held = <span class="rs-keyword">self</span>.held(user, asset);</span></span>
+<span class="line marked"><i>7070</i><span class="rs-text">            <span class="rs-keyword">if</span> held != claimed {</span></span>
+<span class="line marked"><i>7071</i><span class="rs-text">                <span class="rs-keyword">return</span> <span class="rs-keyword">Err</span>(format!(</span></span>
+<span class="line marked"><i>7072</i><span class="rs-text">                    <span class="rs-literal">&quot;user {user} asset {asset} holds+margin {claimed} does not match held {held}&quot;</span></span></span>
+<span class="line marked"><i>7073</i><span class="rs-text">                ));</span></span>
+<span class="line marked"><i>7074</i><span class="rs-text">            }</span></span>
+<span class="line"><i>7075</i><span class="rs-text">        }</span></span>
+<span class="line"><i>7076</i><span class="rs-text">        <span class="rs-keyword">for</span> ((target, sequence), order_id) <span class="rs-keyword">in</span> &amp;<span class="rs-keyword">self</span>.sequence_orders {</span></span>
+<span class="line"><i>7077</i><span class="rs-text">            <span class="rs-keyword">let</span> <span class="rs-keyword">Some</span>(order) = <span class="rs-keyword">self</span>.orders.get(order_id) <span class="rs-keyword">else</span> {</span></span></code></pre></div><p>把订单冻结余款和仓位保证金按用户、资产归集，再逐个比较已形成认领项的金额和 held。这里遍历的是认领表。要测试只有冻结余额却完全没有认领项的异常，还应反向遍历账户做核对。validate 是独立检查入口，不能仅凭解码成功推定已执行全部检查。</p></section><h2 id="topic-3">自己验证</h2><p>在仓库根目录用这条命令复现，检查有匹配的测试通过。</p><p><code>cargo test --locked --manifest-path perp_ledger/Cargo.toml --lib canonical_round_trip_restores_funding_marks_and_risk_index</code></p><p>在仓库根目录用这条命令复现，检查有匹配的测试通过。</p><p><code>cargo test --locked --manifest-path perp_ledger/Cargo.toml --test perp_e2e backup_and_restore_preserve_the_perp_state_digest</code></p><h2 id="quiz">自检与设计练习</h2><details class="quiz"><summary>两个测试分别排除什么错误？</summary><div class="answer"><p>第一个在内存中往返规范状态，比较摘要、标记、进行中的资金费和风险查询。第二个跨过备份与恢复边界，再看账本摘要。开头的只减单是假设故障，需另加探针才能证明这笔业务的行为也完全一致。</p></div></details><details class="quiz"><summary>如何写一个能抓住多算预留的探针？</summary><div class="answer"><p>让初始多仓 6，卖 3 已成交 1，当前仓量 5，旧单余量 2。用相互独立的恢复副本试卖 3 和卖 4，前者应能通过、后者被拒。若错误地按原量 3 预留，第一条就会失败。分别测试，避免前一次成功占用影响后一次。</p></div></details><nav class="related" aria-label="关联课程"><strong>回到原理与设计</strong><a href="../07_scale/07_snapshot.html"><b>P7.7</b><span>恢复了全部余额，为什么还可能多卖出两枚？</span></a><a href="../03_position/07_reduce_only.html"><b>P3.7</b><span>仓位只有 3，为什么不能同时挂两张卖 2 的只减仓？</span></a></nav><h2 id="sources">源码核对</h2><details class="proof"><summary>消息版本<small>perp_ledger/src/wire.rs 11–18</small></summary><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/perp_ledger/src/wire.rs#L11-L18" data-path="perp_ledger/src/wire.rs" data-hash="#L11-L18">消息版本</a><small>perp_ledger/src/wire.rs 11–18</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>8</i><span class="rs-text"><span class="rs-keyword">pub</span> <span class="rs-keyword">use</span> matchengine_ledger_kit::wire::Bytes;</span></span>
+<span class="line"><i>9</i><span class="rs-text"><span class="rs-keyword">use</span> matchengine_ledger_kit::wire::WireCodec;</span></span>
+<span class="line"><i>10</i><span class="rs-text"></span></span>
+<span class="line marked"><i>11</i><span class="rs-text"><span class="rs-keyword">use</span> crate::types::PerpCommand;</span></span>
+<span class="line marked"><i>12</i><span class="rs-text"><span class="rs-keyword">use</span> crate::types::PerpResponse;</span></span>
+<span class="line marked"><i>13</i><span class="rs-text"></span></span>
+<span class="line marked"><i>14</i><span class="rs-text"><span class="rs-keyword">pub</span> <span class="rs-keyword">const</span> WIRE_VERSION: u8 = 8;</span></span>
+<span class="line marked"><i>15</i><span class="rs-text"><span class="rs-keyword">pub</span> <span class="rs-keyword">type</span> WireError = matchengine_ledger_kit::wire::WireError;</span></span>
+<span class="line marked"><i>16</i><span class="rs-text"></span></span>
+<span class="line marked"><i>17</i><span class="rs-text"><span class="rs-keyword">const</span> CODEC: WireCodec&lt;WIRE_VERSION&gt; = WireCodec::new(<span class="rs-literal">&quot;perp-ledger&quot;</span>);</span></span>
+<span class="line marked"><i>18</i><span class="rs-text"></span></span>
+<span class="line"><i>19</i><span class="rs-text"><span class="rs-keyword">pub</span> <span class="rs-keyword">fn</span> encode_command(command: &amp;PerpCommand, out: &amp;<span class="rs-keyword">mut</span> Vec&lt;u8&gt;) -&gt; Result&lt;(), WireError&gt; {</span></span>
+<span class="line"><i>20</i><span class="rs-text">    CODEC.encode_value(command, out)</span></span>
+<span class="line"><i>21</i><span class="rs-text">}</span></span></code></pre></div></details><details class="proof"><summary>恢复末尾调用重建<small>perp_ledger/src/state.rs 6543–6561</small></summary><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/perp_ledger/src/state.rs#L6543-L6561" data-path="perp_ledger/src/state.rs" data-hash="#L6543-L6561">恢复末尾调用重建</a><small>perp_ledger/src/state.rs 6543–6561</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>6540</i><span class="rs-text">            funding: state.funding.into_iter().collect(),</span></span>
+<span class="line"><i>6541</i><span class="rs-text">            funding_sweeps: state.funding_sweeps.into_iter().collect(),</span></span>
+<span class="line"><i>6542</i><span class="rs-text">            insurance_pools: state.insurance_pools.into_iter().collect(),</span></span>
+<span class="line marked"><i>6543</i><span class="rs-text">            open_interest: FxHashMap::default(),</span></span>
+<span class="line marked"><i>6544</i><span class="rs-text">            position_counts: FxHashMap::default(),</span></span>
+<span class="line marked"><i>6545</i><span class="rs-text">            instrument_positions: FxHashMap::default(),</span></span>
+<span class="line marked"><i>6546</i><span class="rs-text">            risk_index: FxHashMap::default(),</span></span>
+<span class="line marked"><i>6547</i><span class="rs-text">            active_liquidations: FxHashMap::default(),</span></span>
+<span class="line marked"><i>6548</i><span class="rs-text">            active_adls: FxHashMap::default(),</span></span>
+<span class="line marked"><i>6549</i><span class="rs-text">            adl_index: FxHashMap::default(),</span></span>
+<span class="line marked"><i>6550</i><span class="rs-text">            adl_index_mark: FxHashMap::default(),</span></span>
+<span class="line marked"><i>6551</i><span class="rs-text">            adl_index_dirty: FxHashSet::default(),</span></span>
+<span class="line marked"><i>6552</i><span class="rs-text">            mark_epoch: state.mark_epoch,</span></span>
+<span class="line marked"><i>6553</i><span class="rs-text">            outbox_seq: state.outbox_seq,</span></span>
+<span class="line marked"><i>6554</i><span class="rs-text">            seq: state.seq,</span></span>
+<span class="line marked"><i>6555</i><span class="rs-text">        };</span></span>
+<span class="line marked"><i>6556</i><span class="rs-text">        <span class="rs-comment">// A v6 snapshot has no watermark and may retain every terminal record;</span></span></span>
+<span class="line marked"><i>6557</i><span class="rs-text">        <span class="rs-comment">// cap it before building the runtime indexes.</span></span></span>
+<span class="line marked"><i>6558</i><span class="rs-text">        state.trim_terminal_on_load();</span></span>
+<span class="line marked"><i>6559</i><span class="rs-text">        state.rebuild_derived();</span></span>
+<span class="line marked"><i>6560</i><span class="rs-text">        state</span></span>
+<span class="line marked"><i>6561</i><span class="rs-text">    }</span></span>
+<span class="line"><i>6562</i><span class="rs-text"></span></span>
+<span class="line"><i>6563</i><span class="rs-text">    <span class="rs-keyword">fn</span> trim_terminal_on_load(&amp;<span class="rs-keyword">mut</span> <span class="rs-keyword">self</span>) {</span></span>
+<span class="line"><i>6564</i><span class="rs-text">        <span class="rs-keyword">self</span>.terminal_orders = <span class="rs-keyword">self</span></span></span></code></pre></div></details><details class="proof"><summary>逐资产平衡与租约检查<small>perp_ledger/src/state.rs 7011–7035</small></summary><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/perp_ledger/src/state.rs#L7011-L7035" data-path="perp_ledger/src/state.rs" data-hash="#L7011-L7035">逐资产平衡与租约检查</a><small>perp_ledger/src/state.rs 7011–7035</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>7008</i><span class="rs-text">        *blake3::hash(&amp;bytes).as_bytes()</span></span>
+<span class="line"><i>7009</i><span class="rs-text">    }</span></span>
+<span class="line"><i>7010</i><span class="rs-text"></span></span>
+<span class="line marked"><i>7011</i><span class="rs-text">    <span class="rs-keyword">pub</span> <span class="rs-keyword">fn</span> validate(&amp;<span class="rs-keyword">self</span>) -&gt; Result&lt;(), String&gt; {</span></span>
+<span class="line marked"><i>7012</i><span class="rs-text">        <span class="rs-comment">// Every asset's accounts must sum to zero. The external account is the</span></span></span>
+<span class="line marked"><i>7013</i><span class="rs-text">        <span class="rs-comment">// normal negative offset for collateral credited into the perp ledger.</span></span></span>
+<span class="line marked"><i>7014</i><span class="rs-text">        <span class="rs-keyword">let</span> <span class="rs-keyword">mut</span> asset_totals: BTreeMap&lt;AssetId, Fixed&gt; = BTreeMap::new();</span></span>
+<span class="line marked"><i>7015</i><span class="rs-text">        <span class="rs-keyword">for</span> (key, buckets) <span class="rs-keyword">in</span> &amp;<span class="rs-keyword">self</span>.accounts {</span></span>
+<span class="line marked"><i>7016</i><span class="rs-text">            <span class="rs-keyword">if</span> buckets.held &lt; Fixed::ZERO {</span></span>
+<span class="line marked"><i>7017</i><span class="rs-text">                <span class="rs-keyword">return</span> <span class="rs-keyword">Err</span>(format!(<span class="rs-literal">&quot;negative held balance for {key:?}&quot;</span>));</span></span>
+<span class="line marked"><i>7018</i><span class="rs-text">            }</span></span>
+<span class="line marked"><i>7019</i><span class="rs-text">            *asset_totals.entry(key.asset).or_insert(Fixed::ZERO) +=</span></span>
+<span class="line marked"><i>7020</i><span class="rs-text">                buckets.available + buckets.held;</span></span>
+<span class="line marked"><i>7021</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>7022</i><span class="rs-text">        <span class="rs-keyword">for</span> (asset, total) <span class="rs-keyword">in</span> asset_totals {</span></span>
+<span class="line marked"><i>7023</i><span class="rs-text">            <span class="rs-keyword">if</span> total != Fixed::ZERO {</span></span>
+<span class="line marked"><i>7024</i><span class="rs-text">                <span class="rs-keyword">return</span> <span class="rs-keyword">Err</span>(format!(<span class="rs-literal">&quot;asset {asset} does not sum to zero: {total}&quot;</span>));</span></span>
+<span class="line marked"><i>7025</i><span class="rs-text">            }</span></span>
+<span class="line marked"><i>7026</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>7027</i><span class="rs-text">        <span class="rs-keyword">for</span> key <span class="rs-keyword">in</span> <span class="rs-keyword">self</span>.outbox_leases.keys() {</span></span>
+<span class="line marked"><i>7028</i><span class="rs-text">            <span class="rs-keyword">if</span> <span class="rs-keyword">self</span></span></span>
+<span class="line marked"><i>7029</i><span class="rs-text">                .outbox</span></span>
+<span class="line marked"><i>7030</i><span class="rs-text">                .get(key)</span></span>
+<span class="line marked"><i>7031</i><span class="rs-text">                .is_none_or(|record| record.state != OutboxState::Pending)</span></span>
+<span class="line marked"><i>7032</i><span class="rs-text">            {</span></span>
+<span class="line marked"><i>7033</i><span class="rs-text">                <span class="rs-keyword">return</span> <span class="rs-keyword">Err</span>(format!(<span class="rs-literal">&quot;outbox lease {key:?} is not on a pending record&quot;</span>));</span></span>
+<span class="line marked"><i>7034</i><span class="rs-text">            }</span></span>
+<span class="line marked"><i>7035</i><span class="rs-text">        }</span></span>
+<span class="line"><i>7036</i><span class="rs-text">        <span class="rs-keyword">for</span> (hold_id, hold) <span class="rs-keyword">in</span> &amp;<span class="rs-keyword">self</span>.holds {</span></span>
+<span class="line"><i>7037</i><span class="rs-text">            <span class="rs-keyword">if</span> hold.remaining &lt;= Fixed::ZERO {</span></span>
+<span class="line"><i>7038</i><span class="rs-text">                <span class="rs-keyword">return</span> <span class="rs-keyword">Err</span>(format!(<span class="rs-literal">&quot;hold {hold_id} has non-positive remainder&quot;</span>));</span></span></code></pre></div></details><details class="proof"><summary>恢复后继续查询<small>perp_ledger/src/state/tests.rs 3542–3564</small></summary><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/perp_ledger/src/state/tests.rs#L3542-L3564" data-path="perp_ledger/src/state/tests.rs" data-hash="#L3542-L3564">恢复后继续查询</a><small>perp_ledger/src/state/tests.rs 3542–3564</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>3539</i><span class="rs-text">            })</span></span>
+<span class="line"><i>3540</i><span class="rs-text">            .is_ok()</span></span>
+<span class="line"><i>3541</i><span class="rs-text">    );</span></span>
+<span class="line marked"><i>3542</i><span class="rs-text">    <span class="rs-keyword">let</span> hash = state.state_hash();</span></span>
+<span class="line marked"><i>3543</i><span class="rs-text">    <span class="rs-keyword">let</span> reloaded = PerpState::from_canonical(state.canonical());</span></span>
+<span class="line marked"><i>3544</i><span class="rs-text">    assert_eq!(reloaded.state_hash(), hash);</span></span>
+<span class="line marked"><i>3545</i><span class="rs-text">    assert_eq!(reloaded.mark_view(1).unwrap().mark, Fixed::from_units(98));</span></span>
+<span class="line marked"><i>3546</i><span class="rs-text">    assert_eq!(</span></span>
+<span class="line marked"><i>3547</i><span class="rs-text">        reloaded.funding_view(1).unwrap().index,</span></span>
+<span class="line marked"><i>3548</i><span class="rs-text">        Fixed::from_units(1)</span></span>
+<span class="line marked"><i>3549</i><span class="rs-text">    );</span></span>
+<span class="line marked"><i>3550</i><span class="rs-text">    assert_eq!(</span></span>
+<span class="line marked"><i>3551</i><span class="rs-text">        reloaded.funding_sweep_view(1, 1).unwrap().index,</span></span>
+<span class="line marked"><i>3552</i><span class="rs-text">        Fixed::from_units(1)</span></span>
+<span class="line marked"><i>3553</i><span class="rs-text">    );</span></span>
+<span class="line marked"><i>3554</i><span class="rs-text">    assert_eq!(reloaded.insurance_view(1).unwrap().balance, Fixed::ZERO);</span></span>
+<span class="line marked"><i>3555</i><span class="rs-text">    <span class="rs-keyword">let</span> risk = reloaded.instrument_risk(1).unwrap();</span></span>
+<span class="line marked"><i>3556</i><span class="rs-text">    assert_eq!(risk.open_interest, Fixed::from_units(2));</span></span>
+<span class="line marked"><i>3557</i><span class="rs-text">    assert_eq!(risk.positions, 2);</span></span>
+<span class="line marked"><i>3558</i><span class="rs-text">    assert_eq!(risk.mark.unwrap().index, Fixed::from_units(99));</span></span>
+<span class="line marked"><i>3559</i><span class="rs-text">    assert_eq!(</span></span>
+<span class="line marked"><i>3560</i><span class="rs-text">        reloaded</span></span>
+<span class="line marked"><i>3561</i><span class="rs-text">            .liquidation_candidates(1, Fixed::from_units(89), 10)</span></span>
+<span class="line marked"><i>3562</i><span class="rs-text">            .len(),</span></span>
+<span class="line marked"><i>3563</i><span class="rs-text">        1</span></span>
+<span class="line marked"><i>3564</i><span class="rs-text">    );</span></span>
+<span class="line"><i>3565</i><span class="rs-text">    assert_eq!(</span></span>
+<span class="line"><i>3566</i><span class="rs-text">        reloaded</span></span>
+<span class="line"><i>3567</i><span class="rs-text">            .liquidation_candidates(1, Fixed::from_units(111), 10)</span></span></code></pre></div></details><button class="complete" aria-pressed="false" type="button">标记学完</button></article></div></main><nav class="bottom" aria-label="前后课程"><div class="wrap"><a class="previous" href="30_consistent_read.html"><small>← 上一课</small>R3.30　刚看到仓位变化，为什么下一次查询宁可等待也不返回旧值？</a><a class="forward" href="32_leader_change.html"><small>下一课 →</small>R3.32　结束走读前，亲手证明换主以后下一笔成交也能入账</a></div></nav><footer><div class="wrap"><span>Matchengine Raft　/　494d439　·　教学演算</span><a href="#top">回到顶部 ↑</a></div></footer><dialog id="drawer" aria-label="搜索课程"><div class="drawer-head"><div><h2>全部课程</h2><small id="progress">共 200 课</small></div><button type="button" id="close" aria-label="关闭目录">×</button></div><div class="drawer-modes"><button type="button" id="by-course" aria-pressed="true">搜课程</button><button type="button" id="by-term" aria-pressed="false">查术语</button><a href="../../glossary.html">词典</a><a href="../../replay.html">逐笔调试</a></div><input type="search" id="search" placeholder="搜索课名、术语、函数或编号" aria-label="搜索课名、术语、函数或编号"><div id="results"></div></dialog><script src="../../assets/catalog.js"></script><script src="../../assets/terms.js"></script><script src="../../assets/models.js"></script><script src="../../assets/desks.js"></script><script src="../../assets/labs.js"></script><script src="../../assets/studio.js"></script><script src="../../assets/scenes.js"></script><script src="../../assets/reader.js"></script><script src="../../assets/learn.js"></script></body></html>

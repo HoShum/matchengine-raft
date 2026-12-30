@@ -1,0 +1,163 @@
+<!doctype html>
+<!-- 由 build.mjs 从同名讲义生成。请编辑 Markdown。 -->
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>实验 · 连续两次强平，能把每一笔钱对上吗？ · 交易系统课</title><link rel="stylesheet" href="../../assets/learn.css"><noscript><style>#menu,.complete,.jump-scene,.player,.meter,.term-filter,.path-tools,.path-stage,.path-dots,.policy-work,.policy-footer,.review-tools,#review-note,.check-question>button,a[href="#draft"],.lab-ui{display:none!important}.hero .wrap{grid-template-columns:1fr}.no-script{font-size:15px;line-height:1.7;padding-block:12px}.no-script a{text-decoration:underline}</style></noscript></head>
+<body data-root="../../" data-id="P6.13"><a class="skip" href="#main">跳至正文</a><header class="top"><div class="wrap"><a class="brand" href="../../learning_roadmap.html"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M2 4H18V9H2ZM10 12H26V17H10ZM2 20H18V25H2Z" fill="currentColor"/></svg>交易系统课</a><nav class="sections" aria-label="本页导航"><a href="#main">原理</a><a href="#lab">实验</a><a href="#quiz">练习</a><a href="#sources">源码</a></nav><a class="md" aria-label="查看本页 Markdown 讲义" href="13_lab.md">MD</a><button type="button" id="menu" aria-haspopup="dialog"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 5h16M2 10h16M2 15h16" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>目录</button></div><div id="read"></div></header>
+<noscript><p class="no-script wrap">当前可阅读讲义、步骤表和源码。播放动画和交互实验需要启用 JavaScript。<a href="../../learning_roadmap.html#route">查找课程</a>　<a href="../../design/workbook.md">纸笔设计手册</a></p></noscript><section class="hero" id="top"><div class="wrap"><div class="intro"><a class="eyebrow" href="../../learning_roadmap.html#P6">永续　/　维持保证金与强平</a><h1>实验 · 连续两次强平，能把每一笔钱对上吗？</h1><p>在纸上先画出三列。左侧记录多仓和抵押，中间写等待成交的数量，右侧记录保险池。再留一行写累计支付资金费。现在你来当清算员，每次只允许依据眼前收到的一条事实修改记录。</p><div class="module-pips" aria-label="模块内课程"><span>P6.13</span><a href="01_equity.html" aria-label="P6.1 钱包还剩 440，为什么这一份仓位已经危险？" title="钱包还剩 440，为什么这一份仓位已经危险？"></a><a href="02_lines.html" aria-label="P6.2 强平价 80.81 和破产价 80 是怎样推出来的？" title="强平价 80.81 和破产价 80 是怎样推出来的？"></a><a href="03_ladder.html" aria-label="P6.3 价格跳了一下，怎样从百万仓位里找出需要检查的人？" title="价格跳了一下，怎样从百万仓位里找出需要检查的人？"></a><a href="04_partial.html" aria-label="P6.4 一份 10 枚的仓位出险，怎样估算先平几枚？" title="一份 10 枚的仓位出险，怎样估算先平几枚？"></a><a href="05_budget.html" aria-label="P6.5 同一秒有一千个危险仓位，为什么不能全部发出去？" title="同一秒有一千个危险仓位，为什么不能全部发出去？"></a><a href="06_permission.html" aria-label="P6.6 风险进程说要强平 4 枚，账本为什么最后只允许 2 枚？" title="风险进程说要强平 4 枚，账本为什么最后只允许 2 枚？"></a><a href="07_ioc.html" aria-label="P6.7 已经决定强平，能按任何价格卖出吗？" title="已经决定强平，能按任何价格卖出吗？"></a><a href="08_counterparty.html" aria-label="P6.8 强平卖单到达前，为什么先为盈利空头准备买单？" title="强平卖单到达前，为什么先为盈利空头准备买单？"></a><a href="09_vault.html" aria-label="P6.9 没有足够的盈利对手，保险池有 40，最多接几枚？" title="没有足够的盈利对手，保险池有 40，最多接几枚？"></a><a href="10_settlement.html" aria-label="P6.10 实际亏了 110，强平结算为何只记给用户 20？" title="实际亏了 110，强平结算为何只记给用户 20？"></a><a href="11_waterfall.html" aria-label="P6.11 保险只剩 30，剩余的 70 由谁承担？" title="保险只剩 30，剩余的 70 由谁承担？"></a><a href="12_retry.html" aria-label="P6.12 强平单没成交，为什么不能每次看到低价就再发一张？" title="强平单没成交，为什么不能每次看到低价就再发一张？"></a><a href="13_lab.html" aria-label="P6.13 实验 · 连续两次强平，能把每一笔钱对上吗？" title="实验 · 连续两次强平，能把每一笔钱对上吗？" aria-current="page"></a></div></div><section class="player" data-scene="margin" data-frames="[[&quot;动作&quot;,&quot;逐仓抵押&quot;,&quot;保险余额&quot;,&quot;累计付费&quot;,&quot;读图&quot;],[&quot;初始&quot;,&quot;40&quot;,&quot;50&quot;,&quot;0&quot;,&quot;先把 40 与 50 的归属分开。&quot;],[&quot;资金费落地&quot;,&quot;20&quot;,&quot;50&quot;,&quot;20&quot;,&quot;扣掉抵押的一半，处置还没成交。&quot;],[&quot;第一次部分成交&quot;,&quot;12&quot;,&quot;14&quot;,&quot;20&quot;,&quot;释放 8，实际 −44，保险补 36。&quot;],[&quot;撤单与重提&quot;,&quot;12&quot;,&quot;14&quot;,&quot;20&quot;,&quot;只改变未成的责任数量。&quot;],[&quot;第二次全平&quot;,&quot;0&quot;,&quot;20&quot;,&quot;20&quot;,&quot;释放 12，实际 −6，正差额 6 回池。&quot;]]" aria-label="分步动画"><div class="stage"></div><div class="caption" aria-live="polite"></div><div class="controls"><button type="button" class="play">播放</button><button type="button" class="back" aria-label="上一步">←</button><span class="dots"></span><button type="button" class="next" aria-label="下一步">→</button><select class="speed" aria-label="动画速度"><option value="0.7">0.7×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></div></section></div></section>
+<main id="main"><div class="reading wrap"><aside><a class="backlink" href="../../learning_roadmap.html#P6">维持保证金与强平</a><nav aria-label="章节定位"><a href="#topic-1">第一次运行，严守事件次序</a><a href="#topic-2">把两次处置拼成一张抵押对账表</a><a href="#topic-3">交卷前做三道独立的核对</a><a href="#topic-4">写清实验与项目的边界</a><a href="#quiz">自检与设计练习</a><a href="#sources">源码核对</a></nav><div class="meter"><span>课程进度</span><span class="progress-text"></span><progress aria-label="全课程已学完课数" max="200" value="0"></progress></div></aside><article><h2 id="topic-1">第一次运行，严守事件次序</h2><p>从入场 100 的 10 枚多仓开始，逐仓抵押 40，保险池 50。把标记调到 89，确认权益 −70 低于维持要求 8.9。提交处置 10 枚的决定。在成交到达前，先扣旧仓资金费 20。只收到一笔 4 枚按 89 卖出的成交，然后收到撤余量。停在这里，遮住下一节，写出三列。</p><p>继续从当前仓位再提一次决定，这次 6 枚全部按 99 成交。假设有人及时给出了更好的买价。标记仍是 89，解释为什么这笔成交不会违反最低卖价保护。不要把成交价写回风险工作者的标记。</p><h2 id="topic-2">把两次处置拼成一张抵押对账表</h2><button class="jump-scene" type="button">回到页首逐步播放 ↑</button><div class="table"><table><thead><tr><th scope="col">动作</th><th scope="col">逐仓抵押</th><th scope="col">保险余额</th><th scope="col">累计付费</th><th scope="col">读图</th></tr></thead><tbody><tr><td data-label="动作">初始</td><td data-label="逐仓抵押">40</td><td data-label="保险余额">50</td><td data-label="累计付费">0</td><td data-label="读图">先把 40 与 50 的归属分开。</td></tr><tr><td data-label="动作">资金费落地</td><td data-label="逐仓抵押">20</td><td data-label="保险余额">50</td><td data-label="累计付费">20</td><td data-label="读图">扣掉抵押的一半，处置还没成交。</td></tr><tr><td data-label="动作">第一次部分成交</td><td data-label="逐仓抵押">12</td><td data-label="保险余额">14</td><td data-label="累计付费">20</td><td data-label="读图">释放 8，实际 −44，保险补 36。</td></tr><tr><td data-label="动作">撤单与重提</td><td data-label="逐仓抵押">12</td><td data-label="保险余额">14</td><td data-label="累计付费">20</td><td data-label="读图">只改变未成的责任数量。</td></tr><tr><td data-label="动作">第二次全平</td><td data-label="逐仓抵押">0</td><td data-label="保险余额">20</td><td data-label="累计付费">20</td><td data-label="读图">释放 12，实际 −6，正差额 6 回池。</td></tr></tbody></table></div><section class="lab" id="lab" data-lab="riskdesk"><div class="lab-intro"><strong>动手试一试</strong>　载入七步。点第四步回看第一次成交，从第五步改写后续，尝试用 89 或 84 全平剩余 6 枚。观察保险耗尽后还有多少要转交下一层。清空后试一次在标记 100 时提交决定。</div><div class="lab-ui"></div></section><h2 id="topic-3">交卷前做三道独立的核对</h2><p>数量先对。原有 10 等于 4 加 6，撤余量本身没有消灭任何仓位。若显示零仓还有挂着的减仓责任，追查哪份订单没有收尾。</p><p>抵押再对。40 等于付资金费 20 加两笔释放 8 和 12。用户两次强平实现分别为 −8、−12，和释放相抵。平仓没有另动可用余额。在真实系统还要加上普通成交费等其他项目。</p><p>最后对交易经济结果。两笔实际亏损 44 + 6 = 50，用户强平承担 20，保险池净流出 30。资金费另在资金费科目结算。把第二笔改成 89 后，实际再亏 66，用户承担 12，还缺 54，保险只余 14，所以向后续扣款与分摊转交 40。</p><h2 id="topic-4">写清实验与项目的边界</h2><p>实验只允许单一多仓、正的应付资金费、单档 1% 维持率、零交易费与零强平费、5% 下行价格带和整数价格。为便于逐步检查，手工输入模拟引擎返回的各笔成交，手工结束 IOC，省略候选、对手选择、重试时间及复制过程。转交金额只累计，不在这里模拟后续分摊。面板按八位小数近似展示。</p><h2 id="quiz">自检与设计练习</h2><details class="quiz"><summary>如果两次成交之间标记恢复到 105，第二个决定还应通过吗？</summary><div class="answer"><p>此时剩 6 枚和 12 抵押，权益 42，维持要求 6.3。按本实验规则不会受理。先前成交与池内支出仍然有效。</p></div></details><details class="quiz"><summary>如何检验“第二次有盈余”没有凭空造钱？</summary><div class="answer"><p>用第二笔的实际 −6 与用户结算 −12 作差得到 +6。查清算科目向保险池移动 6，再与第一笔的池流出 36 合并。不能把用户损益、市场损益和保险损益同时作为三笔独立入账。</p></div></details><nav class="related" aria-label="关联课程"><strong>对应的源码走读</strong><a href="../90_source/26_delta.html"><b>R3.26</b><span>真实亏了 110，为什么用户记负 20，保险少 90？</span></a></nav><h2 id="sources">源码核对</h2><details class="proof"><summary>部分成交后只处理余量<small>perp_ledger/src/state/tests.rs 6299–6351</small></summary><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/perp_ledger/src/state/tests.rs#L6299-L6351" data-path="perp_ledger/src/state/tests.rs" data-hash="#L6299-L6351">部分成交后只处理余量</a><small>perp_ledger/src/state/tests.rs 6299–6351</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>6296</i><span class="rs-text">}</span></span>
+<span class="line"><i>6297</i><span class="rs-text"></span></span>
+<span class="line"><i>6298</i><span class="rs-text">#[test]</span></span>
+<span class="line marked"><i>6299</i><span class="rs-text"><span class="rs-keyword">fn</span> partial_liquidation_fill_then_cancel_rearms_for_the_remainder() {</span></span>
+<span class="line marked"><i>6300</i><span class="rs-text">    <span class="rs-keyword">let</span> <span class="rs-keyword">mut</span> state = PerpState::from_canonical(canonical(</span></span>
+<span class="line marked"><i>6301</i><span class="rs-text">        vec![position(7, 10, 100, 10, 90)],</span></span>
+<span class="line marked"><i>6302</i><span class="rs-text">        credit_accounts(&amp;[7, 8], 1_000),</span></span>
+<span class="line marked"><i>6303</i><span class="rs-text">    ));</span></span>
+<span class="line marked"><i>6304</i><span class="rs-text">    assert!(</span></span>
+<span class="line marked"><i>6305</i><span class="rs-text">        state</span></span>
+<span class="line marked"><i>6306</i><span class="rs-text">            .apply(&amp;PerpCommand::FundInsurance {</span></span>
+<span class="line marked"><i>6307</i><span class="rs-text">                transfer_id: 1,</span></span>
+<span class="line marked"><i>6308</i><span class="rs-text">                pool: 1,</span></span>
+<span class="line marked"><i>6309</i><span class="rs-text">                asset: 2,</span></span>
+<span class="line marked"><i>6310</i><span class="rs-text">                amount: Fixed::from_units(1_000),</span></span>
+<span class="line marked"><i>6311</i><span class="rs-text">            })</span></span>
+<span class="line marked"><i>6312</i><span class="rs-text">            .is_ok()</span></span>
+<span class="line marked"><i>6313</i><span class="rs-text">    );</span></span>
+<span class="line marked"><i>6314</i><span class="rs-text">    <span class="rs-comment">// A resting bid is the counterparty for the liquidation's partial IOC.</span></span></span>
+<span class="line marked"><i>6315</i><span class="rs-text">    assert!(</span></span>
+<span class="line marked"><i>6316</i><span class="rs-text">        state</span></span>
+<span class="line marked"><i>6317</i><span class="rs-text">            .apply(&amp;place(20, 8, OrderSide::Buy, 89, 4, 10, <span class="rs-keyword">false</span>, 20, 36))</span></span>
+<span class="line marked"><i>6318</i><span class="rs-text">            .is_ok()</span></span>
+<span class="line marked"><i>6319</i><span class="rs-text">    );</span></span>
+<span class="line marked"><i>6320</i><span class="rs-text">    assert!(state.apply(&amp;bind(20, 2)).is_ok());</span></span>
+<span class="line marked"><i>6321</i><span class="rs-text">    <span class="rs-keyword">let</span> first = <span class="rs-keyword">match</span> state.apply(&amp;liquidation(130, 7, 1, 10, 1, 89)).outcome {</span></span>
+<span class="line marked"><i>6322</i><span class="rs-text">        PerpOutcome::Liquidation { order_id, .. } =&gt; order_id,</span></span>
+<span class="line marked"><i>6323</i><span class="rs-text">        other =&gt; panic!(<span class="rs-literal">&quot;unexpected liquidation outcome: {other:?}&quot;</span>),</span></span>
+<span class="line marked"><i>6324</i><span class="rs-text">    };</span></span>
+<span class="line marked"><i>6325</i><span class="rs-text">    assert!(state.apply(&amp;bind(first, 1)).is_ok());</span></span>
+<span class="line marked"><i>6326</i><span class="rs-text">    assert!(</span></span>
+<span class="line marked"><i>6327</i><span class="rs-text">        state</span></span>
+<span class="line marked"><i>6328</i><span class="rs-text">            .apply(&amp;PerpCommand::ApplyPerpEvents {</span></span>
+<span class="line marked"><i>6329</i><span class="rs-text">                target: 1,</span></span>
+<span class="line marked"><i>6330</i><span class="rs-text">                engine_id: 1,</span></span>
+<span class="line marked"><i>6331</i><span class="rs-text">                events: std::sync::Arc::new(vec![fill(1, 1, 2, OrderSide::Sell, 89, 4)]),</span></span>
+<span class="line marked"><i>6332</i><span class="rs-text">            })</span></span>
+<span class="line marked"><i>6333</i><span class="rs-text">            .is_ok()</span></span>
+<span class="line marked"><i>6334</i><span class="rs-text">    );</span></span>
+<span class="line marked"><i>6335</i><span class="rs-text">    <span class="rs-keyword">let</span> partial = state.position_view(7, 1).unwrap().position;</span></span>
+<span class="line marked"><i>6336</i><span class="rs-text">    assert_eq!(partial.size, Fixed::from_units(6));</span></span>
+<span class="line marked"><i>6337</i><span class="rs-text">    assert_eq!(partial.margin, Fixed::from_units(6));</span></span>
+<span class="line marked"><i>6338</i><span class="rs-text">    assert_eq!(</span></span>
+<span class="line marked"><i>6339</i><span class="rs-text">        state.order(first).unwrap().state,</span></span>
+<span class="line marked"><i>6340</i><span class="rs-text">        OrderState::PartiallyFilled</span></span>
+<span class="line marked"><i>6341</i><span class="rs-text">    );</span></span>
+<span class="line marked"><i>6342</i><span class="rs-text">    assert_eq!(</span></span>
+<span class="line marked"><i>6343</i><span class="rs-text">        state.insurance_view(1).unwrap().balance,</span></span>
+<span class="line marked"><i>6344</i><span class="rs-text">        Fixed::from_units(960)</span></span>
+<span class="line marked"><i>6345</i><span class="rs-text">    );</span></span>
+<span class="line marked"><i>6346</i><span class="rs-text">    expect_rejected_without_side_effects(</span></span>
+<span class="line marked"><i>6347</i><span class="rs-text">        &amp;<span class="rs-keyword">mut</span> state,</span></span>
+<span class="line marked"><i>6348</i><span class="rs-text">        liquidation(131, 7, partial.updated_seq, 6, 1, 89),</span></span>
+<span class="line marked"><i>6349</i><span class="rs-text">        PerpErrorCode::DecisionConflict,</span></span>
+<span class="line marked"><i>6350</i><span class="rs-text">    );</span></span>
+<span class="line marked"><i>6351</i><span class="rs-text"></span></span>
+<span class="line"><i>6352</i><span class="rs-text">    <span class="rs-comment">// The engine cancels the unfilled IOC remainder; the active marker</span></span></span>
+<span class="line"><i>6353</i><span class="rs-text">    <span class="rs-comment">// clears and the new position sequence can be liquidated.</span></span></span>
+<span class="line"><i>6354</i><span class="rs-text">    assert!(</span></span></code></pre></div></details><details class="proof"><summary>强平决定前后的资金费<small>perp_ledger/src/state/tests.rs 5727–5755</small></summary><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/perp_ledger/src/state/tests.rs#L5727-L5755" data-path="perp_ledger/src/state/tests.rs" data-hash="#L5727-L5755">强平决定前后的资金费</a><small>perp_ledger/src/state/tests.rs 5727–5755</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>5724</i><span class="rs-text">}</span></span>
+<span class="line"><i>5725</i><span class="rs-text"></span></span>
+<span class="line"><i>5726</i><span class="rs-text">#[test]</span></span>
+<span class="line marked"><i>5727</i><span class="rs-text"><span class="rs-keyword">fn</span> liquidation_settles_at_current_equity_after_funding_between_decision_and_fill() {</span></span>
+<span class="line marked"><i>5728</i><span class="rs-text">    <span class="rs-keyword">let</span> <span class="rs-keyword">mut</span> state = PerpState::from_canonical(canonical(</span></span>
+<span class="line marked"><i>5729</i><span class="rs-text">        vec![position(7, 10, 100, 40, 90)],</span></span>
+<span class="line marked"><i>5730</i><span class="rs-text">        credit_accounts(&amp;[7], 1_000),</span></span>
+<span class="line marked"><i>5731</i><span class="rs-text">    ));</span></span>
+<span class="line marked"><i>5732</i><span class="rs-text">    assert!(</span></span>
+<span class="line marked"><i>5733</i><span class="rs-text">        state</span></span>
+<span class="line marked"><i>5734</i><span class="rs-text">            .apply(&amp;PerpCommand::FundInsurance {</span></span>
+<span class="line marked"><i>5735</i><span class="rs-text">                transfer_id: 1,</span></span>
+<span class="line marked"><i>5736</i><span class="rs-text">                pool: 1,</span></span>
+<span class="line marked"><i>5737</i><span class="rs-text">                asset: 2,</span></span>
+<span class="line marked"><i>5738</i><span class="rs-text">                amount: Fixed::from_units(1_000),</span></span>
+<span class="line marked"><i>5739</i><span class="rs-text">            })</span></span>
+<span class="line marked"><i>5740</i><span class="rs-text">            .is_ok()</span></span>
+<span class="line marked"><i>5741</i><span class="rs-text">    );</span></span>
+<span class="line marked"><i>5742</i><span class="rs-text">    <span class="rs-comment">// The decision snapshots a 96 bankruptcy with the pre-funding margin.</span></span></span>
+<span class="line marked"><i>5743</i><span class="rs-text">    <span class="rs-keyword">let</span> order_id = <span class="rs-keyword">match</span> state.apply(&amp;liquidation(60, 7, 1, 10, 1, 89)).outcome {</span></span>
+<span class="line marked"><i>5744</i><span class="rs-text">        PerpOutcome::Liquidation {</span></span>
+<span class="line marked"><i>5745</i><span class="rs-text">            order_id,</span></span>
+<span class="line marked"><i>5746</i><span class="rs-text">            bankruptcy_price,</span></span>
+<span class="line marked"><i>5747</i><span class="rs-text">            ..</span></span>
+<span class="line marked"><i>5748</i><span class="rs-text">        } =&gt; {</span></span>
+<span class="line marked"><i>5749</i><span class="rs-text">            assert_eq!(bankruptcy_price, Fixed::from_units(96));</span></span>
+<span class="line marked"><i>5750</i><span class="rs-text">            order_id</span></span>
+<span class="line marked"><i>5751</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>5752</i><span class="rs-text">        other =&gt; panic!(<span class="rs-literal">&quot;unexpected liquidation outcome: {other:?}&quot;</span>),</span></span>
+<span class="line marked"><i>5753</i><span class="rs-text">    };</span></span>
+<span class="line marked"><i>5754</i><span class="rs-text">    <span class="rs-comment">// Funding lands before the IOC fills: 20 is paid from margin, so the</span></span></span>
+<span class="line marked"><i>5755</i><span class="rs-text">    <span class="rs-comment">// current equity is 20, not the decision's 40.</span></span></span>
+<span class="line"><i>5756</i><span class="rs-text">    assert!(</span></span>
+<span class="line"><i>5757</i><span class="rs-text">        state</span></span>
+<span class="line"><i>5758</i><span class="rs-text">            .apply(&amp;PerpCommand::BeginFundingSweep {</span></span></code></pre></div></details><details class="proof"><summary>优于破产参考时保险增加<small>perp_ledger/src/state/tests.rs 3956–3984</small></summary><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/perp_ledger/src/state/tests.rs#L3956-L3984" data-path="perp_ledger/src/state/tests.rs" data-hash="#L3956-L3984">优于破产参考时保险增加</a><small>perp_ledger/src/state/tests.rs 3956–3984</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>3953</i><span class="rs-text">}</span></span>
+<span class="line"><i>3954</i><span class="rs-text"></span></span>
+<span class="line"><i>3955</i><span class="rs-text">#[test]</span></span>
+<span class="line marked"><i>3956</i><span class="rs-text"><span class="rs-keyword">fn</span> a_better_than_bankruptcy_fill_surplus_goes_to_the_pool() {</span></span>
+<span class="line marked"><i>3957</i><span class="rs-text">    <span class="rs-keyword">let</span> <span class="rs-keyword">mut</span> state = PerpState::from_canonical(canonical(</span></span>
+<span class="line marked"><i>3958</i><span class="rs-text">        vec![position(7, 10, 100, 10, 90)],</span></span>
+<span class="line marked"><i>3959</i><span class="rs-text">        credit_accounts(&amp;[7], 1_000),</span></span>
+<span class="line marked"><i>3960</i><span class="rs-text">    ));</span></span>
+<span class="line marked"><i>3961</i><span class="rs-text">    <span class="rs-keyword">let</span> order_id = <span class="rs-keyword">match</span> state.apply(&amp;liquidation(51, 7, 1, 10, 1, 89)).outcome {</span></span>
+<span class="line marked"><i>3962</i><span class="rs-text">        PerpOutcome::Liquidation { order_id, .. } =&gt; order_id,</span></span>
+<span class="line marked"><i>3963</i><span class="rs-text">        other =&gt; panic!(<span class="rs-literal">&quot;unexpected liquidation outcome: {other:?}&quot;</span>),</span></span>
+<span class="line marked"><i>3964</i><span class="rs-text">    };</span></span>
+<span class="line marked"><i>3965</i><span class="rs-text">    assert!(</span></span>
+<span class="line marked"><i>3966</i><span class="rs-text">        state</span></span>
+<span class="line marked"><i>3967</i><span class="rs-text">            .apply_fill_to_order(</span></span>
+<span class="line marked"><i>3968</i><span class="rs-text">                order_id,</span></span>
+<span class="line marked"><i>3969</i><span class="rs-text">                Fixed::from_units(101),</span></span>
+<span class="line marked"><i>3970</i><span class="rs-text">                Fixed::from_units(10),</span></span>
+<span class="line marked"><i>3971</i><span class="rs-text">                Fixed::ZERO,</span></span>
+<span class="line marked"><i>3972</i><span class="rs-text">                2</span></span>
+<span class="line marked"><i>3973</i><span class="rs-text">            )</span></span>
+<span class="line marked"><i>3974</i><span class="rs-text">            .is_ok()</span></span>
+<span class="line marked"><i>3975</i><span class="rs-text">    );</span></span>
+<span class="line marked"><i>3976</i><span class="rs-text">    <span class="rs-comment">// User is settled at 99 (net 0); the 20 actual-vs-bankruptcy surplus</span></span></span>
+<span class="line marked"><i>3977</i><span class="rs-text">    <span class="rs-comment">// is credited to the insurance pool.</span></span></span>
+<span class="line marked"><i>3978</i><span class="rs-text">    assert_eq!(state.available(7, 2), Fixed::from_units(1_000));</span></span>
+<span class="line marked"><i>3979</i><span class="rs-text">    assert_eq!(</span></span>
+<span class="line marked"><i>3980</i><span class="rs-text">        state.insurance_view(1).unwrap().balance,</span></span>
+<span class="line marked"><i>3981</i><span class="rs-text">        Fixed::from_units(20)</span></span>
+<span class="line marked"><i>3982</i><span class="rs-text">    );</span></span>
+<span class="line marked"><i>3983</i><span class="rs-text">    state.validate().unwrap();</span></span>
+<span class="line marked"><i>3984</i><span class="rs-text">}</span></span>
+<span class="line"><i>3985</i><span class="rs-text"></span></span>
+<span class="line"><i>3986</i><span class="rs-text">#[test]</span></span>
+<span class="line"><i>3987</i><span class="rs-text"><span class="rs-keyword">fn</span> engine_adl_auction_pairs_a_profitable_counterparty_at_bankruptcy() {</span></span></code></pre></div></details><details class="proof"><summary>池的正负分支<small>perp_ledger/src/state.rs 6059–6084</small></summary><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/perp_ledger/src/state.rs#L6059-L6084" data-path="perp_ledger/src/state.rs" data-hash="#L6059-L6084">池的正负分支</a><small>perp_ledger/src/state.rs 6059–6084</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>6056</i><span class="rs-text">        <span class="rs-keyword">let</span> <span class="rs-keyword">Some</span>(spec) = <span class="rs-keyword">self</span>.instruments.get(&amp;instrument).cloned() <span class="rs-keyword">else</span> {</span></span>
+<span class="line"><i>6057</i><span class="rs-text">            <span class="rs-keyword">return</span>;</span></span>
+<span class="line"><i>6058</i><span class="rs-text">        };</span></span>
+<span class="line marked"><i>6059</i><span class="rs-text">        <span class="rs-keyword">let</span> fee = price * close_volume * spec.liquidation_fee_rate;</span></span>
+<span class="line marked"><i>6060</i><span class="rs-text">        <span class="rs-keyword">let</span> delta = actual_pnl - settlement_pnl - fee;</span></span>
+<span class="line marked"><i>6061</i><span class="rs-text">        <span class="rs-keyword">let</span> pool = spec.insurance_pool;</span></span>
+<span class="line marked"><i>6062</i><span class="rs-text">        <span class="rs-keyword">if</span> delta &gt; Fixed::ZERO {</span></span>
+<span class="line marked"><i>6063</i><span class="rs-text">            <span class="rs-keyword">if</span> <span class="rs-keyword">let</span> <span class="rs-keyword">Some</span>(fund) = <span class="rs-keyword">self</span>.insurance_pools.get_mut(&amp;pool) {</span></span>
+<span class="line marked"><i>6064</i><span class="rs-text">                fund.balance += delta;</span></span>
+<span class="line marked"><i>6065</i><span class="rs-text">            }</span></span>
+<span class="line marked"><i>6066</i><span class="rs-text">            <span class="rs-keyword">self</span>.accounts</span></span>
+<span class="line marked"><i>6067</i><span class="rs-text">                .entry(AccountKey::insurance(pool, quote))</span></span>
+<span class="line marked"><i>6068</i><span class="rs-text">                .or_default()</span></span>
+<span class="line marked"><i>6069</i><span class="rs-text">                .available += delta;</span></span>
+<span class="line marked"><i>6070</i><span class="rs-text">            <span class="rs-keyword">self</span>.accounts</span></span>
+<span class="line marked"><i>6071</i><span class="rs-text">                .entry(AccountKey::clearing(quote))</span></span>
+<span class="line marked"><i>6072</i><span class="rs-text">                .or_default()</span></span>
+<span class="line marked"><i>6073</i><span class="rs-text">                .available -= delta;</span></span>
+<span class="line marked"><i>6074</i><span class="rs-text">        } <span class="rs-keyword">else</span> <span class="rs-keyword">if</span> delta &lt; Fixed::ZERO {</span></span>
+<span class="line marked"><i>6075</i><span class="rs-text">            <span class="rs-keyword">let</span> _ = <span class="rs-keyword">self</span>.absorb_shortfall(</span></span>
+<span class="line marked"><i>6076</i><span class="rs-text">                instrument,</span></span>
+<span class="line marked"><i>6077</i><span class="rs-text">                quote,</span></span>
+<span class="line marked"><i>6078</i><span class="rs-text">                -delta,</span></span>
+<span class="line marked"><i>6079</i><span class="rs-text">                mark,</span></span>
+<span class="line marked"><i>6080</i><span class="rs-text">                AccountKey::clearing(quote),</span></span>
+<span class="line marked"><i>6081</i><span class="rs-text">                decision_id,</span></span>
+<span class="line marked"><i>6082</i><span class="rs-text">                order_id,</span></span>
+<span class="line marked"><i>6083</i><span class="rs-text">                seq,</span></span>
+<span class="line marked"><i>6084</i><span class="rs-text">            );</span></span>
+<span class="line"><i>6085</i><span class="rs-text">        }</span></span>
+<span class="line"><i>6086</i><span class="rs-text">    }</span></span>
+<span class="line"><i>6087</i><span class="rs-text"></span></span></code></pre></div></details><div class="check-end"><strong>本模块学完了</strong><a href="../../review.html#check-P6">换个条件再做三题 →</a></div><button class="complete" aria-pressed="false" type="button">标记学完</button></article></div></main><nav class="bottom" aria-label="前后课程"><div class="wrap"><a class="previous" href="12_retry.html"><small>← 上一课</small>P6.12　强平单没成交，为什么不能每次看到低价就再发一张？</a><a class="forward" href="../07_scale/01_binding.html"><small>下一课 →</small>P7.1　同一个合约只撮合一次，怎么知道找哪本账？</a></div></nav><footer><div class="wrap"><span>Matchengine Raft　/　494d439　·　教学演算</span><a href="#top">回到顶部 ↑</a></div></footer><dialog id="drawer" aria-label="搜索课程"><div class="drawer-head"><div><h2>全部课程</h2><small id="progress">共 200 课</small></div><button type="button" id="close" aria-label="关闭目录">×</button></div><div class="drawer-modes"><button type="button" id="by-course" aria-pressed="true">搜课程</button><button type="button" id="by-term" aria-pressed="false">查术语</button><a href="../../glossary.html">词典</a><a href="../../replay.html">逐笔调试</a></div><input type="search" id="search" placeholder="搜索课名、术语、函数或编号" aria-label="搜索课名、术语、函数或编号"><div id="results"></div></dialog><script src="../../assets/catalog.js"></script><script src="../../assets/terms.js"></script><script src="../../assets/models.js"></script><script src="../../assets/desks.js"></script><script src="../../assets/labs.js"></script><script src="../../assets/studio.js"></script><script src="../../assets/scenes.js"></script><script src="../../assets/reader.js"></script><script src="../../assets/learn.js"></script></body></html>

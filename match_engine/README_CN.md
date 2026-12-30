@@ -5,6 +5,8 @@
 订单簿、WAL/快照、gRPC Raft 传输、事件日志和行情 feed。引擎刻意不持有余额：[现货账本](../ledger/README.md) 与
 [永续账本](../perp_ledger/README.md) 分别负责余额、冻结或保证金与结算。
 
+[撮合引擎交互课](../docs/tutorial/match_engine/README.md)　从手排订单簿开始，逐步推演成交、复制和恢复，最后走读 Rust 实现。
+
 | 服务 | 引擎职责 |
 |---|---|
 | ♾️ **永续** | 执行永续限价/市价/reduce-only 订单；成交进入永续 ingestor 和仓位/保证金核心 |

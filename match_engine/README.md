@@ -9,6 +9,8 @@ WAL/snapshots, gRPC Raft transport, event log and market-data feed. It is delibe
 [spot ledger](../ledger/README.md) and [perp ledger](../perp_ledger/README.md) own balances, holds or
 margin, and settlement.
 
+[Matching course in Chinese](../docs/tutorial/match_engine/README.md) · Build an order book, replay failures and trace the Rust implementation.
+
 | Service | Engine role |
 |---|---|
 | ♾️ **Perpetual** | Executes perp limit/market/reduce-only orders; fills feed the perp ingestor and the position/margin core |

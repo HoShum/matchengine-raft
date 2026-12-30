@@ -1,0 +1,167 @@
+<!doctype html>
+<!-- 由 build.mjs 从同名讲义生成。请编辑 Markdown。 -->
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>两个投递员都看见同一条待办，谁去发？ · 交易系统课</title><link rel="stylesheet" href="../../assets/learn.css"><noscript><style>#menu,.complete,.jump-scene,.player,.meter,.term-filter,.path-tools,.path-stage,.path-dots,.policy-work,.policy-footer,.review-tools,#review-note,.check-question>button,a[href="#draft"],.lab-ui{display:none!important}.hero .wrap{grid-template-columns:1fr}.no-script{font-size:15px;line-height:1.7;padding-block:12px}.no-script a{text-decoration:underline}</style></noscript></head>
+<body data-root="../../" data-id="S3.1"><a class="skip" href="#main">跳至正文</a><header class="top"><div class="wrap"><a class="brand" href="../../learning_roadmap.html"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M2 4H18V9H2ZM10 12H26V17H10ZM2 20H18V25H2Z" fill="currentColor"/></svg>交易系统课</a><nav class="sections" aria-label="本页导航"><a href="#main">原理</a><a href="#lab">实验</a><a href="#quiz">练习</a><a href="#sources">源码</a></nav><a class="md" aria-label="查看本页 Markdown 讲义" href="01_lease.md">MD</a><button type="button" id="menu" aria-haspopup="dialog"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 5h16M2 10h16M2 15h16" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>目录</button></div><div id="read"></div></header>
+<noscript><p class="no-script wrap">当前可阅读讲义、步骤表和源码。播放动画和交互实验需要启用 JavaScript。<a href="../../learning_roadmap.html#route">查找课程</a>　<a href="../../design/workbook.md">纸笔设计手册</a></p></noscript><section class="hero" id="top"><div class="wrap"><div class="intro"><a class="eyebrow" href="../../learning_roadmap.html#S3">现货　/　投递、绑定与竞争</a><h1>两个投递员都看见同一条待办，谁去发？</h1><p>甲和乙都盯着发件箱。新到一张订单 41，二人同时读到「待提交」。只要求他们发送后把记录改成「已发送」，能防止两个人都发一次吗？</p><div class="module-pips" aria-label="模块内课程"><span>S3.1</span><a href="01_lease.html" aria-label="S3.1 两个投递员都看见同一条待办，谁去发？" title="两个投递员都看见同一条待办，谁去发？" aria-current="page"></a><a href="02_binding.html" aria-label="S3.2 有了引擎序号，为什么还不能一律标记「已挂单」？" title="有了引擎序号，为什么还不能一律标记「已挂单」？"></a><a href="03_quarantine.html" aria-label="S3.3 三天前的提交查不到，重发一次安全吗？" title="三天前的提交查不到，重发一次安全吗？"></a><a href="04_cancel.html" aria-label="S3.4 用户点了撤单，为什么一秒后仍然收到成交？" title="用户点了撤单，为什么一秒后仍然收到成交？"></a><a href="05_amend.html" aria-label="S3.5 改单期间旧价成交了，新的冻结还够用吗？" title="改单期间旧价成交了，新的冻结还够用吗？"></a><a href="06_crossed.html" aria-label="S3.6 刚提交改价又反悔，应该撤哪一个序号？" title="刚提交改价又反悔，应该撤哪一个序号？"></a></div></div><section class="player" data-scene="replica" data-frames="[[&quot;动作&quot;,&quot;请求时间&quot;,&quot;持有人&quot;,&quot;截止时刻&quot;,&quot;读图&quot;],[&quot;甲首次领取&quot;,&quot;1000&quot;,&quot;甲&quot;,&quot;1100&quot;,&quot;账本记录甲的租约和一次领取。&quot;],[&quot;乙尝试&quot;,&quot;1050&quot;,&quot;甲&quot;,&quot;1100&quot;,&quot;甲的租约仍有效，乙拿不到。&quot;],[&quot;甲续租&quot;,&quot;1080&quot;,&quot;甲&quot;,&quot;1180&quot;,&quot;截止按新的时间加租期计算。&quot;],[&quot;乙再尝试&quot;,&quot;1179&quot;,&quot;甲&quot;,&quot;1180&quot;,&quot;仍差 1 毫秒，不能提前接手。&quot;],[&quot;到期交接&quot;,&quot;1180&quot;,&quot;乙&quot;,&quot;1280&quot;,&quot;请求携带的时间已经等于原截止，乙可领取。&quot;]]" aria-label="分步动画"><div class="stage"></div><div class="caption" aria-live="polite"></div><div class="controls"><button type="button" class="play">播放</button><button type="button" class="back" aria-label="上一步">←</button><span class="dots"></span><button type="button" class="next" aria-label="下一步">→</button><select class="speed" aria-label="动画速度"><option value="0.7">0.7×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></div></section></div></section>
+<main id="main"><div class="reading wrap"><aside><a class="backlink" href="../../learning_roadmap.html#S3">投递、绑定与竞争</a><nav aria-label="章节定位"><a href="#topic-1">预览和领取是两件事</a><a href="#topic-2">用 100 毫秒的租期观察交接</a><a href="#topic-3">租约能保证只执行一次吗？</a><a href="#topic-4">一处值得研究的计数细节</a><a href="#quiz">自检与设计练习</a><a href="#sources">源码核对</a></nav><div class="meter"><span>课程进度</span><span class="progress-text"></span><progress aria-label="全课程已学完课数" max="200" value="0"></progress></div></aside><article><h2 id="topic-1">预览和领取是两件事</h2><p>预览是一张工作清单，告诉投递员现在有事可做。它不授予独占权，其他投递员可能也拿到了同一份预览。若两个人都先读旧状态，再在各自的进程里加锁，彼此看不见对方的锁。项目让投递员提交一个有序的领取命令，由账本统一决定归属。</p><p>领取时写下工作者身份和到期时间，叫作<strong>租约</strong>。仍待处理、目标匹配、没有其他人的有效租约，这些条件共同决定能不能拿到工作。同一持有人能续租，到期后其他人能接手。时间由领取命令明确传入，重放时不按副本此刻的墙上时钟重算。</p><h2 id="topic-2">用 100 毫秒的租期观察交接</h2><button class="jump-scene" type="button">回到页首逐步播放 ↑</button><div class="table"><table><thead><tr><th scope="col">动作</th><th scope="col">请求时间</th><th scope="col">持有人</th><th scope="col">截止时刻</th><th scope="col">读图</th></tr></thead><tbody><tr><td data-label="动作">甲首次领取</td><td data-label="请求时间">1000</td><td data-label="持有人">甲</td><td data-label="截止时刻">1100</td><td data-label="读图">账本记录甲的租约和一次领取。</td></tr><tr><td data-label="动作">乙尝试</td><td data-label="请求时间">1050</td><td data-label="持有人">甲</td><td data-label="截止时刻">1100</td><td data-label="读图">甲的租约仍有效，乙拿不到。</td></tr><tr><td data-label="动作">甲续租</td><td data-label="请求时间">1080</td><td data-label="持有人">甲</td><td data-label="截止时刻">1180</td><td data-label="读图">截止按新的时间加租期计算。</td></tr><tr><td data-label="动作">乙再尝试</td><td data-label="请求时间">1179</td><td data-label="持有人">甲</td><td data-label="截止时刻">1180</td><td data-label="读图">仍差 1 毫秒，不能提前接手。</td></tr><tr><td data-label="动作">到期交接</td><td data-label="请求时间">1180</td><td data-label="持有人">乙</td><td data-label="截止时刻">1280</td><td data-label="读图">请求携带的时间已经等于原截止，乙可领取。</td></tr></tbody></table></div><section class="lab" id="lab" data-lab="lease"><div class="lab-intro"><strong>动手试一试</strong>　让甲续租或不续租，再拖动乙的领取时刻。观察 1100 和 1180 两个边界。假设甲在交接之前已经向引擎发送，但收不到回复。</div><div class="lab-ui"></div></section><h2 id="topic-3">租约能保证只执行一次吗？</h2><p>甲在 1070 已把请求发出去，随后进程暂停。到 1180 乙接手，未必知道甲那封信已经到站。即使账本从来没有同时把有效租约授予两个人，网络上仍可能先后出现两份请求。因此要让同一份业务沿用稳定提交键，结合已有提交记录恢复原身份。租约减少并发领取，幂等处理跨时间重发。</p><p>若外部机器时间偏差很大，错误的领取时间还可能提前触发交接。租期要考虑请求耗时、暂停和时间偏差。把租期设得很长可以减少误接手，却让真实故障后的接替变慢。</p><h2 id="topic-4">一处值得研究的计数细节</h2><p>账本把选出的待办按顺序整理，写入租约。持久记录里的领取次数随之增加，交给投递员的副本却保留这一次领取之前的次数。第一次拿到 0，代表没有更早的投递员可能写过引擎。后面做老待办隔离时，这个信息比单纯排了多久重要。空闲时先预览，没有工作就不必不断制造空领取日志。</p><p><a href="../../architecture.html#path-lost">服务关系图 · 回执丢失</a>　把投递员换成同事。等租约到期，再看接班人凭什么把同一笔引擎结果带回来。</p><h2 id="quiz">自检与设计练习</h2><details class="quiz"><summary>账本换领导后，其他投递员能否马上抢走旧领导期间发出的所有任务？</summary><div class="answer"><p>不能仅凭换领导抢走。归属和到期条件保存在复制状态中，新领导继续按记录判断。若租约已到期，才有机会被别人领取。</p></div></details><details class="quiz"><summary>把同一台机器上的两个投递进程配置成同一个工作者编号，会怎样？</summary><div class="answer"><p>账本可能把第二个进程当成同一持有人的续租。不同并发工作者应有可区分的身份，幂等键则应按业务取值，不能反过来按进程生成。</p></div></details><nav class="related" aria-label="关联课程"><strong>对应的源码走读</strong><a href="../90_source/04_lease.html"><b>R2.4</b><span>两名投递员怎样分工，接手人能知道上次发过吗？</span></a><a href="../../perp/90_source/06_dispatch.html"><b>R3.6</b><span>小票上的用户是 8，为什么引擎收到的却是 7？</span></a></nav><h2 id="sources">源码核对</h2><details class="proof"><summary>可领取条件<small>ledger/src/state.rs 989–1013</small></summary><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/ledger/src/state.rs#L989-L1013" data-path="ledger/src/state.rs" data-hash="#L989-L1013">可领取条件</a><small>ledger/src/state.rs 989–1013</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>986</i><span class="rs-text">        records.truncate(limit);</span></span>
+<span class="line"><i>987</i><span class="rs-text">        records</span></span>
+<span class="line"><i>988</i><span class="rs-text">    }</span></span>
+<span class="line marked"><i>989</i><span class="rs-text"></span></span>
+<span class="line marked"><i>990</i><span class="rs-text">    <span class="rs-keyword">fn</span> record_claimable(</span></span>
+<span class="line marked"><i>991</i><span class="rs-text">        &amp;<span class="rs-keyword">self</span>,</span></span>
+<span class="line marked"><i>992</i><span class="rs-text">        record: &amp;OutboxRecord,</span></span>
+<span class="line marked"><i>993</i><span class="rs-text">        worker: u64,</span></span>
+<span class="line marked"><i>994</i><span class="rs-text">        now_ms: u64,</span></span>
+<span class="line marked"><i>995</i><span class="rs-text">        targets: &amp;[TargetId],</span></span>
+<span class="line marked"><i>996</i><span class="rs-text">    ) -&gt; bool {</span></span>
+<span class="line marked"><i>997</i><span class="rs-text">        record.state == OutboxState::Pending</span></span>
+<span class="line marked"><i>998</i><span class="rs-text">            &amp;&amp; (targets.is_empty()</span></span>
+<span class="line marked"><i>999</i><span class="rs-text">                || <span class="rs-keyword">self</span></span></span>
+<span class="line marked"><i>1000</i><span class="rs-text">                    .orders</span></span>
+<span class="line marked"><i>1001</i><span class="rs-text">                    .get(&amp;record.order_id)</span></span>
+<span class="line marked"><i>1002</i><span class="rs-text">                    .is_some_and(|order| targets.contains(&amp;order.target)))</span></span>
+<span class="line marked"><i>1003</i><span class="rs-text">            &amp;&amp; <span class="rs-keyword">self</span></span></span>
+<span class="line marked"><i>1004</i><span class="rs-text">                .outbox_leases</span></span>
+<span class="line marked"><i>1005</i><span class="rs-text">                .get(&amp;(record.order_id, record.kind))</span></span>
+<span class="line marked"><i>1006</i><span class="rs-text">                .is_none_or(|lease| lease.owner == worker || lease.expires_at_ms &lt;= now_ms)</span></span>
+<span class="line marked"><i>1007</i><span class="rs-text">    }</span></span>
+<span class="line marked"><i>1008</i><span class="rs-text"></span></span>
+<span class="line marked"><i>1009</i><span class="rs-text">    <span class="rs-comment">/// Claims up to `limit` pending outbox records for `worker`.</span></span></span>
+<span class="line marked"><i>1010</i><span class="rs-text">    <span class="rs-comment">///</span></span></span>
+<span class="line marked"><i>1011</i><span class="rs-text">    <span class="rs-comment">/// A record is claimable when it has no lease, its lease belongs to the</span></span></span>
+<span class="line marked"><i>1012</i><span class="rs-text">    <span class="rs-comment">/// same worker (renewal), or its lease has expired at `now_ms`. The lease</span></span></span>
+<span class="line marked"><i>1013</i><span class="rs-text">    <span class="rs-comment">/// expiry is saturated so a hostile `now_ms` cannot overflow it. Called</span></span></span>
+<span class="line"><i>1014</i><span class="rs-text">    <span class="rs-comment">/// from the replicated `ClaimOutbox` command; the lease is part of the</span></span></span>
+<span class="line"><i>1015</i><span class="rs-text">    <span class="rs-comment">/// snapshot and state hash.</span></span></span>
+<span class="line"><i>1016</i><span class="rs-text">    <span class="rs-keyword">pub</span> <span class="rs-keyword">fn</span> claim_outbox(</span></span></code></pre></div></details><details class="proof"><summary>租约落账与返回旧计数<small>ledger/src/state.rs 1016–1056</small></summary><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/ledger/src/state.rs#L1016-L1056" data-path="ledger/src/state.rs" data-hash="#L1016-L1056">租约落账与返回旧计数</a><small>ledger/src/state.rs 1016–1056</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>1013</i><span class="rs-text">    <span class="rs-comment">/// expiry is saturated so a hostile `now_ms` cannot overflow it. Called</span></span></span>
+<span class="line"><i>1014</i><span class="rs-text">    <span class="rs-comment">/// from the replicated `ClaimOutbox` command; the lease is part of the</span></span></span>
+<span class="line"><i>1015</i><span class="rs-text">    <span class="rs-comment">/// snapshot and state hash.</span></span></span>
+<span class="line marked"><i>1016</i><span class="rs-text">    <span class="rs-keyword">pub</span> <span class="rs-keyword">fn</span> claim_outbox(</span></span>
+<span class="line marked"><i>1017</i><span class="rs-text">        &amp;<span class="rs-keyword">mut</span> <span class="rs-keyword">self</span>,</span></span>
+<span class="line marked"><i>1018</i><span class="rs-text">        worker: u64,</span></span>
+<span class="line marked"><i>1019</i><span class="rs-text">        now_ms: u64,</span></span>
+<span class="line marked"><i>1020</i><span class="rs-text">        lease_ms: u64,</span></span>
+<span class="line marked"><i>1021</i><span class="rs-text">        limit: usize,</span></span>
+<span class="line marked"><i>1022</i><span class="rs-text">        targets: &amp;[TargetId],</span></span>
+<span class="line marked"><i>1023</i><span class="rs-text">    ) -&gt; Vec&lt;OutboxRecord&gt; {</span></span>
+<span class="line marked"><i>1024</i><span class="rs-text">        <span class="rs-keyword">let</span> expires_at_ms = now_ms.saturating_add(lease_ms);</span></span>
+<span class="line marked"><i>1025</i><span class="rs-text">        <span class="rs-keyword">let</span> <span class="rs-keyword">mut</span> records = <span class="rs-keyword">self</span></span></span>
+<span class="line marked"><i>1026</i><span class="rs-text">            .outbox</span></span>
+<span class="line marked"><i>1027</i><span class="rs-text">            .values()</span></span>
+<span class="line marked"><i>1028</i><span class="rs-text">            .copied()</span></span>
+<span class="line marked"><i>1029</i><span class="rs-text">            .filter(|record| <span class="rs-keyword">self</span>.record_claimable(record, worker, now_ms, targets))</span></span>
+<span class="line marked"><i>1030</i><span class="rs-text">            .collect::&lt;Vec&lt;_&gt;&gt;();</span></span>
+<span class="line marked"><i>1031</i><span class="rs-text">        records.sort_unstable_by_key(|record| (record.seq, record.order_id, record.kind));</span></span>
+<span class="line marked"><i>1032</i><span class="rs-text">        records.truncate(limit);</span></span>
+<span class="line marked"><i>1033</i><span class="rs-text">        <span class="rs-keyword">for</span> record <span class="rs-keyword">in</span> &amp;records {</span></span>
+<span class="line marked"><i>1034</i><span class="rs-text">            <span class="rs-keyword">self</span>.outbox_leases.insert(</span></span>
+<span class="line marked"><i>1035</i><span class="rs-text">                (record.order_id, record.kind),</span></span>
+<span class="line marked"><i>1036</i><span class="rs-text">                OutboxLease {</span></span>
+<span class="line marked"><i>1037</i><span class="rs-text">                    owner: worker,</span></span>
+<span class="line marked"><i>1038</i><span class="rs-text">                    expires_at_ms,</span></span>
+<span class="line marked"><i>1039</i><span class="rs-text">                },</span></span>
+<span class="line marked"><i>1040</i><span class="rs-text">            );</span></span>
+<span class="line marked"><i>1041</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>1042</i><span class="rs-text">        <span class="rs-comment">// Count the claim on the stored record but return the count as it</span></span></span>
+<span class="line marked"><i>1043</i><span class="rs-text">        <span class="rs-comment">// stood before this claim. The dispatcher treats a nonzero value as</span></span></span>
+<span class="line marked"><i>1044</i><span class="rs-text">        <span class="rs-comment">// &quot;an earlier dispatcher may already have written to the engine&quot;, so a</span></span></span>
+<span class="line marked"><i>1045</i><span class="rs-text">        <span class="rs-comment">// first-ever claim must still read as zero even though it is being</span></span></span>
+<span class="line marked"><i>1046</i><span class="rs-text">        <span class="rs-comment">// recorded now. The counter is replicated (snapshot v6), so a</span></span></span>
+<span class="line marked"><i>1047</i><span class="rs-text">        <span class="rs-comment">// dispatcher restart keeps the evidence.</span></span></span>
+<span class="line marked"><i>1048</i><span class="rs-text">        records</span></span>
+<span class="line marked"><i>1049</i><span class="rs-text">            .into_iter()</span></span>
+<span class="line marked"><i>1050</i><span class="rs-text">            .inspect(|record| {</span></span>
+<span class="line marked"><i>1051</i><span class="rs-text">                <span class="rs-keyword">if</span> <span class="rs-keyword">let</span> <span class="rs-keyword">Some</span>(stored) = <span class="rs-keyword">self</span>.outbox.get_mut(&amp;(record.order_id, record.kind)) {</span></span>
+<span class="line marked"><i>1052</i><span class="rs-text">                    stored.attempts = stored.attempts.saturating_add(1);</span></span>
+<span class="line marked"><i>1053</i><span class="rs-text">                }</span></span>
+<span class="line marked"><i>1054</i><span class="rs-text">            })</span></span>
+<span class="line marked"><i>1055</i><span class="rs-text">            .collect()</span></span>
+<span class="line marked"><i>1056</i><span class="rs-text">    }</span></span>
+<span class="line"><i>1057</i><span class="rs-text"></span></span>
+<span class="line"><i>1058</i><span class="rs-text">    <span class="rs-comment">/// Returns the current lease for a record, if any. Used by tests and the</span></span></span>
+<span class="line"><i>1059</i><span class="rs-text">    <span class="rs-comment">/// dispatcher status surface; leases are replicated in snapshot v6.</span></span></span></code></pre></div></details><details class="proof"><summary>先预览再领取<small>ledger/src/dispatch.rs 904–946</small></summary><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/ledger/src/dispatch.rs#L904-L946" data-path="ledger/src/dispatch.rs" data-hash="#L904-L946">先预览再领取</a><small>ledger/src/dispatch.rs 904–946</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>901</i><span class="rs-text">    <span class="rs-comment">/// the same record until it expires or the owner completes it. The engine</span></span></span>
+<span class="line"><i>902</i><span class="rs-text">    <span class="rs-comment">/// client-order id and the ledger bind/reject commands remain the final</span></span></span>
+<span class="line"><i>903</i><span class="rs-text">    <span class="rs-comment">/// idempotency barrier if a worker dies mid-call.</span></span></span>
+<span class="line marked"><i>904</i><span class="rs-text">    <span class="rs-keyword">pub</span> <span class="rs-keyword">async</span> <span class="rs-keyword">fn</span> run_once(&amp;<span class="rs-keyword">mut</span> <span class="rs-keyword">self</span>) -&gt; Result&lt;usize, DispatchError&gt; {</span></span>
+<span class="line marked"><i>905</i><span class="rs-text">        <span class="rs-comment">// A claim is a replicated write. Check the cheap local pending page</span></span></span>
+<span class="line marked"><i>906</i><span class="rs-text">        <span class="rs-comment">// first so an idle dispatcher does not append an empty `ClaimOutbox`</span></span></span>
+<span class="line marked"><i>907</i><span class="rs-text">        <span class="rs-comment">// entry on every poll; the next poll catches a newly committed intent.</span></span></span>
+<span class="line marked"><i>908</i><span class="rs-text">        <span class="rs-keyword">let</span> peek = <span class="rs-keyword">self</span></span></span>
+<span class="line marked"><i>909</i><span class="rs-text">            .ledger</span></span>
+<span class="line marked"><i>910</i><span class="rs-text">            .pending_outbox(<span class="rs-keyword">self</span>.page_limit)</span></span>
+<span class="line marked"><i>911</i><span class="rs-text">            .<span class="rs-keyword">await</span></span></span>
+<span class="line marked"><i>912</i><span class="rs-text">            .map_err(ledger_error)?;</span></span>
+<span class="line marked"><i>913</i><span class="rs-text">        <span class="rs-keyword">self</span>.run_once_with_preview(peek).<span class="rs-keyword">await</span></span></span>
+<span class="line marked"><i>914</i><span class="rs-text">    }</span></span>
+<span class="line marked"><i>915</i><span class="rs-text"></span></span>
+<span class="line marked"><i>916</i><span class="rs-text">    <span class="rs-comment">/// Continues a claimed-page pass from the `AwaitPending` preview page,</span></span></span>
+<span class="line marked"><i>917</i><span class="rs-text">    <span class="rs-comment">/// skipping the redundant `PendingOutbox` peek on the wake path.</span></span></span>
+<span class="line marked"><i>918</i><span class="rs-text">    <span class="rs-keyword">async</span> <span class="rs-keyword">fn</span> run_once_prefetched(</span></span>
+<span class="line marked"><i>919</i><span class="rs-text">        &amp;<span class="rs-keyword">mut</span> <span class="rs-keyword">self</span>,</span></span>
+<span class="line marked"><i>920</i><span class="rs-text">        preview: Vec&lt;OutboxRecord&gt;,</span></span>
+<span class="line marked"><i>921</i><span class="rs-text">    ) -&gt; Result&lt;usize, DispatchError&gt; {</span></span>
+<span class="line marked"><i>922</i><span class="rs-text">        <span class="rs-keyword">self</span>.run_once_with_preview(preview).<span class="rs-keyword">await</span></span></span>
+<span class="line marked"><i>923</i><span class="rs-text">    }</span></span>
+<span class="line marked"><i>924</i><span class="rs-text"></span></span>
+<span class="line marked"><i>925</i><span class="rs-text">    <span class="rs-keyword">async</span> <span class="rs-keyword">fn</span> run_once_with_preview(</span></span>
+<span class="line marked"><i>926</i><span class="rs-text">        &amp;<span class="rs-keyword">mut</span> <span class="rs-keyword">self</span>,</span></span>
+<span class="line marked"><i>927</i><span class="rs-text">        peek: Vec&lt;OutboxRecord&gt;,</span></span>
+<span class="line marked"><i>928</i><span class="rs-text">    ) -&gt; Result&lt;usize, DispatchError&gt; {</span></span>
+<span class="line marked"><i>929</i><span class="rs-text">        <span class="rs-keyword">let</span> reconciled = <span class="rs-keyword">self</span>.reconcile_awaiting_amends_if_due().<span class="rs-keyword">await</span>;</span></span>
+<span class="line marked"><i>930</i><span class="rs-text">        <span class="rs-keyword">let</span> <span class="rs-keyword">mut</span> targets = <span class="rs-keyword">self</span>.targets.keys().copied().collect::&lt;Vec&lt;_&gt;&gt;();</span></span>
+<span class="line marked"><i>931</i><span class="rs-text">        targets.sort_unstable();</span></span>
+<span class="line marked"><i>932</i><span class="rs-text">        <span class="rs-keyword">let</span> now = Instant::now();</span></span>
+<span class="line marked"><i>933</i><span class="rs-text">        <span class="rs-keyword">let</span> due_deferred = <span class="rs-keyword">self</span>.deferred.iter().any(|(at, _)| *at &lt;= now);</span></span>
+<span class="line marked"><i>934</i><span class="rs-text">        <span class="rs-keyword">if</span> peek.is_empty() &amp;&amp; !due_deferred {</span></span>
+<span class="line marked"><i>935</i><span class="rs-text">            <span class="rs-keyword">return</span> <span class="rs-keyword">Ok</span>(reconciled);</span></span>
+<span class="line marked"><i>936</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>937</i><span class="rs-text">        <span class="rs-keyword">let</span> records = <span class="rs-keyword">match</span> <span class="rs-keyword">self</span></span></span>
+<span class="line marked"><i>938</i><span class="rs-text">            .ledger</span></span>
+<span class="line marked"><i>939</i><span class="rs-text">            .claim_outbox(</span></span>
+<span class="line marked"><i>940</i><span class="rs-text">                <span class="rs-keyword">self</span>.worker_id,</span></span>
+<span class="line marked"><i>941</i><span class="rs-text">                unix_ms(),</span></span>
+<span class="line marked"><i>942</i><span class="rs-text">                <span class="rs-keyword">self</span>.lease_ms,</span></span>
+<span class="line marked"><i>943</i><span class="rs-text">                <span class="rs-keyword">self</span>.page_limit,</span></span>
+<span class="line marked"><i>944</i><span class="rs-text">                &amp;targets,</span></span>
+<span class="line marked"><i>945</i><span class="rs-text">            )</span></span>
+<span class="line marked"><i>946</i><span class="rs-text">            .<span class="rs-keyword">await</span></span></span>
+<span class="line"><i>947</i><span class="rs-text">        {</span></span>
+<span class="line"><i>948</i><span class="rs-text">            <span class="rs-keyword">Ok</span>(records) =&gt; records,</span></span>
+<span class="line"><i>949</i><span class="rs-text">            <span class="rs-comment">// Rolling upgrade compatibility: an older ledger has no claim RPC.</span></span></span></code></pre></div></details><details class="proof"><summary>互斥与到期测试<small>ledger/src/state.rs 4874–4905</small></summary><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/ledger/src/state.rs#L4874-L4905" data-path="ledger/src/state.rs" data-hash="#L4874-L4905">互斥与到期测试</a><small>ledger/src/state.rs 4874–4905</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>4871</i><span class="rs-text">    }</span></span>
+<span class="line"><i>4872</i><span class="rs-text"></span></span>
+<span class="line"><i>4873</i><span class="rs-text">    #[test]</span></span>
+<span class="line marked"><i>4874</i><span class="rs-text">    <span class="rs-keyword">fn</span> outbox_claim_is_exclusive_until_expiry_and_clears_on_completion() {</span></span>
+<span class="line marked"><i>4875</i><span class="rs-text">        <span class="rs-keyword">let</span> <span class="rs-keyword">mut</span> state = LedgerState::default();</span></span>
+<span class="line marked"><i>4876</i><span class="rs-text">        deposit(&amp;<span class="rs-keyword">mut</span> state, 7, QUOTE, 10_000, 1);</span></span>
+<span class="line marked"><i>4877</i><span class="rs-text">        place_buy(&amp;<span class="rs-keyword">mut</span> state, 100, 900, 7, 100, 10, 1_000);</span></span>
+<span class="line marked"><i>4878</i><span class="rs-text">        place_buy(&amp;<span class="rs-keyword">mut</span> state, 101, 901, 7, 100, 10, 1_000);</span></span>
+<span class="line marked"><i>4879</i><span class="rs-text"></span></span>
+<span class="line marked"><i>4880</i><span class="rs-text">        <span class="rs-keyword">let</span> first = state.claim_outbox(11, 1_000, 500, 10, &amp;[1]);</span></span>
+<span class="line marked"><i>4881</i><span class="rs-text">        assert_eq!(first.len(), 2);</span></span>
+<span class="line marked"><i>4882</i><span class="rs-text">        assert_eq!(</span></span>
+<span class="line marked"><i>4883</i><span class="rs-text">            state.outbox_lease(100, OutboxKind::Submit).unwrap().owner,</span></span>
+<span class="line marked"><i>4884</i><span class="rs-text">            11</span></span>
+<span class="line marked"><i>4885</i><span class="rs-text">        );</span></span>
+<span class="line marked"><i>4886</i><span class="rs-text">        assert!(state.claim_outbox(12, 1_100, 500, 10, &amp;[1]).is_empty());</span></span>
+<span class="line marked"><i>4887</i><span class="rs-text">        assert_eq!(state.claim_outbox(11, 1_100, 500, 10, &amp;[1]).len(), 2);</span></span>
+<span class="line marked"><i>4888</i><span class="rs-text">        assert!(state.claim_outbox(12, 1_100, 500, 10, &amp;[2]).is_empty());</span></span>
+<span class="line marked"><i>4889</i><span class="rs-text"></span></span>
+<span class="line marked"><i>4890</i><span class="rs-text">        <span class="rs-keyword">let</span> expired = state.claim_outbox(12, 1_600, 500, 10, &amp;[1]);</span></span>
+<span class="line marked"><i>4891</i><span class="rs-text">        assert_eq!(expired.len(), 2);</span></span>
+<span class="line marked"><i>4892</i><span class="rs-text">        assert_eq!(</span></span>
+<span class="line marked"><i>4893</i><span class="rs-text">            state.outbox_lease(100, OutboxKind::Submit).unwrap().owner,</span></span>
+<span class="line marked"><i>4894</i><span class="rs-text">            12</span></span>
+<span class="line marked"><i>4895</i><span class="rs-text">        );</span></span>
+<span class="line marked"><i>4896</i><span class="rs-text"></span></span>
+<span class="line marked"><i>4897</i><span class="rs-text">        <span class="rs-keyword">let</span> bound = state.apply(&amp;LedgerCommand::BindOrder {</span></span>
+<span class="line marked"><i>4898</i><span class="rs-text">            order_id: 100,</span></span>
+<span class="line marked"><i>4899</i><span class="rs-text">            engine_id: 1,</span></span>
+<span class="line marked"><i>4900</i><span class="rs-text">            engine_sequence: 1,</span></span>
+<span class="line marked"><i>4901</i><span class="rs-text">        });</span></span>
+<span class="line marked"><i>4902</i><span class="rs-text">        assert!(bound.is_ok());</span></span>
+<span class="line marked"><i>4903</i><span class="rs-text">        assert!(state.outbox_lease(100, OutboxKind::Submit).is_none());</span></span>
+<span class="line marked"><i>4904</i><span class="rs-text">        assert!(state.outbox_lease(101, OutboxKind::Submit).is_some());</span></span>
+<span class="line marked"><i>4905</i><span class="rs-text">        assert_eq!(state.claim_outbox(12, 1_700, 500, 10, &amp;[1]).len(), 1);</span></span>
+<span class="line"><i>4906</i><span class="rs-text">        state.validate().unwrap();</span></span>
+<span class="line"><i>4907</i><span class="rs-text">    }</span></span>
+<span class="line"><i>4908</i><span class="rs-text"></span></span></code></pre></div></details><button class="complete" aria-pressed="false" type="button">标记学完</button></article></div></main><nav class="bottom" aria-label="前后课程"><div class="wrap"><a class="previous" href="../02_admission/06_keys.html"><small>← 上一课</small>S2.6　订单改过价之后，第一次请求的重试还算原单吗？</a><a class="forward" href="02_binding.html"><small>下一课 →</small>S3.2　有了引擎序号，为什么还不能一律标记「已挂单」？</a></div></nav><footer><div class="wrap"><span>Matchengine Raft　/　494d439　·　教学演算</span><a href="#top">回到顶部 ↑</a></div></footer><dialog id="drawer" aria-label="搜索课程"><div class="drawer-head"><div><h2>全部课程</h2><small id="progress">共 200 课</small></div><button type="button" id="close" aria-label="关闭目录">×</button></div><div class="drawer-modes"><button type="button" id="by-course" aria-pressed="true">搜课程</button><button type="button" id="by-term" aria-pressed="false">查术语</button><a href="../../glossary.html">词典</a><a href="../../replay.html">逐笔调试</a></div><input type="search" id="search" placeholder="搜索课名、术语、函数或编号" aria-label="搜索课名、术语、函数或编号"><div id="results"></div></dialog><script src="../../assets/catalog.js"></script><script src="../../assets/terms.js"></script><script src="../../assets/models.js"></script><script src="../../assets/desks.js"></script><script src="../../assets/labs.js"></script><script src="../../assets/studio.js"></script><script src="../../assets/scenes.js"></script><script src="../../assets/reader.js"></script><script src="../../assets/learn.js"></script></body></html>

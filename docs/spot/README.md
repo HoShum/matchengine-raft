@@ -3,6 +3,7 @@
 Spot-specific design, ledger and settlement documents. Platform-wide documents stay one level up
 in [`docs/`](../).
 
+- [Interactive spot course in Chinese](../tutorial/spot/README.md) — follow the hold, dispatch and settlement of one order, then trace the Rust implementation.
 - [Product API reference](../API_REFERENCE.md#3-spot-bff) — Spot BFF REST, `/api/v3` subset and public WebSocket streams.
 
 - [Fee deduction](FEE_DEDUCTION.md) — base/quote volume semantics, asset metadata, tick/lot rules,

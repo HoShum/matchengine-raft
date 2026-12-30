@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 602" width="760" height="602" role="img" aria-labelledby="title desc" font-family="Inter, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+<title id="title">110 的真实亏损，最后由谁承担？</title><desc id="desc">多头 10 枚，入场 100，逐仓抵押 40。先付资金费 20，以 89 全平。用户承担 20，保险池付 90，余额从 1000 到 910。</desc>
+<defs><marker id="head0" markerWidth="5" markerHeight="5" refX="4.5" refY="2.5" orient="auto"><path d="M0 0L5 2.5L0 5Z" fill="#096744"/></marker><marker id="head1" markerWidth="5" markerHeight="5" refX="4.5" refY="2.5" orient="auto"><path d="M0 0L5 2.5L0 5Z" fill="#903914"/></marker></defs>
+<rect x="1" y="1" width="758" height="600" fill="#f5faf7" stroke="#cbdcd3" stroke-width="1.6" rx="17"/>
+<rect x="29" y="26" width="9" height="24" fill="#096744" stroke="#096744" stroke-width="1.6" rx="2"/>
+<text x="50" y="47" text-anchor="start" font-size="18" font-weight="650" fill="#096744">永续　/　强平与保险</text>
+<text x="728" y="47" text-anchor="end" font-size="15" font-weight="650" fill="#096744" font-family="ui-monospace,monospace">MATCHENGINE RAFT</text>
+<text x="28" y="91" text-anchor="start" font-size="29" font-weight="720" fill="#142b24">110 的真实亏损，最后由谁承担？</text>
+<text x="28" y="131" text-anchor="start" font-size="18" font-weight="500" fill="#42594f">多头 10 枚，入场 100。收到强平成交以前，先结清旧仓的资金费。</text>
+<rect x="28" y="160" width="190" height="92" fill="#ffffff" stroke="#142b24" stroke-width="1.6" rx="11"/>
+<text x="123" y="197" text-anchor="middle" font-size="22" font-weight="680" fill="#142b24">抵押 40</text>
+<text x="123" y="230" text-anchor="middle" font-size="17" font-weight="550" fill="#42594f">决定生成时</text>
+<path d="M219 206H281" fill="none" stroke-linejoin="round" stroke-width="2.6" stroke="#096744" marker-end="url(#head0)" />
+<rect x="285" y="160" width="190" height="92" fill="#ffe297" stroke="#142b24" stroke-width="1.6" rx="11"/>
+<text x="380" y="197" text-anchor="middle" font-size="22" font-weight="680" fill="#142b24">先付 20</text>
+<text x="380" y="230" text-anchor="middle" font-size="17" font-weight="550" fill="#42594f">单列资金费</text>
+<path d="M476 206H538" fill="none" stroke-linejoin="round" stroke-width="2.6" stroke="#096744" marker-end="url(#head0)" />
+<rect x="542" y="160" width="190" height="92" fill="#bff4d9" stroke="#142b24" stroke-width="1.6" rx="11"/>
+<text x="637" y="197" text-anchor="middle" font-size="22" font-weight="680" fill="#142b24">剩余 20</text>
+<text x="637" y="230" text-anchor="middle" font-size="17" font-weight="550" fill="#42594f">用户能承担的部分</text>
+<text x="28" y="301" text-anchor="start" font-size="21" font-weight="650" fill="#142b24">以 89 全平，实际亏损为 (100 − 89) × 10 = 110</text>
+<rect x="28" y="328" width="128" height="74" fill="#bff4d9" stroke="#142b24" stroke-width="1.6" rx="7"/>
+<rect x="156" y="328" width="576" height="74" fill="#d5e7ff" stroke="#142b24" stroke-width="1.6" rx="7"/>
+<text x="92" y="373" text-anchor="middle" font-size="21" font-weight="600" fill="#142b24">用户 20</text>
+<text x="444" y="373" text-anchor="middle" font-size="23" font-weight="600" fill="#142b24">保险补 90</text>
+<text x="28" y="453" text-anchor="start" font-size="18" font-weight="500" fill="#42594f">结算给用户的平仓损益</text>
+<text x="728" y="453" text-anchor="end" font-size="22" font-weight="680" fill="#096744" font-family="ui-monospace,monospace">−20</text>
+<path d="M28 473L732 473" fill="none" stroke-width="1.6" stroke="#cbdcd3"/>
+<text x="28" y="511" text-anchor="start" font-size="18" font-weight="500" fill="#42594f">保险池余额</text>
+<text x="728" y="511" text-anchor="end" font-size="22" font-weight="680" fill="#096744" font-family="ui-monospace,monospace">1000 − 90 = 910</text>
+<path d="M28 543L732 543" fill="none" stroke-width="1.6" stroke="#cbdcd3"/>
+<text x="32" y="579" text-anchor="start" font-size="17" font-weight="550" fill="#42594f">本例无其他费用，保险足够。先前支付的 20 是资金费，不能重复算进平仓损失。</text>
+</svg>

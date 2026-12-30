@@ -3,6 +3,7 @@
 Perpetual-market design, risk and operations documents. Platform-wide documents stay one level up
 in [`docs/`](../).
 
+- [Interactive perpetual course in Chinese](../tutorial/perp/README.md) — build a position, settle funding and explain liquidation with Rust walkthroughs.
 - [Product API reference](../API_REFERENCE.md#4-perpetual-bff) — Perpetual BFF REST, mark/index reads and public WebSocket streams.
 
 - [Perpetual design record](PERPETUAL_DESIGN.md) — product scope, separate perp ledger, margin,

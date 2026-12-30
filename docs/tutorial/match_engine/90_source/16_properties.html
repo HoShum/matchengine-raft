@@ -1,0 +1,264 @@
+<!doctype html>
+<!-- 由 build.mjs 从同名讲义生成。请编辑 Markdown。 -->
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>重放一万次都一致，怎样发现每次都犯同一个错？ · 交易系统课</title><link rel="stylesheet" href="../../assets/learn.css"><noscript><style>#menu,.complete,.jump-scene,.player,.meter,.term-filter,.path-tools,.path-stage,.path-dots,.policy-work,.policy-footer,.review-tools,#review-note,.check-question>button,a[href="#draft"],.lab-ui{display:none!important}.hero .wrap{grid-template-columns:1fr}.no-script{font-size:15px;line-height:1.7;padding-block:12px}.no-script a{text-decoration:underline}</style></noscript></head>
+<body data-root="../../" data-id="R1.16"><a class="skip" href="#main">跳至正文</a><header class="top"><div class="wrap"><a class="brand" href="../../learning_roadmap.html"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M2 4H18V9H2ZM10 12H26V17H10ZM2 20H18V25H2Z" fill="currentColor"/></svg>交易系统课</a><nav class="sections" aria-label="本页导航"><a href="#main">导读</a><a href="#lab">实验</a><a href="#tour-controls">逐步走读</a><a href="#quiz">练习</a><a href="#sources">源码</a></nav><a class="md" aria-label="查看本页 Markdown 讲义" href="16_properties.md">MD</a><button type="button" id="menu" aria-haspopup="dialog"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 5h16M2 10h16M2 15h16" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>目录</button></div><div id="read"></div></header>
+<noscript><p class="no-script wrap">当前可阅读讲义、步骤表和源码。播放动画和交互实验需要启用 JavaScript。<a href="../../learning_roadmap.html#route">查找课程</a>　<a href="../../design/workbook.md">纸笔设计手册</a></p></noscript><section class="hero" id="top"><div class="wrap"><div class="intro"><a class="eyebrow" href="../../learning_roadmap.html#R1">源码　/　撮合引擎源码</a><h1>重放一万次都一致，怎样发现每次都犯同一个错？</h1><p>假设有人悄悄把同价加量改为保留优先级。所有副本都安装了同样的实现。相同日志必然产生相同结果，但被插队的乙已经少了一笔成交。最后一站去看引擎怎样用独立参考算法、随机轨迹和逐步核对检查自己。</p><div class="module-pips" aria-label="模块内课程"><span>R1.16</span><a href="01_edge.html" aria-label="R1.1 沿 gRPC 写入口追到 Raft，错投的订单在哪一层结束？" title="沿 gRPC 写入口追到 Raft，错投的订单在哪一层结束？"></a><a href="02_units.html" aria-label="R1.2 1000 USDT 的限价单，在哪一行变成 10 枚？" title="1000 USDT 的限价单，在哪一行变成 10 枚？"></a><a href="03_loop.html" aria-label="R1.3 扫单循环里没有排序，为什么第一张就是最好的？" title="扫单循环里没有排序，为什么第一张就是最好的？"></a><a href="04_precision.html" aria-label="R1.4 追一笔溢出成交，从 Fixed 乘法到现货消费拒绝" title="追一笔溢出成交，从 Fixed 乘法到现货消费拒绝"></a><a href="05_stp.html" aria-label="R1.5 自己的挂单挡路，全成预检和真实撮合会选同一条路吗？" title="自己的挂单挡路，全成预检和真实撮合会选同一条路吗？"></a><a href="06_amend.html" aria-label="R1.6 一条改单为什么会同时出现两个“最新序号”？" title="一条改单为什么会同时出现两个“最新序号”？"></a><a href="07_iceberg.html" aria-label="R1.7 冰山展示 4，吃掉 6 后为什么第一张还在队头？" title="冰山展示 4，吃掉 6 后为什么第一张还在队头？"></a><a href="08_stops.html" aria-label="R1.8 两张止损同一刻越线，哪一张拿到更好的买价？" title="两张止损同一刻越线，哪一张拿到更好的买价？"></a><a href="09_peg.html" aria-label="R1.9 跟价委托的参考，为什么看普通最优价却要检查全部对手？" title="跟价委托的参考，为什么看普通最优价却要检查全部对手？"></a><a href="10_batch.html" aria-label="R1.10 一条日志里先挂、再撤、再改，三个结果怎样排号？" title="一条日志里先挂、再撤、再改，三个结果怎样排号？"></a><a href="11_ordinals.html" aria-label="R1.11 实测六条事件只有五种地址，哪一行重复加了偏移？" title="实测六条事件只有五种地址，哪一行重复加了偏移？"></a><a href="12_dedupe.html" aria-label="R1.12 引擎记得提交键，为什么还是给不出上次完整成交？" title="引擎记得提交键，为什么还是给不出上次完整成交？"></a><a href="13_wal.html" aria-label="R1.13 WAL 的写回调到了，能保证断电后找回这笔订单吗？" title="WAL 的写回调到了，能保证断电后找回这笔订单吗？"></a><a href="14_snapshot.html" aria-label="R1.14 新快照只写了一半，重启为什么还能找到旧簿？" title="新快照只写了一半，重启为什么还能找到旧簿？"></a><a href="15_market.html" aria-label="R1.15 盘口推送跟不上，为什么不把这次撮合回滚掉？" title="盘口推送跟不上，为什么不把这次撮合回滚掉？"></a><a href="16_properties.html" aria-label="R1.16 重放一万次都一致，怎样发现每次都犯同一个错？" title="重放一万次都一致，怎样发现每次都犯同一个错？" aria-current="page"></a></div></div><section class="player" data-scene="queue" data-frames="[[&quot;动作&quot;,&quot;正常队首&quot;,&quot;错误队首&quot;,&quot;总卖余量&quot;,&quot;读图&quot;],[&quot;甲先卖 2&quot;,&quot;甲&quot;,&quot;甲&quot;,&quot;2&quot;,&quot;报价均为 102。&quot;],[&quot;乙再卖 3&quot;,&quot;甲&quot;,&quot;甲&quot;,&quot;5&quot;,&quot;此处两个模型仍相同。&quot;],[&quot;甲加到 4&quot;,&quot;乙&quot;,&quot;甲&quot;,&quot;7&quot;,&quot;优先级首次分叉，总量却一样。&quot;],[&quot;丙买 4&quot;,&quot;甲&quot;,&quot;乙&quot;,&quot;3&quot;,&quot;正常先成交乙 3 再甲 1，错误实现全给甲。&quot;]]" aria-label="分步动画"><div class="stage"></div><div class="caption" aria-live="polite"></div><div class="controls"><button type="button" class="play">播放</button><button type="button" class="back" aria-label="上一步">←</button><span class="dots"></span><button type="button" class="next" aria-label="下一步">→</button><select class="speed" aria-label="动画速度"><option value="0.7">0.7×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></div></section></div></section>
+<main id="main"><div class="reading wrap"><aside><a class="backlink" href="../../learning_roadmap.html#R1">撮合引擎源码</a><nav aria-label="章节定位"><a href="#topic-1">一个总量正确、归属错误的反例</a><a href="#topic-2">逐步走读 · 用更简单的结构作裁判</a><a href="#topic-3">为自己的系统写第一条性质</a><a href="#quiz">自检与设计练习</a><a href="#sources">源码核对</a></nav><div class="meter"><span>课程进度</span><span class="progress-text"></span><progress aria-label="全课程已学完课数" max="200" value="0"></progress></div></aside><article><h2 id="topic-1">一个总量正确、归属错误的反例</h2><button class="jump-scene" type="button">回到页首逐步播放 ↑</button><div class="table"><table><thead><tr><th scope="col">动作</th><th scope="col">正常队首</th><th scope="col">错误队首</th><th scope="col">总卖余量</th><th scope="col">读图</th></tr></thead><tbody><tr><td data-label="动作">甲先卖 2</td><td data-label="正常队首">甲</td><td data-label="错误队首">甲</td><td data-label="总卖余量">2</td><td data-label="读图">报价均为 102。</td></tr><tr><td data-label="动作">乙再卖 3</td><td data-label="正常队首">甲</td><td data-label="错误队首">甲</td><td data-label="总卖余量">5</td><td data-label="读图">此处两个模型仍相同。</td></tr><tr><td data-label="动作">甲加到 4</td><td data-label="正常队首">乙</td><td data-label="错误队首">甲</td><td data-label="总卖余量">7</td><td data-label="读图">优先级首次分叉，总量却一样。</td></tr><tr><td data-label="动作">丙买 4</td><td data-label="正常队首">甲</td><td data-label="错误队首">乙</td><td data-label="总卖余量">3</td><td data-label="读图">正常先成交乙 3 再甲 1，错误实现全给甲。</td></tr></tbody></table></div><section class="lab" id="lab" data-lab="bookdesk"><div class="lab-intro"><strong>动手试一试</strong>　载入六步，回到第三步。写下队伍中每个人的序号和数量，再看第四步的两份成交。让同学只看卖一和总量，问他能否发现被插队的一方。</div><div class="lab-ui"></div></section><h2 id="topic-2">逐步走读 · 用更简单的结构作裁判</h2><div id="tour-controls"></div><section class="tour-step" id="stop-1"><h3><span>01</span> 参考模型用普通列表排序</h3><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/match_engine/src/order_book/property_tests.rs#L99-L112" data-path="match_engine/src/order_book/property_tests.rs" data-hash="#L99-L112">参考模型用普通列表排序</a><small>match_engine/src/order_book/property_tests.rs 99–112</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>96</i><span class="rs-text">        }</span></span>
+<span class="line"><i>97</i><span class="rs-text">    }</span></span>
+<span class="line"><i>98</i><span class="rs-text"></span></span>
+<span class="line marked"><i>99</i><span class="rs-text">    <span class="rs-keyword">fn</span> sort(&amp;<span class="rs-keyword">mut</span> <span class="rs-keyword">self</span>, side: OrderSide) {</span></span>
+<span class="line marked"><i>100</i><span class="rs-text">        <span class="rs-keyword">let</span> orders = <span class="rs-keyword">self</span>.orders_mut(side);</span></span>
+<span class="line marked"><i>101</i><span class="rs-text">        <span class="rs-keyword">match</span> side {</span></span>
+<span class="line marked"><i>102</i><span class="rs-text">            OrderSide::Buy =&gt; orders.sort_by(|a, b| {</span></span>
+<span class="line marked"><i>103</i><span class="rs-text">                b.price</span></span>
+<span class="line marked"><i>104</i><span class="rs-text">                    .cmp(&amp;a.price)</span></span>
+<span class="line marked"><i>105</i><span class="rs-text">                    .then_with(|| a.sequence.cmp(&amp;b.sequence))</span></span>
+<span class="line marked"><i>106</i><span class="rs-text">            }),</span></span>
+<span class="line marked"><i>107</i><span class="rs-text">            OrderSide::Sell =&gt; orders.sort_by(|a, b| {</span></span>
+<span class="line marked"><i>108</i><span class="rs-text">                a.price</span></span>
+<span class="line marked"><i>109</i><span class="rs-text">                    .cmp(&amp;b.price)</span></span>
+<span class="line marked"><i>110</i><span class="rs-text">                    .then_with(|| a.sequence.cmp(&amp;b.sequence))</span></span>
+<span class="line marked"><i>111</i><span class="rs-text">            }),</span></span>
+<span class="line marked"><i>112</i><span class="rs-text">        }</span></span>
+<span class="line"><i>113</i><span class="rs-text">    }</span></span>
+<span class="line"><i>114</i><span class="rs-text"></span></span>
+<span class="line"><i>115</i><span class="rs-text">    <span class="rs-keyword">fn</span> best_bid(&amp;<span class="rs-keyword">self</span>) -&gt; Option&lt;RefOrder&gt; {</span></span></code></pre></div><p>真实引擎用有序树和复合键。参考模型直接排序数组，买方反向比较价格，卖方顺向比较，同价序号都升序。选择较慢但更容易独立检查的实现，可以减少把被检算法的同一错误复制进答案的机会。若测试与生产共用同一个比较函数，两者可能一起排错。</p></section><section class="tour-step" id="stop-2"><h3><span>02</span> 从一个种子保存整条操作历史</h3><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/match_engine/src/order_book/property_tests.rs#L635-L650" data-path="match_engine/src/order_book/property_tests.rs" data-hash="#L635-L650">从一个种子保存整条操作历史</a><small>match_engine/src/order_book/property_tests.rs 635–650</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>632</i><span class="rs-text">    <span class="rs-keyword">let</span> <span class="rs-keyword">mut</span> saw_cancel = <span class="rs-keyword">false</span>;</span></span>
+<span class="line"><i>633</i><span class="rs-text">    <span class="rs-keyword">let</span> <span class="rs-keyword">mut</span> saw_amend = <span class="rs-keyword">false</span>;</span></span>
+<span class="line"><i>634</i><span class="rs-text"></span></span>
+<span class="line marked"><i>635</i><span class="rs-text">    <span class="rs-keyword">for</span> seed <span class="rs-keyword">in</span> 0..SEEDS {</span></span>
+<span class="line marked"><i>636</i><span class="rs-text">        <span class="rs-keyword">let</span> <span class="rs-keyword">mut</span> rng = Rng::new(seed);</span></span>
+<span class="line marked"><i>637</i><span class="rs-text">        <span class="rs-keyword">let</span> <span class="rs-keyword">mut</span> book = OrderBook::new();</span></span>
+<span class="line marked"><i>638</i><span class="rs-text">        <span class="rs-keyword">let</span> <span class="rs-keyword">mut</span> model = RefBook::default();</span></span>
+<span class="line marked"><i>639</i><span class="rs-text">        <span class="rs-keyword">let</span> <span class="rs-keyword">mut</span> ops = Vec::with_capacity(OPS_PER_SEED);</span></span>
+<span class="line marked"><i>640</i><span class="rs-text"></span></span>
+<span class="line marked"><i>641</i><span class="rs-text">        <span class="rs-keyword">for</span> step <span class="rs-keyword">in</span> 0..OPS_PER_SEED {</span></span>
+<span class="line marked"><i>642</i><span class="rs-text">            <span class="rs-keyword">let</span> op = next_op(&amp;<span class="rs-keyword">mut</span> rng, &amp;model);</span></span>
+<span class="line marked"><i>643</i><span class="rs-text">            <span class="rs-keyword">let</span> context = format!(<span class="rs-literal">&quot;seed {seed} step {step} op {op:?}&quot;</span>);</span></span>
+<span class="line marked"><i>644</i><span class="rs-text">            apply_op(&amp;<span class="rs-keyword">mut</span> book, &amp;<span class="rs-keyword">mut</span> model, &amp;op, &amp;context);</span></span>
+<span class="line marked"><i>645</i><span class="rs-text">            <span class="rs-keyword">match</span> op {</span></span>
+<span class="line marked"><i>646</i><span class="rs-text">                Op::Place { .. } =&gt; saw_place = <span class="rs-keyword">true</span>,</span></span>
+<span class="line marked"><i>647</i><span class="rs-text">                Op::Cancel { .. } =&gt; saw_cancel = <span class="rs-keyword">true</span>,</span></span>
+<span class="line marked"><i>648</i><span class="rs-text">                Op::Amend { .. } =&gt; saw_amend = <span class="rs-keyword">true</span>,</span></span>
+<span class="line marked"><i>649</i><span class="rs-text">            }</span></span>
+<span class="line marked"><i>650</i><span class="rs-text">            ops.push(op);</span></span>
+<span class="line"><i>651</i><span class="rs-text">        }</span></span>
+<span class="line"><i>652</i><span class="rs-text"></span></span>
+<span class="line"><i>653</i><span class="rs-text">        <span class="rs-comment">// Replaying the same trace into a fresh book must reproduce the final</span></span></span></code></pre></div><p>每个 seed 对应一段可复现的伪随机操作。为真实订单簿和参考簿准备同一起点，生成操作时参考当前模型，记录步骤和输入。发生失败后，可以直接报告第几个种子的第几步。测试还记下实际出现过的下单、取消和修改，避免看似跑很多次，始终没覆盖最担心的分支。</p></section><section class="tour-step" id="stop-3"><h3><span>03</span> 每笔成交都要核对到对手</h3><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/match_engine/src/order_book/property_tests.rs#L373-L391" data-path="match_engine/src/order_book/property_tests.rs" data-hash="#L373-L391">每笔成交都要核对到对手</a><small>match_engine/src/order_book/property_tests.rs 373–391</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>370</i><span class="rs-text">            volume,</span></span>
+<span class="line"><i>371</i><span class="rs-text">            sequence,</span></span>
+<span class="line"><i>372</i><span class="rs-text">        } =&gt; {</span></span>
+<span class="line marked"><i>373</i><span class="rs-text">            assert_eq!(sequence, model.next_sequence, <span class="rs-literal">&quot;{context}&quot;</span>);</span></span>
+<span class="line marked"><i>374</i><span class="rs-text">            <span class="rs-keyword">let</span> <span class="rs-keyword">mut</span> order = Order::new(side, price, volume, 0);</span></span>
+<span class="line marked"><i>375</i><span class="rs-text">            <span class="rs-keyword">let</span> outcome = book.execute_order(&amp;<span class="rs-keyword">mut</span> order);</span></span>
+<span class="line marked"><i>376</i><span class="rs-text">            <span class="rs-keyword">let</span> (expected_sequence, expected_fills, expected_resting) =</span></span>
+<span class="line marked"><i>377</i><span class="rs-text">                model.place(side, price, volume);</span></span>
+<span class="line marked"><i>378</i><span class="rs-text"></span></span>
+<span class="line marked"><i>379</i><span class="rs-text">            assert_eq!(expected_sequence, sequence, <span class="rs-literal">&quot;{context}&quot;</span>);</span></span>
+<span class="line marked"><i>380</i><span class="rs-text">            assert_eq!(order.sequence, expected_sequence, <span class="rs-literal">&quot;{context}&quot;</span>);</span></span>
+<span class="line marked"><i>381</i><span class="rs-text">            assert_eq!(outcome.market_seq, expected_sequence, <span class="rs-literal">&quot;{context}&quot;</span>);</span></span>
+<span class="line marked"><i>382</i><span class="rs-text">            assert_eq!(outcome.rejected, <span class="rs-keyword">None</span>, <span class="rs-literal">&quot;{context}&quot;</span>);</span></span>
+<span class="line marked"><i>383</i><span class="rs-text">            assert!(outcome.expired.is_empty(), <span class="rs-literal">&quot;{context}&quot;</span>);</span></span>
+<span class="line marked"><i>384</i><span class="rs-text">            assert_eq!(outcome.cancelled, <span class="rs-keyword">None</span>, <span class="rs-literal">&quot;{context}&quot;</span>);</span></span>
+<span class="line marked"><i>385</i><span class="rs-text">            assert_eq!(outcome.resting, expected_resting, <span class="rs-literal">&quot;{context}&quot;</span>);</span></span>
+<span class="line marked"><i>386</i><span class="rs-text">            assert_eq!(outcome.fills.len(), expected_fills.len(), <span class="rs-literal">&quot;{context}&quot;</span>);</span></span>
+<span class="line marked"><i>387</i><span class="rs-text">            <span class="rs-keyword">for</span> (fill, expected) <span class="rs-keyword">in</span> outcome.fills.iter().zip(&amp;expected_fills) {</span></span>
+<span class="line marked"><i>388</i><span class="rs-text">                assert_eq!(fill.taker.sequence, sequence, <span class="rs-literal">&quot;{context}&quot;</span>);</span></span>
+<span class="line marked"><i>389</i><span class="rs-text">                assert_eq!(fill.maker.sequence, expected.maker_sequence, <span class="rs-literal">&quot;{context}&quot;</span>);</span></span>
+<span class="line marked"><i>390</i><span class="rs-text">                assert_eq!(fill.maker.price, expected.maker_price, <span class="rs-literal">&quot;{context}&quot;</span>);</span></span>
+<span class="line marked"><i>391</i><span class="rs-text">                assert_eq!(fill.maker.volume, expected.maker_volume, <span class="rs-literal">&quot;{context}&quot;</span>);</span></span>
+<span class="line"><i>392</i><span class="rs-text">                assert_eq!(fill.matches, expected.volume, <span class="rs-literal">&quot;{context}&quot;</span>);</span></span>
+<span class="line"><i>393</i><span class="rs-text">            }</span></span>
+<span class="line"><i>394</i><span class="rs-text">        }</span></span></code></pre></div><p>两种实现分别执行，同步核对序号、拒绝、到期、剩余和成交笔数。随后逐笔比较主动序号、被动序号和报价。回到甲乙的例子，错误实现只会产生一笔甲的成交，正常有两笔。即便两张纸票巧合产生相同的成交笔数，被动序号也能暴露错误。</p></section><section class="tour-step" id="stop-4"><h3><span>04</span> 不等到最后再看簿</h3><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/match_engine/src/order_book/property_tests.rs#L449-L478" data-path="match_engine/src/order_book/property_tests.rs" data-hash="#L449-L478">不等到最后再看簿</a><small>match_engine/src/order_book/property_tests.rs 449–478</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>446</i><span class="rs-text">    assert_book_matches(book, model, context);</span></span>
+<span class="line"><i>447</i><span class="rs-text">}</span></span>
+<span class="line"><i>448</i><span class="rs-text"></span></span>
+<span class="line marked"><i>449</i><span class="rs-text"><span class="rs-keyword">fn</span> assert_book_matches(book: &amp;OrderBook, model: &amp;RefBook, context: &amp;str) {</span></span>
+<span class="line marked"><i>450</i><span class="rs-text">    <span class="rs-keyword">let</span> actual_bids: Vec&lt;_&gt; = book</span></span>
+<span class="line marked"><i>451</i><span class="rs-text">        .bids</span></span>
+<span class="line marked"><i>452</i><span class="rs-text">        .values()</span></span>
+<span class="line marked"><i>453</i><span class="rs-text">        .map(|order| (order.sequence, order.price, order.volume))</span></span>
+<span class="line marked"><i>454</i><span class="rs-text">        .collect();</span></span>
+<span class="line marked"><i>455</i><span class="rs-text">    <span class="rs-keyword">let</span> expected_bids: Vec&lt;_&gt; = model</span></span>
+<span class="line marked"><i>456</i><span class="rs-text">        .bids</span></span>
+<span class="line marked"><i>457</i><span class="rs-text">        .iter()</span></span>
+<span class="line marked"><i>458</i><span class="rs-text">        .map(|order| (order.sequence, order.price, order.volume))</span></span>
+<span class="line marked"><i>459</i><span class="rs-text">        .collect();</span></span>
+<span class="line marked"><i>460</i><span class="rs-text">    assert_eq!(actual_bids, expected_bids, <span class="rs-literal">&quot;{context}&quot;</span>);</span></span>
+<span class="line marked"><i>461</i><span class="rs-text"></span></span>
+<span class="line marked"><i>462</i><span class="rs-text">    <span class="rs-keyword">let</span> actual_asks: Vec&lt;_&gt; = book</span></span>
+<span class="line marked"><i>463</i><span class="rs-text">        .asks</span></span>
+<span class="line marked"><i>464</i><span class="rs-text">        .values()</span></span>
+<span class="line marked"><i>465</i><span class="rs-text">        .map(|order| (order.sequence, order.price, order.volume))</span></span>
+<span class="line marked"><i>466</i><span class="rs-text">        .collect();</span></span>
+<span class="line marked"><i>467</i><span class="rs-text">    <span class="rs-keyword">let</span> expected_asks: Vec&lt;_&gt; = model</span></span>
+<span class="line marked"><i>468</i><span class="rs-text">        .asks</span></span>
+<span class="line marked"><i>469</i><span class="rs-text">        .iter()</span></span>
+<span class="line marked"><i>470</i><span class="rs-text">        .map(|order| (order.sequence, order.price, order.volume))</span></span>
+<span class="line marked"><i>471</i><span class="rs-text">        .collect();</span></span>
+<span class="line marked"><i>472</i><span class="rs-text">    assert_eq!(actual_asks, expected_asks, <span class="rs-literal">&quot;{context}&quot;</span>);</span></span>
+<span class="line marked"><i>473</i><span class="rs-text"></span></span>
+<span class="line marked"><i>474</i><span class="rs-text">    assert_eq!(book.sequence, model.next_sequence, <span class="rs-literal">&quot;{context}&quot;</span>);</span></span>
+<span class="line marked"><i>475</i><span class="rs-text">    assert_eq!(</span></span>
+<span class="line marked"><i>476</i><span class="rs-text">        book.last_trade_price, model.last_trade_price,</span></span>
+<span class="line marked"><i>477</i><span class="rs-text">        <span class="rs-literal">&quot;{context}: last trade price&quot;</span></span></span>
+<span class="line marked"><i>478</i><span class="rs-text">    );</span></span>
+<span class="line"><i>479</i><span class="rs-text"></span></span>
+<span class="line"><i>480</i><span class="rs-text">    <span class="rs-keyword">let</span> actual_resting = book</span></span>
+<span class="line"><i>481</i><span class="rs-text">        .bids</span></span></code></pre></div><p>把两侧活动单按顺序取出，转成序号、价格和数量的三元组整列比较。然后核对下一序号和最后成交价。若在第三步立即检查，就能定位到“加量时已经排错”，无需等第四步用户报错再回头猜测。临时错误有时会被下一笔交易抹掉，只验终态很难发现。</p></section><section class="tour-step" id="stop-5"><h3><span>05</span> 再做一次确定性重放</h3><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/match_engine/src/order_book/property_tests.rs#L653-L665" data-path="match_engine/src/order_book/property_tests.rs" data-hash="#L653-L665">再做一次确定性重放</a><small>match_engine/src/order_book/property_tests.rs 653–665</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>650</i><span class="rs-text">            ops.push(op);</span></span>
+<span class="line"><i>651</i><span class="rs-text">        }</span></span>
+<span class="line"><i>652</i><span class="rs-text"></span></span>
+<span class="line marked"><i>653</i><span class="rs-text">        <span class="rs-comment">// Replaying the same trace into a fresh book must reproduce the final</span></span></span>
+<span class="line marked"><i>654</i><span class="rs-text">        <span class="rs-comment">// state exactly, with no dependence on iteration order or wall time.</span></span></span>
+<span class="line marked"><i>655</i><span class="rs-text">        <span class="rs-keyword">let</span> <span class="rs-keyword">mut</span> replay = OrderBook::new();</span></span>
+<span class="line marked"><i>656</i><span class="rs-text">        <span class="rs-keyword">let</span> <span class="rs-keyword">mut</span> replay_model = RefBook::default();</span></span>
+<span class="line marked"><i>657</i><span class="rs-text">        <span class="rs-keyword">for</span> (step, op) <span class="rs-keyword">in</span> ops.iter().enumerate() {</span></span>
+<span class="line marked"><i>658</i><span class="rs-text">            <span class="rs-keyword">let</span> context = format!(<span class="rs-literal">&quot;replay seed {seed} step {step} op {op:?}&quot;</span>);</span></span>
+<span class="line marked"><i>659</i><span class="rs-text">            apply_op(&amp;<span class="rs-keyword">mut</span> replay, &amp;<span class="rs-keyword">mut</span> replay_model, op, &amp;context);</span></span>
+<span class="line marked"><i>660</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>661</i><span class="rs-text">        assert_eq!(</span></span>
+<span class="line marked"><i>662</i><span class="rs-text">            serde_json::to_value(&amp;book).unwrap(),</span></span>
+<span class="line marked"><i>663</i><span class="rs-text">            serde_json::to_value(&amp;replay).unwrap(),</span></span>
+<span class="line marked"><i>664</i><span class="rs-text">            <span class="rs-literal">&quot;seed {seed}: replay diverged&quot;</span></span></span>
+<span class="line marked"><i>665</i><span class="rs-text">        );</span></span>
+<span class="line"><i>666</i><span class="rs-text">    }</span></span>
+<span class="line"><i>667</i><span class="rs-text"></span></span>
+<span class="line"><i>668</i><span class="rs-text">    <span class="rs-comment">// The oracle must actually exercise every operation it claims to cover;</span></span></span></code></pre></div><p>从空白重新创建两套对象，按保存的操作序列重做，最终比较公开序列化状态。参考模型回答与预期规则是否一致，重放回答固定输入是否重复得到前次结果。还要注意本组随机操作针对限价簿，没有经过所有网络和多服务路径。自动跟价事件编号的问题就需要把测试边界扩展到整个状态机。</p></section><h2 id="topic-3">为自己的系统写第一条性质</h2><p>先用四张票据固定最小反例，再随机改变同价单数量、到达顺序和改单大小。每一步都检查每张单的身份与未成量、逐笔成交和总量守恒。睡眠和网络时间不作为顺序真相。定位失败时保留种子、版本、最短复现序列与第一次分叉状态，才能让不同开发者复现。</p><p>在仓库根目录用这条命令复现，检查有匹配的测试通过。</p><p><code>cargo test --locked --manifest-path match_engine/Cargo.toml --lib randomized_limit_book_matches_reference_model</code></p><h2 id="quiz">自检与设计练习</h2><details class="quiz"><summary>如果不愿再实现一套完整引擎，还能写什么独立检查？</summary><div class="answer"><p>可以从用户视角检查每笔成交量为正、双方都不超量、价格符合双方限制、已成加撤余加活动量能还原原始责任。再用小规模纸笔模型检查优先级。</p></div></details><details class="quiz"><summary>相同随机种子在改了生成器后一定还能复现旧失败吗？</summary><div class="answer"><p>未必。随机数消耗次序和可用操作集合都可能改变。保存实际操作轨迹与版本比单独存种子更可靠。</p></div></details><nav class="related" aria-label="关联课程"><strong>回到原理与设计</strong><a href="../05_outputs/04_workbench.html"><b>E5.4</b><span>从空白开始，能不能造一张可回放的订单簿？</span></a><a href="../04_replication/03_apply.html"><b>E4.3</b><span>重放昨天的订单，怎样得到同一张簿？</span></a><a href="../../design/01_blueprint/04_engine.html"><b>D1.4</b><span>毕业设计四 · 交付一个不用钱包也能测试的撮合器</span></a></nav><h2 id="sources">源码核对</h2><details class="proof"><summary>随机抽查某个时点<small>match_engine/src/order_book/property_tests.rs 594–618</small></summary><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/match_engine/src/order_book/property_tests.rs#L594-L618" data-path="match_engine/src/order_book/property_tests.rs" data-hash="#L594-L618">随机抽查某个时点</a><small>match_engine/src/order_book/property_tests.rs 594–618</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>591</i><span class="rs-text"><span class="rs-comment">/// Choosing 64 indices out of 512 without replacement makes the audit</span></span></span>
+<span class="line"><i>592</i><span class="rs-text"><span class="rs-comment">/// reproducible while still avoiding a fixed, easily special-cased sample.</span></span></span>
+<span class="line"><i>593</i><span class="rs-text">#[test]</span></span>
+<span class="line marked"><i>594</i><span class="rs-text"><span class="rs-keyword">fn</span> random_point_book_state_audit_matches_reference_model() {</span></span>
+<span class="line marked"><i>595</i><span class="rs-text">    <span class="rs-keyword">const</span> AUDIT_SEEDS: u64 = 8;</span></span>
+<span class="line marked"><i>596</i><span class="rs-text">    <span class="rs-keyword">const</span> AUDIT_OPS: usize = 512;</span></span>
+<span class="line marked"><i>597</i><span class="rs-text">    <span class="rs-keyword">const</span> PROBES: usize = 64;</span></span>
+<span class="line marked"><i>598</i><span class="rs-text"></span></span>
+<span class="line marked"><i>599</i><span class="rs-text">    <span class="rs-keyword">for</span> seed <span class="rs-keyword">in</span> 0..AUDIT_SEEDS {</span></span>
+<span class="line marked"><i>600</i><span class="rs-text">        <span class="rs-keyword">let</span> <span class="rs-keyword">mut</span> probe_rng = Rng::new(seed ^ 0xA5A5_5A5A_C3C3_3C3C);</span></span>
+<span class="line marked"><i>601</i><span class="rs-text">        <span class="rs-keyword">let</span> <span class="rs-keyword">mut</span> candidates: Vec&lt;usize&gt; = (0..AUDIT_OPS).collect();</span></span>
+<span class="line marked"><i>602</i><span class="rs-text">        <span class="rs-keyword">for</span> index <span class="rs-keyword">in</span> 0..PROBES {</span></span>
+<span class="line marked"><i>603</i><span class="rs-text">            <span class="rs-keyword">let</span> swap = index + probe_rng.below((AUDIT_OPS - index) as u64) as usize;</span></span>
+<span class="line marked"><i>604</i><span class="rs-text">            candidates.swap(index, swap);</span></span>
+<span class="line marked"><i>605</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>606</i><span class="rs-text">        <span class="rs-keyword">let</span> <span class="rs-keyword">mut</span> probe_steps = candidates[..PROBES].to_vec();</span></span>
+<span class="line marked"><i>607</i><span class="rs-text">        probe_steps.sort_unstable();</span></span>
+<span class="line marked"><i>608</i><span class="rs-text"></span></span>
+<span class="line marked"><i>609</i><span class="rs-text">        <span class="rs-keyword">let</span> <span class="rs-keyword">mut</span> rng = Rng::new(seed);</span></span>
+<span class="line marked"><i>610</i><span class="rs-text">        <span class="rs-keyword">let</span> <span class="rs-keyword">mut</span> book = OrderBook::new();</span></span>
+<span class="line marked"><i>611</i><span class="rs-text">        <span class="rs-keyword">let</span> <span class="rs-keyword">mut</span> model = RefBook::default();</span></span>
+<span class="line marked"><i>612</i><span class="rs-text">        <span class="rs-keyword">let</span> <span class="rs-keyword">mut</span> next_probe = probe_steps.iter().copied().peekable();</span></span>
+<span class="line marked"><i>613</i><span class="rs-text">        <span class="rs-keyword">let</span> <span class="rs-keyword">mut</span> checked = 0usize;</span></span>
+<span class="line marked"><i>614</i><span class="rs-text"></span></span>
+<span class="line marked"><i>615</i><span class="rs-text">        <span class="rs-keyword">for</span> step <span class="rs-keyword">in</span> 0..AUDIT_OPS {</span></span>
+<span class="line marked"><i>616</i><span class="rs-text">            <span class="rs-keyword">let</span> op = next_op(&amp;<span class="rs-keyword">mut</span> rng, &amp;model);</span></span>
+<span class="line marked"><i>617</i><span class="rs-text">            <span class="rs-keyword">let</span> context = format!(<span class="rs-literal">&quot;audit seed {seed} step {step} op {op:?}&quot;</span>);</span></span>
+<span class="line marked"><i>618</i><span class="rs-text">            apply_op(&amp;<span class="rs-keyword">mut</span> book, &amp;<span class="rs-keyword">mut</span> model, &amp;op, &amp;context);</span></span>
+<span class="line"><i>619</i><span class="rs-text">            <span class="rs-keyword">if</span> next_probe.peek() == <span class="rs-keyword">Some</span>(&amp;step) {</span></span>
+<span class="line"><i>620</i><span class="rs-text">                assert_public_book_state(&amp;book, &amp;model, &amp;context);</span></span>
+<span class="line"><i>621</i><span class="rs-text">                next_probe.next();</span></span></code></pre></div></details><details class="proof"><summary>混合类型守恒<small>match_engine/src/order_book/property_tests.rs 909–943</small></summary><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/match_engine/src/order_book/property_tests.rs#L909-L943" data-path="match_engine/src/order_book/property_tests.rs" data-hash="#L909-L943">混合类型守恒</a><small>match_engine/src/order_book/property_tests.rs 909–943</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>906</i><span class="rs-text">    resting + stops</span></span>
+<span class="line"><i>907</i><span class="rs-text">}</span></span>
+<span class="line"><i>908</i><span class="rs-text"></span></span>
+<span class="line marked"><i>909</i><span class="rs-text"><span class="rs-keyword">fn</span> assert_mixed_invariants(book: &amp;OrderBook, counters: &amp;VolumeCounters, context: &amp;str) {</span></span>
+<span class="line marked"><i>910</i><span class="rs-text">    book.assert_indexes_consistent();</span></span>
+<span class="line marked"><i>911</i><span class="rs-text">    <span class="rs-keyword">if</span> <span class="rs-keyword">let</span> (<span class="rs-keyword">Some</span>(bid), <span class="rs-keyword">Some</span>(ask)) = (book.best_bid(), book.best_ask()) {</span></span>
+<span class="line marked"><i>912</i><span class="rs-text">        assert!(bid.price &lt; ask.price, <span class="rs-literal">&quot;{context}: crossed book&quot;</span>);</span></span>
+<span class="line marked"><i>913</i><span class="rs-text">    }</span></span>
+<span class="line marked"><i>914</i><span class="rs-text">    assert_priority(</span></span>
+<span class="line marked"><i>915</i><span class="rs-text">        book.bids</span></span>
+<span class="line marked"><i>916</i><span class="rs-text">            .values()</span></span>
+<span class="line marked"><i>917</i><span class="rs-text">            .map(|order| (order.price, order.sequence)),</span></span>
+<span class="line marked"><i>918</i><span class="rs-text">        OrderSide::Buy,</span></span>
+<span class="line marked"><i>919</i><span class="rs-text">        context,</span></span>
+<span class="line marked"><i>920</i><span class="rs-text">    );</span></span>
+<span class="line marked"><i>921</i><span class="rs-text">    assert_priority(</span></span>
+<span class="line marked"><i>922</i><span class="rs-text">        book.asks</span></span>
+<span class="line marked"><i>923</i><span class="rs-text">            .values()</span></span>
+<span class="line marked"><i>924</i><span class="rs-text">            .map(|order| (order.price, order.sequence)),</span></span>
+<span class="line marked"><i>925</i><span class="rs-text">        OrderSide::Sell,</span></span>
+<span class="line marked"><i>926</i><span class="rs-text">        context,</span></span>
+<span class="line marked"><i>927</i><span class="rs-text">    );</span></span>
+<span class="line marked"><i>928</i><span class="rs-text"></span></span>
+<span class="line marked"><i>929</i><span class="rs-text">    <span class="rs-comment">// Submitted volume is counted once per accepted order; each trade consumes</span></span></span>
+<span class="line marked"><i>930</i><span class="rs-text">    <span class="rs-comment">// one unit on both sides, so fills contribute twice.</span></span></span>
+<span class="line marked"><i>931</i><span class="rs-text">    assert_eq!(</span></span>
+<span class="line marked"><i>932</i><span class="rs-text">        counters.submitted,</span></span>
+<span class="line marked"><i>933</i><span class="rs-text">        counters.executed + counters.executed + counters.cancelled + open_volume(book),</span></span>
+<span class="line marked"><i>934</i><span class="rs-text">        <span class="rs-literal">&quot;{context}: mixed volume conservation&quot;</span></span></span>
+<span class="line marked"><i>935</i><span class="rs-text">    );</span></span>
+<span class="line marked"><i>936</i><span class="rs-text">}</span></span>
+<span class="line marked"><i>937</i><span class="rs-text"></span></span>
+<span class="line marked"><i>938</i><span class="rs-text">#[derive(Debug, Default)]</span></span>
+<span class="line marked"><i>939</i><span class="rs-text"><span class="rs-keyword">struct</span> MixedCoverage {</span></span>
+<span class="line marked"><i>940</i><span class="rs-text">    limit: bool,</span></span>
+<span class="line marked"><i>941</i><span class="rs-text">    market: bool,</span></span>
+<span class="line marked"><i>942</i><span class="rs-text">    gtc: bool,</span></span>
+<span class="line marked"><i>943</i><span class="rs-text">    ioc: bool,</span></span>
+<span class="line"><i>944</i><span class="rs-text">    fok: bool,</span></span>
+<span class="line"><i>945</i><span class="rs-text">    gtd: bool,</span></span>
+<span class="line"><i>946</i><span class="rs-text">    day: bool,</span></span></code></pre></div></details><details class="proof"><summary>更多订单形态的重放<small>match_engine/src/order_book/property_tests.rs 1282–1311</small></summary><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/match_engine/src/order_book/property_tests.rs#L1282-L1311" data-path="match_engine/src/order_book/property_tests.rs" data-hash="#L1282-L1311">更多订单形态的重放</a><small>match_engine/src/order_book/property_tests.rs 1282–1311</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>1279</i><span class="rs-text">}</span></span>
+<span class="line"><i>1280</i><span class="rs-text"></span></span>
+<span class="line"><i>1281</i><span class="rs-text">#[test]</span></span>
+<span class="line marked"><i>1282</i><span class="rs-text"><span class="rs-keyword">fn</span> schema_v11_order_types_preserve_invariants_and_replay() {</span></span>
+<span class="line marked"><i>1283</i><span class="rs-text">    <span class="rs-keyword">for</span> seed <span class="rs-keyword">in</span> 0..16u64 {</span></span>
+<span class="line marked"><i>1284</i><span class="rs-text">        <span class="rs-keyword">let</span> <span class="rs-keyword">mut</span> rng = Rng::new(seed ^ 0x11_11_11_11);</span></span>
+<span class="line marked"><i>1285</i><span class="rs-text">        <span class="rs-keyword">let</span> config = SymbolConfig::new(0, 2, 8)</span></span>
+<span class="line marked"><i>1286</i><span class="rs-text">            .unwrap()</span></span>
+<span class="line marked"><i>1287</i><span class="rs-text">            .with_stp(<span class="rs-keyword">match</span> seed % 4 {</span></span>
+<span class="line marked"><i>1288</i><span class="rs-text">                0 =&gt; StpMode::Off,</span></span>
+<span class="line marked"><i>1289</i><span class="rs-text">                1 =&gt; StpMode::CancelResting,</span></span>
+<span class="line marked"><i>1290</i><span class="rs-text">                2 =&gt; StpMode::CancelAggressor,</span></span>
+<span class="line marked"><i>1291</i><span class="rs-text">                _ =&gt; StpMode::CancelBoth,</span></span>
+<span class="line marked"><i>1292</i><span class="rs-text">            });</span></span>
+<span class="line marked"><i>1293</i><span class="rs-text">        <span class="rs-keyword">let</span> ops: Vec&lt;V11Op&gt; = (0..256).map(|_| v11_op(&amp;<span class="rs-keyword">mut</span> rng)).collect();</span></span>
+<span class="line marked"><i>1294</i><span class="rs-text"></span></span>
+<span class="line marked"><i>1295</i><span class="rs-text">        <span class="rs-keyword">let</span> <span class="rs-keyword">mut</span> book = OrderBook::new();</span></span>
+<span class="line marked"><i>1296</i><span class="rs-text">        <span class="rs-keyword">for</span> (cursor, op) <span class="rs-keyword">in</span> ops.iter().copied().enumerate() {</span></span>
+<span class="line marked"><i>1297</i><span class="rs-text">            <span class="rs-keyword">let</span> outcome = apply_v11_op(&amp;<span class="rs-keyword">mut</span> book, &amp;config, op, cursor);</span></span>
+<span class="line marked"><i>1298</i><span class="rs-text">            assert_v11_invariants(</span></span>
+<span class="line marked"><i>1299</i><span class="rs-text">                &amp;book,</span></span>
+<span class="line marked"><i>1300</i><span class="rs-text">                &amp;config,</span></span>
+<span class="line marked"><i>1301</i><span class="rs-text">                &amp;outcome,</span></span>
+<span class="line marked"><i>1302</i><span class="rs-text">                &amp;format!(<span class="rs-literal">&quot;seed {seed} op {cursor}&quot;</span>),</span></span>
+<span class="line marked"><i>1303</i><span class="rs-text">            );</span></span>
+<span class="line marked"><i>1304</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>1305</i><span class="rs-text"></span></span>
+<span class="line marked"><i>1306</i><span class="rs-text">        <span class="rs-keyword">let</span> <span class="rs-keyword">mut</span> replay = OrderBook::new();</span></span>
+<span class="line marked"><i>1307</i><span class="rs-text">        <span class="rs-keyword">for</span> (cursor, op) <span class="rs-keyword">in</span> ops.iter().copied().enumerate() {</span></span>
+<span class="line marked"><i>1308</i><span class="rs-text">            <span class="rs-keyword">let</span> outcome = apply_v11_op(&amp;<span class="rs-keyword">mut</span> replay, &amp;config, op, cursor);</span></span>
+<span class="line marked"><i>1309</i><span class="rs-text">            assert_v11_invariants(</span></span>
+<span class="line marked"><i>1310</i><span class="rs-text">                &amp;replay,</span></span>
+<span class="line marked"><i>1311</i><span class="rs-text">                &amp;config,</span></span>
+<span class="line"><i>1312</i><span class="rs-text">                &amp;outcome,</span></span>
+<span class="line"><i>1313</i><span class="rs-text">                &amp;format!(<span class="rs-literal">&quot;replay seed {seed} op {cursor}&quot;</span>),</span></span>
+<span class="line"><i>1314</i><span class="rs-text">            );</span></span></code></pre></div></details><details class="proof"><summary>课程主例与毕业例题的实际撮合<small>docs/tutorial/tests/engine_examples.rs 19–49</small></summary><div class="codebox"><div><div class="code-meta"><a class="source-link" href="../../tests/engine_examples.rs#L19-L49" data-path="docs/tutorial/tests/engine_examples.rs" data-hash="#L19-L49">课程主例与毕业例题的实际撮合</a><small>docs/tutorial/tests/engine_examples.rs 19–49</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>16</i><span class="rs-text"></span></span>
+<span class="line"><i>17</i><span class="rs-text">#[test]</span></span>
+<span class="line"><i>18</i><span class="rs-text"><span class="rs-keyword">fn</span> f1_and_d1_price_priority_and_residual() {</span></span>
+<span class="line marked"><i>19</i><span class="rs-text">    <span class="rs-keyword">for</span> (prices, limit, qty, expected, rest) <span class="rs-keyword">in</span> [</span></span>
+<span class="line marked"><i>20</i><span class="rs-text">        ([99, 102, 103], 102, 3, 300, 0),</span></span>
+<span class="line marked"><i>21</i><span class="rs-text">        ([48, 51, 52], 51, 4, 147, 1),</span></span>
+<span class="line marked"><i>22</i><span class="rs-text">    ] {</span></span>
+<span class="line marked"><i>23</i><span class="rs-text">        <span class="rs-keyword">let</span> <span class="rs-keyword">mut</span> book = OrderBook::new();</span></span>
+<span class="line marked"><i>24</i><span class="rs-text">        <span class="rs-keyword">let</span> <span class="rs-keyword">mut</span> sellers = vec![];</span></span>
+<span class="line marked"><i>25</i><span class="rs-text">        <span class="rs-keyword">for</span> (price, n) <span class="rs-keyword">in</span> prices.into_iter().zip([2, 1, 4]) {</span></span>
+<span class="line marked"><i>26</i><span class="rs-text">            <span class="rs-keyword">let</span> <span class="rs-keyword">mut</span> order = Order::new(Sell, price, n, 0);</span></span>
+<span class="line marked"><i>27</i><span class="rs-text">            book.execute_order(&amp;<span class="rs-keyword">mut</span> order);</span></span>
+<span class="line marked"><i>28</i><span class="rs-text">            sellers.push(order);</span></span>
+<span class="line marked"><i>29</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>30</i><span class="rs-text">        <span class="rs-keyword">let</span> <span class="rs-keyword">mut</span> buyer = Order::new(Buy, limit, qty, 0);</span></span>
+<span class="line marked"><i>31</i><span class="rs-text">        <span class="rs-keyword">let</span> o = book.execute_order(&amp;<span class="rs-keyword">mut</span> buyer);</span></span>
+<span class="line marked"><i>32</i><span class="rs-text">        assert_eq!(o.fills.len(), 2);</span></span>
+<span class="line marked"><i>33</i><span class="rs-text">        assert_eq!(o.fills[0].maker.sequence, sellers[0].sequence);</span></span>
+<span class="line marked"><i>34</i><span class="rs-text">        assert_eq!(o.fills[1].maker.sequence, sellers[1].sequence);</span></span>
+<span class="line marked"><i>35</i><span class="rs-text">        <span class="rs-keyword">let</span> money = o</span></span>
+<span class="line marked"><i>36</i><span class="rs-text">            .fills</span></span>
+<span class="line marked"><i>37</i><span class="rs-text">            .iter()</span></span>
+<span class="line marked"><i>38</i><span class="rs-text">            .map(|fill| fill.exact_notional().unwrap())</span></span>
+<span class="line marked"><i>39</i><span class="rs-text">            .fold(Fixed::ZERO, |a, b| a + b);</span></span>
+<span class="line marked"><i>40</i><span class="rs-text">        assert_eq!(money, Fixed::from(expected));</span></span>
+<span class="line marked"><i>41</i><span class="rs-text">        assert_eq!(o.resting, (rest &gt; 0).then_some(Fixed::from(rest)));</span></span>
+<span class="line marked"><i>42</i><span class="rs-text">        assert_eq!(book.resting_volume(&amp;sellers[2]), <span class="rs-keyword">Some</span>(Fixed::from(4)));</span></span>
+<span class="line marked"><i>43</i><span class="rs-text">        <span class="rs-keyword">if</span> rest &gt; 0 {</span></span>
+<span class="line marked"><i>44</i><span class="rs-text">            assert_eq!(</span></span>
+<span class="line marked"><i>45</i><span class="rs-text">                book.cancel(&amp;buyer).unwrap().open_volume(),</span></span>
+<span class="line marked"><i>46</i><span class="rs-text">                Fixed::from(rest)</span></span>
+<span class="line marked"><i>47</i><span class="rs-text">            );</span></span>
+<span class="line marked"><i>48</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>49</i><span class="rs-text">        assert!(book.bids.is_empty());</span></span>
+<span class="line"><i>50</i><span class="rs-text">    }</span></span>
+<span class="line"><i>51</i><span class="rs-text">}</span></span>
+<span class="line"><i>52</i><span class="rs-text"></span></span></code></pre></div></details><div class="check-end"><strong>本模块学完了</strong><a href="../../review.html#check-R1">换个条件再做三题 →</a></div><button class="complete" aria-pressed="false" type="button">标记学完</button></article></div></main><nav class="bottom" aria-label="前后课程"><div class="wrap"><a class="previous" href="15_market.html"><small>← 上一课</small>R1.15　盘口推送跟不上，为什么不把这次撮合回滚掉？</a><a class="forward" href="../../spot/90_source/01_receipt.html"><small>下一课 →</small>R2.1　从 POST /api/v1/orders 跟到 202，谁接下来给引擎发单？</a></div></nav><footer><div class="wrap"><span>Matchengine Raft　/　494d439　·　教学演算</span><a href="#top">回到顶部 ↑</a></div></footer><dialog id="drawer" aria-label="搜索课程"><div class="drawer-head"><div><h2>全部课程</h2><small id="progress">共 200 课</small></div><button type="button" id="close" aria-label="关闭目录">×</button></div><div class="drawer-modes"><button type="button" id="by-course" aria-pressed="true">搜课程</button><button type="button" id="by-term" aria-pressed="false">查术语</button><a href="../../glossary.html">词典</a><a href="../../replay.html">逐笔调试</a></div><input type="search" id="search" placeholder="搜索课名、术语、函数或编号" aria-label="搜索课名、术语、函数或编号"><div id="results"></div></dialog><script src="../../assets/catalog.js"></script><script src="../../assets/terms.js"></script><script src="../../assets/models.js"></script><script src="../../assets/desks.js"></script><script src="../../assets/labs.js"></script><script src="../../assets/studio.js"></script><script src="../../assets/scenes.js"></script><script src="../../assets/reader.js"></script><script src="../../assets/learn.js"></script></body></html>

@@ -1,0 +1,250 @@
+<!doctype html>
+<!-- 由 build.mjs 从同名讲义生成。请编辑 Markdown。 -->
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>WAL 的写回调到了，能保证断电后找回这笔订单吗？ · 交易系统课</title><link rel="stylesheet" href="../../assets/learn.css"><noscript><style>#menu,.complete,.jump-scene,.player,.meter,.term-filter,.path-tools,.path-stage,.path-dots,.policy-work,.policy-footer,.review-tools,#review-note,.check-question>button,a[href="#draft"],.lab-ui{display:none!important}.hero .wrap{grid-template-columns:1fr}.no-script{font-size:15px;line-height:1.7;padding-block:12px}.no-script a{text-decoration:underline}</style></noscript></head>
+<body data-root="../../" data-id="R1.13"><a class="skip" href="#main">跳至正文</a><header class="top"><div class="wrap"><a class="brand" href="../../learning_roadmap.html"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M2 4H18V9H2ZM10 12H26V17H10ZM2 20H18V25H2Z" fill="currentColor"/></svg>交易系统课</a><nav class="sections" aria-label="本页导航"><a href="#main">导读</a><a href="#lab">实验</a><a href="#tour-controls">逐步走读</a><a href="#quiz">练习</a><a href="#sources">源码</a></nav><a class="md" aria-label="查看本页 Markdown 讲义" href="13_wal.md">MD</a><button type="button" id="menu" aria-haspopup="dialog"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 5h16M2 10h16M2 15h16" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>目录</button></div><div id="read"></div></header>
+<noscript><p class="no-script wrap">当前可阅读讲义、步骤表和源码。播放动画和交互实验需要启用 JavaScript。<a href="../../learning_roadmap.html#route">查找课程</a>　<a href="../../design/workbook.md">纸笔设计手册</a></p></noscript><section class="hero" id="top"><div class="wrap"><div class="intro"><a class="eyebrow" href="../../learning_roadmap.html#R1">源码　/　撮合引擎源码</a><h1>WAL 的写回调到了，能保证断电后找回这笔订单吗？</h1><p>把一批 40 条复制日志写入一个容量很小的分段文件，单次编码写入上限也故意调小。这组记录会跨过多个文件。跟随一条日志从字节块、文件位置到索引，观察“接口返回”到底包含多强的持久化承诺。</p><div class="module-pips" aria-label="模块内课程"><span>R1.13</span><a href="01_edge.html" aria-label="R1.1 沿 gRPC 写入口追到 Raft，错投的订单在哪一层结束？" title="沿 gRPC 写入口追到 Raft，错投的订单在哪一层结束？"></a><a href="02_units.html" aria-label="R1.2 1000 USDT 的限价单，在哪一行变成 10 枚？" title="1000 USDT 的限价单，在哪一行变成 10 枚？"></a><a href="03_loop.html" aria-label="R1.3 扫单循环里没有排序，为什么第一张就是最好的？" title="扫单循环里没有排序，为什么第一张就是最好的？"></a><a href="04_precision.html" aria-label="R1.4 追一笔溢出成交，从 Fixed 乘法到现货消费拒绝" title="追一笔溢出成交，从 Fixed 乘法到现货消费拒绝"></a><a href="05_stp.html" aria-label="R1.5 自己的挂单挡路，全成预检和真实撮合会选同一条路吗？" title="自己的挂单挡路，全成预检和真实撮合会选同一条路吗？"></a><a href="06_amend.html" aria-label="R1.6 一条改单为什么会同时出现两个“最新序号”？" title="一条改单为什么会同时出现两个“最新序号”？"></a><a href="07_iceberg.html" aria-label="R1.7 冰山展示 4，吃掉 6 后为什么第一张还在队头？" title="冰山展示 4，吃掉 6 后为什么第一张还在队头？"></a><a href="08_stops.html" aria-label="R1.8 两张止损同一刻越线，哪一张拿到更好的买价？" title="两张止损同一刻越线，哪一张拿到更好的买价？"></a><a href="09_peg.html" aria-label="R1.9 跟价委托的参考，为什么看普通最优价却要检查全部对手？" title="跟价委托的参考，为什么看普通最优价却要检查全部对手？"></a><a href="10_batch.html" aria-label="R1.10 一条日志里先挂、再撤、再改，三个结果怎样排号？" title="一条日志里先挂、再撤、再改，三个结果怎样排号？"></a><a href="11_ordinals.html" aria-label="R1.11 实测六条事件只有五种地址，哪一行重复加了偏移？" title="实测六条事件只有五种地址，哪一行重复加了偏移？"></a><a href="12_dedupe.html" aria-label="R1.12 引擎记得提交键，为什么还是给不出上次完整成交？" title="引擎记得提交键，为什么还是给不出上次完整成交？"></a><a href="13_wal.html" aria-label="R1.13 WAL 的写回调到了，能保证断电后找回这笔订单吗？" title="WAL 的写回调到了，能保证断电后找回这笔订单吗？" aria-current="page"></a><a href="14_snapshot.html" aria-label="R1.14 新快照只写了一半，重启为什么还能找到旧簿？" title="新快照只写了一半，重启为什么还能找到旧簿？"></a><a href="15_market.html" aria-label="R1.15 盘口推送跟不上，为什么不把这次撮合回滚掉？" title="盘口推送跟不上，为什么不把这次撮合回滚掉？"></a><a href="16_properties.html" aria-label="R1.16 重放一万次都一致，怎样发现每次都犯同一个错？" title="重放一万次都一致，怎样发现每次都犯同一个错？"></a></div></div><section class="player" data-scene="flow" data-frames="[[&quot;动作&quot;,&quot;文件内容&quot;,&quot;内存位置索引&quot;,&quot;调用方&quot;,&quot;读图&quot;],[&quot;准备&quot;,&quot;记录旧长度&quot;,&quot;尚未更新&quot;,&quot;等待&quot;,&quot;保存分段号与回退点。&quot;],[&quot;逐块追加&quot;,&quot;可能跨文件&quot;,&quot;暂不发布&quot;,&quot;等待&quot;,&quot;每块记下实际写入文件及起点。&quot;],[&quot;按策略处理&quot;,&quot;同步或等待后台&quot;,&quot;随后登记&quot;,&quot;仍在调用中&quot;,&quot;每批同步与定期同步的承诺不同。&quot;],[&quot;返回&quot;,&quot;写入调用结束&quot;,&quot;可以按号读取&quot;,&quot;收到回调&quot;,&quot;不能仅据这一行推断所有介质已持久。&quot;]]" aria-label="分步动画"><div class="stage"></div><div class="caption" aria-live="polite"></div><div class="controls"><button type="button" class="play">播放</button><button type="button" class="back" aria-label="上一步">←</button><span class="dots"></span><button type="button" class="next" aria-label="下一步">→</button><select class="speed" aria-label="动画速度"><option value="0.7">0.7×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></div></section></div></section>
+<main id="main"><div class="reading wrap"><aside><a class="backlink" href="../../learning_roadmap.html#R1">撮合引擎源码</a><nav aria-label="章节定位"><a href="#topic-1">普通同步调用里的四个阶段</a><a href="#topic-2">逐步走读 · 用错误路径检验“写入成功”的含义</a><a href="#topic-3">自己验证</a><a href="#quiz">自检与设计练习</a><a href="#sources">源码核对</a></nav><div class="meter"><span>课程进度</span><span class="progress-text"></span><progress aria-label="全课程已学完课数" max="200" value="0"></progress></div></aside><article><h2 id="topic-1">普通同步调用里的四个阶段</h2><button class="jump-scene" type="button">回到页首逐步播放 ↑</button><div class="table"><table><thead><tr><th scope="col">动作</th><th scope="col">文件内容</th><th scope="col">内存位置索引</th><th scope="col">调用方</th><th scope="col">读图</th></tr></thead><tbody><tr><td data-label="动作">准备</td><td data-label="文件内容">记录旧长度</td><td data-label="内存位置索引">尚未更新</td><td data-label="调用方">等待</td><td data-label="读图">保存分段号与回退点。</td></tr><tr><td data-label="动作">逐块追加</td><td data-label="文件内容">可能跨文件</td><td data-label="内存位置索引">暂不发布</td><td data-label="调用方">等待</td><td data-label="读图">每块记下实际写入文件及起点。</td></tr><tr><td data-label="动作">按策略处理</td><td data-label="文件内容">同步或等待后台</td><td data-label="内存位置索引">随后登记</td><td data-label="调用方">仍在调用中</td><td data-label="读图">每批同步与定期同步的承诺不同。</td></tr><tr><td data-label="动作">返回</td><td data-label="文件内容">写入调用结束</td><td data-label="内存位置索引">可以按号读取</td><td data-label="调用方">收到回调</td><td data-label="读图">不能仅据这一行推断所有介质已持久。</td></tr></tbody></table></div><section class="lab" id="lab" data-lab="wal"><div class="lab-intro"><strong>动手试一试</strong>　选择逐批同步、周期同步和不主动同步，在同一个时点模拟掉电。面板画的是本地可能失去的尾部，不能替代多数派确认和真实存储设备的测试。</div><div class="lab-ui"></div></section><h2 id="topic-2">逐步走读 · 用错误路径检验“写入成功”的含义</h2><div id="tour-controls"></div><section class="tour-step" id="stop-1"><h3><span>01</span> 配置的零和没有配置含义相反</h3><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/match_engine/src/store/log_store.rs#L185-L201" data-path="match_engine/src/store/log_store.rs" data-hash="#L185-L201">配置的零和没有配置含义相反</a><small>match_engine/src/store/log_store.rs 185–201</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>182</i><span class="rs-text">}</span></span>
+<span class="line"><i>183</i><span class="rs-text"></span></span>
+<span class="line"><i>184</i><span class="rs-text"><span class="rs-comment">/// How the WAL makes appended data durable.</span></span></span>
+<span class="line marked"><i>185</i><span class="rs-text">#[derive(Clone, Copy, Debug, PartialEq, Eq)]</span></span>
+<span class="line marked"><i>186</i><span class="rs-text"><span class="rs-keyword">enum</span> FsyncPolicy {</span></span>
+<span class="line marked"><i>187</i><span class="rs-text">    <span class="rs-comment">/// Do not fsync. Fastest; a crash can lose acknowledged writes.</span></span></span>
+<span class="line marked"><i>188</i><span class="rs-text">    <span class="rs-keyword">None</span>,</span></span>
+<span class="line marked"><i>189</i><span class="rs-text">    <span class="rs-comment">/// Fsync every append batch.</span></span></span>
+<span class="line marked"><i>190</i><span class="rs-text">    EveryAppend,</span></span>
+<span class="line marked"><i>191</i><span class="rs-text">    <span class="rs-comment">/// Fsync the active segment periodically on a Tokio task.</span></span></span>
+<span class="line marked"><i>192</i><span class="rs-text">    Interval(Duration),</span></span>
+<span class="line marked"><i>193</i><span class="rs-text">}</span></span>
+<span class="line marked"><i>194</i><span class="rs-text"></span></span>
+<span class="line marked"><i>195</i><span class="rs-text"><span class="rs-keyword">impl</span> FsyncPolicy {</span></span>
+<span class="line marked"><i>196</i><span class="rs-text">    <span class="rs-keyword">fn</span> from_option(fsync: Option&lt;Duration&gt;) -&gt; Self {</span></span>
+<span class="line marked"><i>197</i><span class="rs-text">        <span class="rs-keyword">match</span> fsync {</span></span>
+<span class="line marked"><i>198</i><span class="rs-text">            <span class="rs-keyword">None</span> =&gt; Self::<span class="rs-keyword">None</span>,</span></span>
+<span class="line marked"><i>199</i><span class="rs-text">            <span class="rs-keyword">Some</span>(interval) <span class="rs-keyword">if</span> interval.is_zero() =&gt; Self::EveryAppend,</span></span>
+<span class="line marked"><i>200</i><span class="rs-text">            <span class="rs-keyword">Some</span>(interval) =&gt; Self::Interval(interval),</span></span>
+<span class="line marked"><i>201</i><span class="rs-text">        }</span></span>
+<span class="line"><i>202</i><span class="rs-text">    }</span></span>
+<span class="line"><i>203</i><span class="rs-text"></span></span>
+<span class="line"><i>204</i><span class="rs-text">    <span class="rs-keyword">fn</span> enabled(<span class="rs-keyword">self</span>) -&gt; bool {</span></span></code></pre></div><p>None 对应不主动 fsync。提供零间隔表示每个追加批次都同步，正值表示周期性同步。排查时先核对实际生效配置，不能把默认未设解释成每次刷盘。这里是本地日志文件策略，还需要另看组内确认和系统部署约束。</p></section><section class="tour-step" id="stop-2"><h3><span>02</span> 从 Raft 存储接口选择真实路径</h3><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/match_engine/src/store/log_store.rs#L1455-L1475" data-path="match_engine/src/store/log_store.rs" data-hash="#L1455-L1475">从 Raft 存储接口选择真实路径</a><small>match_engine/src/store/log_store.rs 1455–1475</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>1452</i><span class="rs-text">        blocking(move || inner.save_vote_blocking(&amp;vote)).<span class="rs-keyword">await</span></span></span>
+<span class="line"><i>1453</i><span class="rs-text">    }</span></span>
+<span class="line"><i>1454</i><span class="rs-text"></span></span>
+<span class="line marked"><i>1455</i><span class="rs-text">    <span class="rs-keyword">async</span> <span class="rs-keyword">fn</span> append&lt;I&gt;(&amp;<span class="rs-keyword">mut</span> <span class="rs-keyword">self</span>, entries: I, callback: IOFlushed&lt;C&gt;) -&gt; Result&lt;(), io::Error&gt;</span></span>
+<span class="line marked"><i>1456</i><span class="rs-text">    <span class="rs-keyword">where</span></span></span>
+<span class="line marked"><i>1457</i><span class="rs-text">        I: IntoIterator&lt;Item = C::Entry&gt; + openraft::OptionalSend,</span></span>
+<span class="line marked"><i>1458</i><span class="rs-text">    {</span></span>
+<span class="line marked"><i>1459</i><span class="rs-text">        <span class="rs-keyword">let</span> entries: Vec&lt;C::Entry&gt; = entries.into_iter().collect();</span></span>
+<span class="line marked"><i>1460</i><span class="rs-text">        #[cfg(feature = <span class="rs-literal">&quot;async-wal&quot;</span>)]</span></span>
+<span class="line marked"><i>1461</i><span class="rs-text">        <span class="rs-keyword">if</span> <span class="rs-keyword">self</span>.inner.async_wal {</span></span>
+<span class="line marked"><i>1462</i><span class="rs-text">            <span class="rs-keyword">return</span> <span class="rs-keyword">self</span>.append_async(entries, callback).<span class="rs-keyword">await</span>;</span></span>
+<span class="line marked"><i>1463</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>1464</i><span class="rs-text">        #[cfg(not(feature = <span class="rs-literal">&quot;async-wal&quot;</span>))]</span></span>
+<span class="line marked"><i>1465</i><span class="rs-text">        <span class="rs-keyword">if</span> <span class="rs-keyword">self</span>.inner.async_wal {</span></span>
+<span class="line marked"><i>1466</i><span class="rs-text">            <span class="rs-keyword">let</span> error = io::Error::other(</span></span>
+<span class="line marked"><i>1467</i><span class="rs-text">                <span class="rs-literal">&quot;async WAL requested but the binary was built without the `async-wal` feature&quot;</span>,</span></span>
+<span class="line marked"><i>1468</i><span class="rs-text">            );</span></span>
+<span class="line marked"><i>1469</i><span class="rs-text">            callback.io_completed(<span class="rs-keyword">Err</span>(io::Error::new(error.kind(), error.to_string())));</span></span>
+<span class="line marked"><i>1470</i><span class="rs-text">            <span class="rs-keyword">return</span> <span class="rs-keyword">Err</span>(error);</span></span>
+<span class="line marked"><i>1471</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>1472</i><span class="rs-text">        <span class="rs-keyword">self</span>.append_entries(entries).<span class="rs-keyword">await</span>?;</span></span>
+<span class="line marked"><i>1473</i><span class="rs-text">        callback.io_completed(<span class="rs-keyword">Ok</span>(()));</span></span>
+<span class="line marked"><i>1474</i><span class="rs-text">        <span class="rs-keyword">Ok</span>(())</span></span>
+<span class="line marked"><i>1475</i><span class="rs-text">    }</span></span>
+<span class="line"><i>1476</i><span class="rs-text"></span></span>
+<span class="line"><i>1477</i><span class="rs-text">    <span class="rs-keyword">async</span> <span class="rs-keyword">fn</span> truncate_after(&amp;<span class="rs-keyword">mut</span> <span class="rs-keyword">self</span>, last_log_id: Option&lt;LogIdOf&lt;C&gt;&gt;) -&gt; Result&lt;(), io::Error&gt; {</span></span>
+<span class="line"><i>1478</i><span class="rs-text">        <span class="rs-keyword">let</span> _order = <span class="rs-keyword">self</span>.inner.write_order.lock().<span class="rs-keyword">await</span>;</span></span></code></pre></div><p>append 先把输入收成一批。编译与运行条件都启用异步 WAL 时另走专门路径。普通路径等待 append_entries 成功才执行 io_completed。问号遇到失败会离开成功分支。阅读回调时还要往下追，所谓完成是按所选持久化策略完成，而非无条件的物理断电保证。</p></section><section class="tour-step" id="stop-3"><h3><span>03</span> 先记住从哪里开始失败回退</h3><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/match_engine/src/store/log_store.rs#L498-L509" data-path="match_engine/src/store/log_store.rs" data-hash="#L498-L509">先记住从哪里开始失败回退</a><small>match_engine/src/store/log_store.rs 498–509</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>495</i><span class="rs-text">        #[cfg(debug_assertions)]</span></span>
+<span class="line"><i>496</i><span class="rs-text">        <span class="rs-keyword">self</span>.take_injected_append_error()?;</span></span>
+<span class="line"><i>497</i><span class="rs-text"></span></span>
+<span class="line marked"><i>498</i><span class="rs-text">        <span class="rs-keyword">let</span> last_log_id = entries.last().map(|e| e.log_id().clone());</span></span>
+<span class="line marked"><i>499</i><span class="rs-text">        <span class="rs-keyword">let</span> <span class="rs-keyword">mut</span> chunks = encode_entries::&lt;C&gt;(&amp;entries, <span class="rs-keyword">self</span>.max_append_bytes)?;</span></span>
+<span class="line marked"><i>500</i><span class="rs-text"></span></span>
+<span class="line marked"><i>501</i><span class="rs-text">        <span class="rs-keyword">let</span> <span class="rs-keyword">mut</span> disk = <span class="rs-keyword">self</span>.disk.write().unwrap();</span></span>
+<span class="line marked"><i>502</i><span class="rs-text">        <span class="rs-keyword">let</span> rollback_seq = disk.writer_seq;</span></span>
+<span class="line marked"><i>503</i><span class="rs-text">        <span class="rs-keyword">let</span> rollback_len = disk.writer_len;</span></span>
+<span class="line marked"><i>504</i><span class="rs-text">        <span class="rs-comment">// Rotation during this batch only moves forward, but a successful chunk</span></span></span>
+<span class="line marked"><i>505</i><span class="rs-text">        <span class="rs-comment">// before a failure may already have advanced the initial segment's</span></span></span>
+<span class="line marked"><i>506</i><span class="rs-text">        <span class="rs-comment">// index range. Restore it with the length.</span></span></span>
+<span class="line marked"><i>507</i><span class="rs-text">        <span class="rs-keyword">let</span> rollback_indexes = disk</span></span>
+<span class="line marked"><i>508</i><span class="rs-text">            .segment(rollback_seq)</span></span>
+<span class="line marked"><i>509</i><span class="rs-text">            .map(|segment| (segment.first_index, segment.last_index));</span></span>
+<span class="line"><i>510</i><span class="rs-text"></span></span>
+<span class="line"><i>511</i><span class="rs-text">        <span class="rs-keyword">let</span> write_result = (|| -&gt; io::Result&lt;()&gt; {</span></span>
+<span class="line"><i>512</i><span class="rs-text">            <span class="rs-keyword">for</span> chunk <span class="rs-keyword">in</span> &amp;<span class="rs-keyword">mut</span> chunks {</span></span></code></pre></div><p>先将条目编码成写入块，记录活跃分段、旧文件长度和原先第一个与最后一个日志编号。为什么不仅记长度？一次追加跨文件之前可能已经更新旧段覆盖的日志范围。发生错误时，即使把字节截回去了，若索引还声称能读后面的记录，后续查找仍会出错。</p></section><section class="tour-step" id="stop-4"><h3><span>04</span> 看见真正的字节写入</h3><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/match_engine/src/store/log_store.rs#L511-L533" data-path="match_engine/src/store/log_store.rs" data-hash="#L511-L533">看见真正的字节写入</a><small>match_engine/src/store/log_store.rs 511–533</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>508</i><span class="rs-text">            .segment(rollback_seq)</span></span>
+<span class="line"><i>509</i><span class="rs-text">            .map(|segment| (segment.first_index, segment.last_index));</span></span>
+<span class="line"><i>510</i><span class="rs-text"></span></span>
+<span class="line marked"><i>511</i><span class="rs-text">        <span class="rs-keyword">let</span> write_result = (|| -&gt; io::Result&lt;()&gt; {</span></span>
+<span class="line marked"><i>512</i><span class="rs-text">            <span class="rs-keyword">for</span> chunk <span class="rs-keyword">in</span> &amp;<span class="rs-keyword">mut</span> chunks {</span></span>
+<span class="line marked"><i>513</i><span class="rs-text">                <span class="rs-keyword">if</span> disk.writer_len &gt; SEGMENT_HEADER_LEN</span></span>
+<span class="line marked"><i>514</i><span class="rs-text">                    &amp;&amp; disk.writer_len + chunk.bytes.len() as u64 &gt; <span class="rs-keyword">self</span>.segment_size</span></span>
+<span class="line marked"><i>515</i><span class="rs-text">                {</span></span>
+<span class="line marked"><i>516</i><span class="rs-text">                    disk.rotate(&amp;<span class="rs-keyword">self</span>.dir, <span class="rs-keyword">self</span>.fsync, <span class="rs-keyword">self</span>.latency.as_deref())?;</span></span>
+<span class="line marked"><i>517</i><span class="rs-text">                }</span></span>
+<span class="line marked"><i>518</i><span class="rs-text"></span></span>
+<span class="line marked"><i>519</i><span class="rs-text">                <span class="rs-keyword">let</span> seq = disk.writer_seq;</span></span>
+<span class="line marked"><i>520</i><span class="rs-text">                <span class="rs-keyword">let</span> base = disk.writer_len;</span></span>
+<span class="line marked"><i>521</i><span class="rs-text">                disk.writer.write_all(&amp;chunk.bytes)?;</span></span>
+<span class="line marked"><i>522</i><span class="rs-text">                <span class="rs-keyword">self</span>.dirty.store(<span class="rs-keyword">true</span>, Ordering::Release);</span></span>
+<span class="line marked"><i>523</i><span class="rs-text">                <span class="rs-keyword">if</span> <span class="rs-keyword">let</span> <span class="rs-keyword">Some</span>(segment) = disk.segment(seq) {</span></span>
+<span class="line marked"><i>524</i><span class="rs-text">                    <span class="rs-keyword">if</span> segment.first_index.is_none() {</span></span>
+<span class="line marked"><i>525</i><span class="rs-text">                        segment.first_index = chunk.first_index;</span></span>
+<span class="line marked"><i>526</i><span class="rs-text">                    }</span></span>
+<span class="line marked"><i>527</i><span class="rs-text">                    segment.last_index = chunk.last_index;</span></span>
+<span class="line marked"><i>528</i><span class="rs-text">                }</span></span>
+<span class="line marked"><i>529</i><span class="rs-text">                <span class="rs-keyword">for</span> entry <span class="rs-keyword">in</span> &amp;<span class="rs-keyword">mut</span> chunk.entries {</span></span>
+<span class="line marked"><i>530</i><span class="rs-text">                    entry.seq = seq;</span></span>
+<span class="line marked"><i>531</i><span class="rs-text">                    entry.base = base;</span></span>
+<span class="line marked"><i>532</i><span class="rs-text">                }</span></span>
+<span class="line marked"><i>533</i><span class="rs-text">                disk.writer_len = base + chunk.bytes.len() as u64;</span></span>
+<span class="line"><i>534</i><span class="rs-text"></span></span>
+<span class="line"><i>535</i><span class="rs-text">                #[cfg(debug_assertions)]</span></span>
+<span class="line"><i>536</i><span class="rs-text">                <span class="rs-keyword">self</span>.take_injected_chunk_error()?;</span></span></code></pre></div><p>若当前段已经有内容且下一块会超过段长，则轮换。记录块所属段号和基准位置后写入字节，把该段标成有新写入，更新范围。块内部的每一条都还需要自己的相对偏移。只存“在文件几”不足以高效定位第 37 条，更不能假设同批次全在同一文件。</p></section><section class="tour-step" id="stop-5"><h3><span>05</span> 在索引发布前处理同步错误</h3><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/match_engine/src/store/log_store.rs#L539-L560" data-path="match_engine/src/store/log_store.rs" data-hash="#L539-L560">在索引发布前处理同步错误</a><small>match_engine/src/store/log_store.rs 539–560</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>536</i><span class="rs-text">                <span class="rs-keyword">self</span>.take_injected_chunk_error()?;</span></span>
+<span class="line"><i>537</i><span class="rs-text">            }</span></span>
+<span class="line"><i>538</i><span class="rs-text"></span></span>
+<span class="line marked"><i>539</i><span class="rs-text">            <span class="rs-keyword">if</span> <span class="rs-keyword">self</span>.fsync == FsyncPolicy::EveryAppend &amp;&amp; !defer_fsync {</span></span>
+<span class="line marked"><i>540</i><span class="rs-text">                #[cfg(debug_assertions)]</span></span>
+<span class="line marked"><i>541</i><span class="rs-text">                <span class="rs-keyword">self</span>.take_injected_fsync_error()?;</span></span>
+<span class="line marked"><i>542</i><span class="rs-text">                sync_data_measured(&amp;disk.writer, <span class="rs-keyword">self</span>.latency.as_deref())?;</span></span>
+<span class="line marked"><i>543</i><span class="rs-text">            }</span></span>
+<span class="line marked"><i>544</i><span class="rs-text">            <span class="rs-keyword">Ok</span>(())</span></span>
+<span class="line marked"><i>545</i><span class="rs-text">        })();</span></span>
+<span class="line marked"><i>546</i><span class="rs-text"></span></span>
+<span class="line marked"><i>547</i><span class="rs-text">        <span class="rs-keyword">if</span> <span class="rs-keyword">let</span> <span class="rs-keyword">Err</span>(error) = write_result {</span></span>
+<span class="line marked"><i>548</i><span class="rs-text">            <span class="rs-keyword">let</span> _ = disk.rollback_to(&amp;<span class="rs-keyword">self</span>.dir, rollback_seq, rollback_len, <span class="rs-keyword">self</span>.fsync);</span></span>
+<span class="line marked"><i>549</i><span class="rs-text">            <span class="rs-keyword">if</span> <span class="rs-keyword">let</span> <span class="rs-keyword">Some</span>((first_index, last_index)) = rollback_indexes</span></span>
+<span class="line marked"><i>550</i><span class="rs-text">                &amp;&amp; <span class="rs-keyword">let</span> <span class="rs-keyword">Some</span>(segment) = disk.segment(rollback_seq)</span></span>
+<span class="line marked"><i>551</i><span class="rs-text">            {</span></span>
+<span class="line marked"><i>552</i><span class="rs-text">                segment.first_index = first_index;</span></span>
+<span class="line marked"><i>553</i><span class="rs-text">                segment.last_index = last_index;</span></span>
+<span class="line marked"><i>554</i><span class="rs-text">            }</span></span>
+<span class="line marked"><i>555</i><span class="rs-text">            <span class="rs-keyword">return</span> <span class="rs-keyword">Err</span>(error);</span></span>
+<span class="line marked"><i>556</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>557</i><span class="rs-text">        <span class="rs-keyword">if</span> <span class="rs-keyword">self</span>.fsync == FsyncPolicy::EveryAppend &amp;&amp; !defer_fsync {</span></span>
+<span class="line marked"><i>558</i><span class="rs-text">            <span class="rs-keyword">self</span>.dirty.store(<span class="rs-keyword">false</span>, Ordering::Release);</span></span>
+<span class="line marked"><i>559</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>560</i><span class="rs-text">        drop(disk);</span></span>
+<span class="line"><i>561</i><span class="rs-text"></span></span>
+<span class="line"><i>562</i><span class="rs-text">        {</span></span>
+<span class="line"><i>563</i><span class="rs-text">            <span class="rs-keyword">let</span> <span class="rs-keyword">mut</span> index = <span class="rs-keyword">self</span>.index.write().unwrap();</span></span></code></pre></div><p>选择逐批同步且没有延后时才执行这一处同步。失败会尝试回退文件和范围，然后返回错误。回退调用本身并没有把每一种失败都转成另一份可验证成功的结果，所以不能简单承诺磁盘故障后可以若无其事继续接单。成功后再发布位置索引。周期策略另有后台任务。</p></section><section class="tour-step" id="stop-6"><h3><span>06</span> 看测试如何迫使一次提交跨段</h3><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/match_engine/tests/cluster/test_storage.rs#L856-L876" data-path="match_engine/tests/cluster/test_storage.rs" data-hash="#L856-L876">看测试如何迫使一次提交跨段</a><small>match_engine/tests/cluster/test_storage.rs 856–876</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>853</i><span class="rs-text">}</span></span>
+<span class="line"><i>854</i><span class="rs-text"></span></span>
+<span class="line"><i>855</i><span class="rs-text">#[test]</span></span>
+<span class="line marked"><i>856</i><span class="rs-text"><span class="rs-keyword">fn</span> entries_survive_chunked_append_and_mid_batch_rotation() {</span></span>
+<span class="line marked"><i>857</i><span class="rs-text">    <span class="rs-keyword">let</span> dir = TempDir::new(<span class="rs-literal">&quot;chunked-append&quot;</span>);</span></span>
+<span class="line marked"><i>858</i><span class="rs-text"></span></span>
+<span class="line marked"><i>859</i><span class="rs-text">    block_on(<span class="rs-keyword">async</span> {</span></span>
+<span class="line marked"><i>860</i><span class="rs-text">        <span class="rs-keyword">let</span> store =</span></span>
+<span class="line marked"><i>861</i><span class="rs-text">            Store::open_with_segment_size_fsync_async_wal_and_cap(dir.path(), 160, <span class="rs-keyword">None</span>, <span class="rs-keyword">false</span>, 1)</span></span>
+<span class="line marked"><i>862</i><span class="rs-text">                .unwrap();</span></span>
+<span class="line marked"><i>863</i><span class="rs-text">        <span class="rs-comment">// A one-byte cap puts one entry in each write, forcing both chunking</span></span></span>
+<span class="line marked"><i>864</i><span class="rs-text">        <span class="rs-comment">// and segment rotation inside one openraft append batch.</span></span></span>
+<span class="line marked"><i>865</i><span class="rs-text">        append(&amp;store, (0..40).map(blank).collect()).<span class="rs-keyword">await</span>;</span></span>
+<span class="line marked"><i>866</i><span class="rs-text"></span></span>
+<span class="line marked"><i>867</i><span class="rs-text">        assert_eq!(</span></span>
+<span class="line marked"><i>868</i><span class="rs-text">            (0..40).collect::&lt;Vec&lt;_&gt;&gt;(),</span></span>
+<span class="line marked"><i>869</i><span class="rs-text">            indexes(&amp;read(&amp;store, 0..100).<span class="rs-keyword">await</span>)</span></span>
+<span class="line marked"><i>870</i><span class="rs-text">        );</span></span>
+<span class="line marked"><i>871</i><span class="rs-text">        assert_eq!(<span class="rs-keyword">Some</span>(log_id(1, 39)), log_state(&amp;store).<span class="rs-keyword">await</span>.last_log_id);</span></span>
+<span class="line marked"><i>872</i><span class="rs-text">        assert!(</span></span>
+<span class="line marked"><i>873</i><span class="rs-text">            wal_files(dir.path()).len() &gt; 1,</span></span>
+<span class="line marked"><i>874</i><span class="rs-text">            <span class="rs-literal">&quot;the batch crossed segments&quot;</span></span></span>
+<span class="line marked"><i>875</i><span class="rs-text">        );</span></span>
+<span class="line marked"><i>876</i><span class="rs-text">        drop(store);</span></span>
+<span class="line"><i>877</i><span class="rs-text">    });</span></span>
+<span class="line"><i>878</i><span class="rs-text"></span></span>
+<span class="line"><i>879</i><span class="rs-text">    block_on(<span class="rs-keyword">async</span> {</span></span></code></pre></div><p>测试把块上限压得很小，一次追加 40 条，断言从 0 到 39 每一条可读、最后位置正确且实际产生多个文件。后半段关闭并重新打开，再追加 40 号。它覆盖分块与轮换恢复。若要证明断电安全，仍需故障注入、日志同步边界和多副本实验。</p></section><h2 id="topic-3">自己验证</h2><p>在仓库根目录用这条命令复现，检查有匹配的测试通过。</p><p><code>cargo test --locked --manifest-path match_engine/Cargo.toml --test cluster entries_survive_chunked_append_and_mid_batch_rotation</code></p><h2 id="quiz">自检与设计练习</h2><details class="quiz"><summary>同一条目所在日志号 37，能不能直接把 37 当成文件偏移读？</summary><div class="answer"><p>不能。条目编码长度可变，还存在文件头和分段。索引要给出段号、块基准加相对偏移、记录长度。</p></div></details><details class="quiz"><summary>文件写调用成功但同步失败，应该返回成功再慢慢修复吗？</summary><div class="answer"><p>若选择的契约是每批同步，这个确认条件尚未满足。应报告失败并按存储错误处理，避免虚假确认。</p></div></details><nav class="related" aria-label="关联课程"><strong>回到原理与设计</strong><a href="../04_replication/06_wal.html"><b>E4.6</b><span>说「写进日志」时，数据离断电安全还有多远？</span></a><a href="../04_replication/02_raft.html"><b>E4.2</b><span>三台机器都能撮合，谁说哪张单先来？</span></a></nav><h2 id="sources">源码核对</h2><details class="proof"><summary>记录可读位置<small>match_engine/src/store/log_store.rs 562–579</small></summary><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/match_engine/src/store/log_store.rs#L562-L579" data-path="match_engine/src/store/log_store.rs" data-hash="#L562-L579">记录可读位置</a><small>match_engine/src/store/log_store.rs 562–579</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>559</i><span class="rs-text">        }</span></span>
+<span class="line"><i>560</i><span class="rs-text">        drop(disk);</span></span>
+<span class="line"><i>561</i><span class="rs-text"></span></span>
+<span class="line marked"><i>562</i><span class="rs-text">        {</span></span>
+<span class="line marked"><i>563</i><span class="rs-text">            <span class="rs-keyword">let</span> <span class="rs-keyword">mut</span> index = <span class="rs-keyword">self</span>.index.write().unwrap();</span></span>
+<span class="line marked"><i>564</i><span class="rs-text">            <span class="rs-keyword">for</span> chunk <span class="rs-keyword">in</span> &amp;chunks {</span></span>
+<span class="line marked"><i>565</i><span class="rs-text">                <span class="rs-comment">// `base` is the chunk's segment offset at write time.</span></span></span>
+<span class="line marked"><i>566</i><span class="rs-text">                <span class="rs-keyword">for</span> entry <span class="rs-keyword">in</span> &amp;chunk.entries {</span></span>
+<span class="line marked"><i>567</i><span class="rs-text">                    index.insert(</span></span>
+<span class="line marked"><i>568</i><span class="rs-text">                        entry.index,</span></span>
+<span class="line marked"><i>569</i><span class="rs-text">                        RecordLoc {</span></span>
+<span class="line marked"><i>570</i><span class="rs-text">                            seq: entry.seq,</span></span>
+<span class="line marked"><i>571</i><span class="rs-text">                            offset: entry.base + entry.offset,</span></span>
+<span class="line marked"><i>572</i><span class="rs-text">                            len: entry.len,</span></span>
+<span class="line marked"><i>573</i><span class="rs-text">                        },</span></span>
+<span class="line marked"><i>574</i><span class="rs-text">                    );</span></span>
+<span class="line marked"><i>575</i><span class="rs-text">                }</span></span>
+<span class="line marked"><i>576</i><span class="rs-text">            }</span></span>
+<span class="line marked"><i>577</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>578</i><span class="rs-text"></span></span>
+<span class="line marked"><i>579</i><span class="rs-text">        <span class="rs-keyword">self</span>.state.write().unwrap().last_log_id = last_log_id;</span></span>
+<span class="line"><i>580</i><span class="rs-text">        <span class="rs-keyword">Ok</span>(())</span></span>
+<span class="line"><i>581</i><span class="rs-text">    }</span></span>
+<span class="line"><i>582</i><span class="rs-text"></span></span></code></pre></div></details><details class="proof"><summary>周期同步工作者<small>match_engine/src/store/log_store/workers.rs 19–46</small></summary><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/match_engine/src/store/log_store/workers.rs#L19-L46" data-path="match_engine/src/store/log_store/workers.rs" data-hash="#L19-L46">周期同步工作者</a><small>match_engine/src/store/log_store/workers.rs 19–46</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>16</i><span class="rs-text">    <span class="rs-comment">// interval like the old thread did.</span></span></span>
+<span class="line"><i>17</i><span class="rs-text">    ticker.tick().<span class="rs-keyword">await</span>;</span></span>
+<span class="line"><i>18</i><span class="rs-text"></span></span>
+<span class="line marked"><i>19</i><span class="rs-text">    <span class="rs-keyword">loop</span> {</span></span>
+<span class="line marked"><i>20</i><span class="rs-text">        tokio::select! {</span></span>
+<span class="line marked"><i>21</i><span class="rs-text">            _ = ticker.tick() =&gt; {</span></span>
+<span class="line marked"><i>22</i><span class="rs-text">                <span class="rs-keyword">let</span> <span class="rs-keyword">Some</span>(inner) = inner.upgrade() <span class="rs-keyword">else</span> {</span></span>
+<span class="line marked"><i>23</i><span class="rs-text">                    <span class="rs-keyword">return</span>;</span></span>
+<span class="line marked"><i>24</i><span class="rs-text">                };</span></span>
+<span class="line marked"><i>25</i><span class="rs-text">                <span class="rs-keyword">if</span> !inner.dirty.swap(<span class="rs-keyword">false</span>, Ordering::AcqRel) {</span></span>
+<span class="line marked"><i>26</i><span class="rs-text">                    <span class="rs-keyword">continue</span>;</span></span>
+<span class="line marked"><i>27</i><span class="rs-text">                }</span></span>
+<span class="line marked"><i>28</i><span class="rs-text">                <span class="rs-comment">// Clone the file descriptor under a short read lock, then fsync</span></span></span>
+<span class="line marked"><i>29</i><span class="rs-text">                <span class="rs-comment">// the clone without holding the disk lock. Appends can continue</span></span></span>
+<span class="line marked"><i>30</i><span class="rs-text">                <span class="rs-comment">// while the filesystem flushes the previous writes.</span></span></span>
+<span class="line marked"><i>31</i><span class="rs-text">                <span class="rs-keyword">let</span> file = {</span></span>
+<span class="line marked"><i>32</i><span class="rs-text">                    <span class="rs-keyword">let</span> disk = inner.disk.read().unwrap();</span></span>
+<span class="line marked"><i>33</i><span class="rs-text">                    disk.writer.try_clone()</span></span>
+<span class="line marked"><i>34</i><span class="rs-text">                };</span></span>
+<span class="line marked"><i>35</i><span class="rs-text">                <span class="rs-keyword">let</span> file = <span class="rs-keyword">match</span> file {</span></span>
+<span class="line marked"><i>36</i><span class="rs-text">                    <span class="rs-keyword">Ok</span>(file) =&gt; file,</span></span>
+<span class="line marked"><i>37</i><span class="rs-text">                    <span class="rs-keyword">Err</span>(error) =&gt; {</span></span>
+<span class="line marked"><i>38</i><span class="rs-text">                        inner.dirty.store(<span class="rs-keyword">true</span>, Ordering::Release);</span></span>
+<span class="line marked"><i>39</i><span class="rs-text">                        tracing::warn!(%error, <span class="rs-literal">&quot;periodic WAL fsync clone failed&quot;</span>);</span></span>
+<span class="line marked"><i>40</i><span class="rs-text">                        <span class="rs-keyword">continue</span>;</span></span>
+<span class="line marked"><i>41</i><span class="rs-text">                    }</span></span>
+<span class="line marked"><i>42</i><span class="rs-text">                };</span></span>
+<span class="line marked"><i>43</i><span class="rs-text">                <span class="rs-keyword">let</span> latency = inner.latency.clone();</span></span>
+<span class="line marked"><i>44</i><span class="rs-text">                <span class="rs-keyword">let</span> result = tokio::task::spawn_blocking(move || {</span></span>
+<span class="line marked"><i>45</i><span class="rs-text">                    sync_data_measured(&amp;file, latency.as_deref())</span></span>
+<span class="line marked"><i>46</i><span class="rs-text">                })</span></span>
+<span class="line"><i>47</i><span class="rs-text">                .<span class="rs-keyword">await</span>;</span></span>
+<span class="line"><i>48</i><span class="rs-text">                <span class="rs-keyword">match</span> result {</span></span>
+<span class="line"><i>49</i><span class="rs-text">                    <span class="rs-keyword">Ok</span>(<span class="rs-keyword">Ok</span>(())) =&gt; {}</span></span></code></pre></div></details><details class="proof"><summary>重开后继续追加<small>match_engine/tests/cluster/test_storage.rs 879–891</small></summary><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/match_engine/tests/cluster/test_storage.rs#L879-L891" data-path="match_engine/tests/cluster/test_storage.rs" data-hash="#L879-L891">重开后继续追加</a><small>match_engine/tests/cluster/test_storage.rs 879–891</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>876</i><span class="rs-text">        drop(store);</span></span>
+<span class="line"><i>877</i><span class="rs-text">    });</span></span>
+<span class="line"><i>878</i><span class="rs-text"></span></span>
+<span class="line marked"><i>879</i><span class="rs-text">    block_on(<span class="rs-keyword">async</span> {</span></span>
+<span class="line marked"><i>880</i><span class="rs-text">        <span class="rs-keyword">let</span> store = Store::open(dir.path()).unwrap();</span></span>
+<span class="line marked"><i>881</i><span class="rs-text">        assert_eq!(</span></span>
+<span class="line marked"><i>882</i><span class="rs-text">            (0..40).collect::&lt;Vec&lt;_&gt;&gt;(),</span></span>
+<span class="line marked"><i>883</i><span class="rs-text">            indexes(&amp;read(&amp;store, 0..100).<span class="rs-keyword">await</span>)</span></span>
+<span class="line marked"><i>884</i><span class="rs-text">        );</span></span>
+<span class="line marked"><i>885</i><span class="rs-text"></span></span>
+<span class="line marked"><i>886</i><span class="rs-text">        <span class="rs-comment">// Recovery can continue appending after a chunked batch.</span></span></span>
+<span class="line marked"><i>887</i><span class="rs-text">        append(&amp;store, vec![blank(40)]).<span class="rs-keyword">await</span>;</span></span>
+<span class="line marked"><i>888</i><span class="rs-text">        assert_eq!(</span></span>
+<span class="line marked"><i>889</i><span class="rs-text">            (0..41).collect::&lt;Vec&lt;_&gt;&gt;(),</span></span>
+<span class="line marked"><i>890</i><span class="rs-text">            indexes(&amp;read(&amp;store, 0..100).<span class="rs-keyword">await</span>)</span></span>
+<span class="line marked"><i>891</i><span class="rs-text">        );</span></span>
+<span class="line"><i>892</i><span class="rs-text">    });</span></span>
+<span class="line"><i>893</i><span class="rs-text">}</span></span>
+<span class="line"><i>894</i><span class="rs-text"></span></span></code></pre></div></details><details class="proof"><summary>周期任务断言<small>match_engine/tests/cluster/test_storage.rs 310–328</small></summary><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/match_engine/tests/cluster/test_storage.rs#L310-L328" data-path="match_engine/tests/cluster/test_storage.rs" data-hash="#L310-L328">周期任务断言</a><small>match_engine/tests/cluster/test_storage.rs 310–328</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>307</i><span class="rs-text">}</span></span>
+<span class="line"><i>308</i><span class="rs-text"></span></span>
+<span class="line"><i>309</i><span class="rs-text">#[test]</span></span>
+<span class="line marked"><i>310</i><span class="rs-text"><span class="rs-keyword">fn</span> periodic_fsync_task_clears_dirty_state() {</span></span>
+<span class="line marked"><i>311</i><span class="rs-text">    <span class="rs-keyword">let</span> dir = TempDir::new(<span class="rs-literal">&quot;periodic-fsync&quot;</span>);</span></span>
+<span class="line marked"><i>312</i><span class="rs-text"></span></span>
+<span class="line marked"><i>313</i><span class="rs-text">    block_on(<span class="rs-keyword">async</span> {</span></span>
+<span class="line marked"><i>314</i><span class="rs-text">        <span class="rs-keyword">let</span> store = Store::open_with_segment_size_and_fsync(</span></span>
+<span class="line marked"><i>315</i><span class="rs-text">            dir.path(),</span></span>
+<span class="line marked"><i>316</i><span class="rs-text">            512,</span></span>
+<span class="line marked"><i>317</i><span class="rs-text">            <span class="rs-keyword">Some</span>(std::time::Duration::from_millis(20)),</span></span>
+<span class="line marked"><i>318</i><span class="rs-text">        )</span></span>
+<span class="line marked"><i>319</i><span class="rs-text">        .unwrap();</span></span>
+<span class="line marked"><i>320</i><span class="rs-text">        store.start_fsync_worker().unwrap();</span></span>
+<span class="line marked"><i>321</i><span class="rs-text">        append(&amp;store, vec![blank(0)]).<span class="rs-keyword">await</span>;</span></span>
+<span class="line marked"><i>322</i><span class="rs-text">        assert!(store.wal_dirty(), <span class="rs-literal">&quot;append should mark the WAL dirty&quot;</span>);</span></span>
+<span class="line marked"><i>323</i><span class="rs-text"></span></span>
+<span class="line marked"><i>324</i><span class="rs-text">        tokio::time::sleep(std::time::Duration::from_millis(100)).<span class="rs-keyword">await</span>;</span></span>
+<span class="line marked"><i>325</i><span class="rs-text">        assert!(</span></span>
+<span class="line marked"><i>326</i><span class="rs-text">            !store.wal_dirty(),</span></span>
+<span class="line marked"><i>327</i><span class="rs-text">            <span class="rs-literal">&quot;periodic fsync should clear the dirty flag&quot;</span></span></span>
+<span class="line marked"><i>328</i><span class="rs-text">        );</span></span>
+<span class="line"><i>329</i><span class="rs-text">    });</span></span>
+<span class="line"><i>330</i><span class="rs-text">}</span></span>
+<span class="line"><i>331</i><span class="rs-text"></span></span></code></pre></div></details><button class="complete" aria-pressed="false" type="button">标记学完</button></article></div></main><nav class="bottom" aria-label="前后课程"><div class="wrap"><a class="previous" href="12_dedupe.html"><small>← 上一课</small>R1.12　引擎记得提交键，为什么还是给不出上次完整成交？</a><a class="forward" href="14_snapshot.html"><small>下一课 →</small>R1.14　新快照只写了一半，重启为什么还能找到旧簿？</a></div></nav><footer><div class="wrap"><span>Matchengine Raft　/　494d439　·　教学演算</span><a href="#top">回到顶部 ↑</a></div></footer><dialog id="drawer" aria-label="搜索课程"><div class="drawer-head"><div><h2>全部课程</h2><small id="progress">共 200 课</small></div><button type="button" id="close" aria-label="关闭目录">×</button></div><div class="drawer-modes"><button type="button" id="by-course" aria-pressed="true">搜课程</button><button type="button" id="by-term" aria-pressed="false">查术语</button><a href="../../glossary.html">词典</a><a href="../../replay.html">逐笔调试</a></div><input type="search" id="search" placeholder="搜索课名、术语、函数或编号" aria-label="搜索课名、术语、函数或编号"><div id="results"></div></dialog><script src="../../assets/catalog.js"></script><script src="../../assets/terms.js"></script><script src="../../assets/models.js"></script><script src="../../assets/desks.js"></script><script src="../../assets/labs.js"></script><script src="../../assets/studio.js"></script><script src="../../assets/scenes.js"></script><script src="../../assets/reader.js"></script><script src="../../assets/learn.js"></script></body></html>

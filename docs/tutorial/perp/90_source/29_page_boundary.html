@@ -1,0 +1,283 @@
+<!doctype html>
+<!-- 由 build.mjs 从同名讲义生成。请编辑 Markdown。 -->
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>三个事件拆成四条命令，写早了会漏哪一笔？ · 交易系统课</title><link rel="stylesheet" href="../../assets/learn.css"><noscript><style>#menu,.complete,.jump-scene,.player,.meter,.term-filter,.path-tools,.path-stage,.path-dots,.policy-work,.policy-footer,.review-tools,#review-note,.check-question>button,a[href="#draft"],.lab-ui{display:none!important}.hero .wrap{grid-template-columns:1fr}.no-script{font-size:15px;line-height:1.7;padding-block:12px}.no-script a{text-decoration:underline}</style></noscript></head>
+<body data-root="../../" data-id="R3.29"><a class="skip" href="#main">跳至正文</a><header class="top"><div class="wrap"><a class="brand" href="../../learning_roadmap.html"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M2 4H18V9H2ZM10 12H26V17H10ZM2 20H18V25H2Z" fill="currentColor"/></svg>交易系统课</a><nav class="sections" aria-label="本页导航"><a href="#main">导读</a><a href="#lab">实验</a><a href="#tour-controls">逐步走读</a><a href="#quiz">练习</a><a href="#sources">源码</a></nav><a class="md" aria-label="查看本页 Markdown 讲义" href="29_page_boundary.md">MD</a><button type="button" id="menu" aria-haspopup="dialog"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 5h16M2 10h16M2 15h16" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>目录</button></div><div id="read"></div></header>
+<noscript><p class="no-script wrap">当前可阅读讲义、步骤表和源码。播放动画和交互实验需要启用 JavaScript。<a href="../../learning_roadmap.html#route">查找课程</a>　<a href="../../design/workbook.md">纸笔设计手册</a></p></noscript><section class="hero" id="top"><div class="wrap"><div class="intro"><a class="eyebrow" href="../../learning_roadmap.html#R3">源码　/　永续源码</a><h1>三个事件拆成四条命令，写早了会漏哪一笔？</h1><p>拿真实测试里的日志 20 做一次手工调试。第 0 项跨单元，第 1 项双方都在单元 10，第 2 项再度跨单元。单元 10 收到的材料依次是单边入账、完整成交、单边入账。先画它们的安全进度，再读最后那张空指令。</p><div class="module-pips" aria-label="模块内课程"><span>R3.29</span><a href="01_deposit.html" aria-label="R3.1 从现货划入永续，哪一行允许你真的开始用钱？" title="从现货划入永续，哪一行允许你真的开始用钱？"></a><a href="02_withdraw.html" aria-label="R3.2 永续已扣，现货没到，能不能再发起一笔？" title="永续已扣，现货没到，能不能再发起一笔？"></a><a href="03_backing.html" aria-label="R3.3 托管少了一元，系统在哪里挡住新风险？" title="托管少了一元，系统在哪里挡住新风险？"></a><a href="04_ticket.html" aria-label="R3.4 永续下单为何要检查两张不同的票？" title="永续下单为何要检查两张不同的票？"></a><a href="05_reserve.html" aria-label="R3.5 界面算出 30，账本为什么要求至少 60？" title="界面算出 30，账本为什么要求至少 60？"></a><a href="06_dispatch.html" aria-label="R3.6 小票上的用户是 8，为什么引擎收到的却是 7？" title="小票上的用户是 8，为什么引擎收到的却是 7？"></a><a href="07_projection.html" aria-label="R3.7 每笔单独都合法，为什么整页要拒绝？" title="每笔单独都合法，为什么整页要拒绝？"></a><a href="08_tier.html" aria-label="R3.8 预留了 60，为什么最终仓位只有 30？" title="预留了 60，为什么最终仓位只有 30？"></a><a href="09_open.html" aria-label="R3.9 两次开仓如何合成一个均价，钱包为何没被扣两次？" title="两次开仓如何合成一个均价，钱包为何没被扣两次？"></a><a href="10_flip.html" aria-label="R3.10 一笔卖两枚，为什么既实现盈利又产生新空仓？" title="一笔卖两枚，为什么既实现盈利又产生新空仓？"></a><a href="11_topup.html" aria-label="R3.11 卖得更贵，怎么反倒需要补保证金？" title="卖得更贵，怎么反倒需要补保证金？"></a><a href="12_reduce.html" aria-label="R3.12 两张只减仓单加起来，能不能超过已有仓位？" title="两张只减仓单加起来，能不能超过已有仓位？"></a><a href="13_amend.html" aria-label="R3.13 只剩六枚的订单，改成八枚究竟该补多少？" title="只剩六枚的订单，改成八枚究竟该补多少？"></a><a href="14_late.html" aria-label="R3.14 状态已经取消，迟到的成交为什么还要认？" title="状态已经取消，迟到的成交为什么还要认？"></a><a href="15_mark.html" aria-label="R3.15 最新价一直是 60001，标记价格为何涨到 60002？" title="最新价一直是 60001，标记价格为何涨到 60002？"></a><a href="16_checkpoint.html" aria-label="R3.16 标记从 100 掉到 80，旧挂单是谁撤的？" title="标记从 100 掉到 80，旧挂单是谁撤的？"></a><a href="17_trigger.html" aria-label="R3.17 止损价到了，谁把条件变成了真正的订单？" title="止损价到了，谁把条件变成了真正的订单？"></a><a href="18_funding.html" aria-label="R3.18 费率是负万分之一，为什么多头只收到一元？" title="费率是负万分之一，为什么多头只收到一元？"></a><a href="19_sweep.html" aria-label="R3.19 进程在资金费第一块后退出，接手人实际做了什么？" title="进程在资金费第一块后退出，接手人实际做了什么？"></a><a href="20_risk.html" aria-label="R3.20 未扣的资金费已经让仓位变危险，为什么图上的线还没动？" title="未扣的资金费已经让仓位变危险，为什么图上的线还没动？"></a><a href="21_candidates.html" aria-label="R3.21 价格到 89，为什么先查用户 2，再查 5 和 1？" title="价格到 89，为什么先查用户 2，再查 5 和 1？"></a><a href="22_budget.html" aria-label="R3.22 扫描出十名危险用户，为什么第一轮只发两份决定？" title="扫描出十名危险用户，为什么第一轮只发两份决定？"></a><a href="23_decision.html" aria-label="R3.23 同一页更新两位用户，为什么第二个强平决定会冲突？" title="同一页更新两位用户，为什么第二个强平决定会冲突？"></a><a href="24_auction.html" aria-label="R3.24 被强平的一方要卖，系统为什么还要创建一张买单？" title="被强平的一方要卖，系统为什么还要创建一张买单？"></a><a href="25_vault.html" aria-label="R3.25 保险池有 40，为什么只能接两枚，实际却只划了 9.9？" title="保险池有 40，为什么只能接两枚，实际却只划了 9.9？"></a><a href="26_delta.html" aria-label="R3.26 真实亏了 110，为什么用户记负 20，保险少 90？" title="真实亏了 110，为什么用户记负 20，保险少 90？"></a><a href="27_waterfall.html" aria-label="R3.27 缺口 100 走完三层，最后剩下的 20 在哪里？" title="缺口 100 走完三层，最后剩下的 20 在哪里？"></a><a href="28_bindings.html" aria-label="R3.28 同一笔成交拆到两个账本，为什么两条消息都写着买？" title="同一笔成交拆到两个账本，为什么两条消息都写着买？"></a><a href="29_page_boundary.html" aria-label="R3.29 三个事件拆成四条命令，写早了会漏哪一笔？" title="三个事件拆成四条命令，写早了会漏哪一笔？" aria-current="page"></a><a href="30_consistent_read.html" aria-label="R3.30 刚看到仓位变化，为什么下一次查询宁可等待也不返回旧值？" title="刚看到仓位变化，为什么下一次查询宁可等待也不返回旧值？"></a><a href="31_restore.html" aria-label="R3.31 永续快照能打开，为什么还得试下一张只减仓单？" title="永续快照能打开，为什么还得试下一张只减仓单？"></a><a href="32_leader_change.html" aria-label="R3.32 结束走读前，亲手证明换主以后下一笔成交也能入账" title="结束走读前，亲手证明换主以后下一笔成交也能入账"></a></div></div><section class="player" data-scene="steps" data-frames="[[&quot;动作&quot;,&quot;本地命令&quot;,&quot;单元 10 的进度&quot;,&quot;累计处理的成交&quot;,&quot;读图&quot;],[&quot;整页已读&quot;,&quot;尚未提交&quot;,&quot;前一页&quot;,&quot;0&quot;,&quot;路由器读到 20.2，账本还没有承诺任何本页进度。&quot;],[&quot;跨单元成交&quot;,&quot;一张单边指令&quot;,&quot;20.0&quot;,&quot;1&quot;,&quot;只写本段最后一条的位置。若误写 20.2，下一件就像旧消息。&quot;],[&quot;内部成交&quot;,&quot;一条完整事件&quot;,&quot;20.1&quot;,&quot;2&quot;,&quot;第 1 项同时更新本地双方。&quot;],[&quot;再跨单元&quot;,&quot;一张单边指令&quot;,&quot;20.2&quot;,&quot;3&quot;,&quot;最后一项在本单元也有工作。&quot;],[&quot;页结束&quot;,&quot;空指令&quot;,&quot;20.2&quot;,&quot;3&quot;,&quot;本次重复确认页尾。没有本地事件的单元也会得到这类确认。&quot;]]" aria-label="分步动画"><div class="stage"></div><div class="caption" aria-live="polite"></div><div class="controls"><button type="button" class="play">播放</button><button type="button" class="back" aria-label="上一步">←</button><span class="dots"></span><button type="button" class="next" aria-label="下一步">→</button><select class="speed" aria-label="动画速度"><option value="0.7">0.7×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></div></section></div></section>
+<main id="main"><div class="reading wrap"><aside><a class="backlink" href="../../learning_roadmap.html#R3">永续源码</a><nav aria-label="章节定位"><a href="#topic-1">给同一页的四条本地命令写游标</a><a href="#topic-2">逐步走读 · 把同页依赖与跨页重试分开</a><a href="#topic-3">自己验证</a><a href="#quiz">自检与设计练习</a><a href="#sources">源码核对</a></nav><div class="meter"><span>课程进度</span><span class="progress-text"></span><progress aria-label="全课程已学完课数" max="200" value="0"></progress></div></aside><article><h2 id="topic-1">给同一页的四条本地命令写游标</h2><button class="jump-scene" type="button">回到页首逐步播放 ↑</button><div class="table"><table><thead><tr><th scope="col">动作</th><th scope="col">本地命令</th><th scope="col">单元 10 的进度</th><th scope="col">累计处理的成交</th><th scope="col">读图</th></tr></thead><tbody><tr><td data-label="动作">整页已读</td><td data-label="本地命令">尚未提交</td><td data-label="单元 10 的进度">前一页</td><td data-label="累计处理的成交">0</td><td data-label="读图">路由器读到 20.2，账本还没有承诺任何本页进度。</td></tr><tr><td data-label="动作">跨单元成交</td><td data-label="本地命令">一张单边指令</td><td data-label="单元 10 的进度">20.0</td><td data-label="累计处理的成交">1</td><td data-label="读图">只写本段最后一条的位置。若误写 20.2，下一件就像旧消息。</td></tr><tr><td data-label="动作">内部成交</td><td data-label="本地命令">一条完整事件</td><td data-label="单元 10 的进度">20.1</td><td data-label="累计处理的成交">2</td><td data-label="读图">第 1 项同时更新本地双方。</td></tr><tr><td data-label="动作">再跨单元</td><td data-label="本地命令">一张单边指令</td><td data-label="单元 10 的进度">20.2</td><td data-label="累计处理的成交">3</td><td data-label="读图">最后一项在本单元也有工作。</td></tr><tr><td data-label="动作">页结束</td><td data-label="本地命令">空指令</td><td data-label="单元 10 的进度">20.2</td><td data-label="累计处理的成交">3</td><td data-label="读图">本次重复确认页尾。没有本地事件的单元也会得到这类确认。</td></tr></tbody></table></div><section class="lab" id="lab" data-lab="pageFence"><div class="lab-intro"><strong>动手试一试</strong>　用更小的挂单、成交、外地事件例子做反证。先让第一段直接写页尾，再去掉最终空指令。分别观察漏处理和进度落后两个后果。</div><div class="lab-ui"></div></section><h2 id="topic-2">逐步走读 · 把同页依赖与跨页重试分开</h2><div id="tour-controls"></div><section class="tour-step" id="stop-1"><h3><span>01</span> 页内先改价再成交怎么办</h3><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/perp_ledger/src/ingest.rs#L826-L848" data-path="perp_ledger/src/ingest.rs" data-hash="#L826-L848">页内先改价再成交怎么办</a><small>perp_ledger/src/ingest.rs 826–848</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>823</i><span class="rs-text">                <span class="rs-comment">// unknown. Before the bind lands, route through the old</span></span></span>
+<span class="line"><i>824</i><span class="rs-text">                <span class="rs-comment">// binding, but keep both sequences on the posting so the cell</span></span></span>
+<span class="line"><i>825</i><span class="rs-text">                <span class="rs-comment">// can still record the new binding when it applies the amend.</span></span></span>
+<span class="line marked"><i>826</i><span class="rs-text">                <span class="rs-keyword">let</span> cell = <span class="rs-keyword">if</span> <span class="rs-keyword">let</span> <span class="rs-keyword">Some</span>(cell) = cell_for(event.order_sequence, overrides) {</span></span>
+<span class="line marked"><i>827</i><span class="rs-text">                    cell</span></span>
+<span class="line marked"><i>828</i><span class="rs-text">                } <span class="rs-keyword">else</span> <span class="rs-keyword">if</span> <span class="rs-keyword">let</span> <span class="rs-keyword">Some</span>(previous) = event</span></span>
+<span class="line marked"><i>829</i><span class="rs-text">                    .previous_sequence</span></span>
+<span class="line marked"><i>830</i><span class="rs-text">                    .and_then(|sequence| cell_for(sequence, overrides))</span></span>
+<span class="line marked"><i>831</i><span class="rs-text">                {</span></span>
+<span class="line marked"><i>832</i><span class="rs-text">                    previous</span></span>
+<span class="line marked"><i>833</i><span class="rs-text">                } <span class="rs-keyword">else</span> {</span></span>
+<span class="line marked"><i>834</i><span class="rs-text">                    <span class="rs-comment">// The ledger state machine ignores an amendment for an</span></span></span>
+<span class="line marked"><i>835</i><span class="rs-text">                    <span class="rs-comment">// order it never bound; do not stall the target on one.</span></span></span>
+<span class="line marked"><i>836</i><span class="rs-text">                    <span class="rs-keyword">continue</span>;</span></span>
+<span class="line marked"><i>837</i><span class="rs-text">                };</span></span>
+<span class="line marked"><i>838</i><span class="rs-text">                <span class="rs-comment">// A fill for the amended sequence can appear later in the same</span></span></span>
+<span class="line marked"><i>839</i><span class="rs-text">                <span class="rs-comment">// page, before this amendment has updated the replicated</span></span></span>
+<span class="line marked"><i>840</i><span class="rs-text">                <span class="rs-comment">// binding log. Track it for the remainder of this page.</span></span></span>
+<span class="line marked"><i>841</i><span class="rs-text">                overrides.insert(event.order_sequence, cell);</span></span>
+<span class="line marked"><i>842</i><span class="rs-text">                <span class="rs-keyword">let</span> posting = posting_for(</span></span>
+<span class="line marked"><i>843</i><span class="rs-text">                    event,</span></span>
+<span class="line marked"><i>844</i><span class="rs-text">                    event.order_sequence,</span></span>
+<span class="line marked"><i>845</i><span class="rs-text">                    matchengine_raft::order_book::Fixed::ZERO,</span></span>
+<span class="line marked"><i>846</i><span class="rs-text">                    PostingRole::Taker,</span></span>
+<span class="line marked"><i>847</i><span class="rs-text">                );</span></span>
+<span class="line marked"><i>848</i><span class="rs-text">                push_posting(&amp;<span class="rs-keyword">mut</span> ops, cell, posting);</span></span>
+<span class="line"><i>849</i><span class="rs-text">            }</span></span>
+<span class="line"><i>850</i><span class="rs-text">            PerpEventKind::Rejected <span class="rs-keyword">if</span> cell_for(event.order_sequence, overrides).is_none() =&gt; {</span></span>
+<span class="line"><i>851</i><span class="rs-text">                <span class="rs-comment">// Unbound rejections (an order refused at intake, or a refused</span></span></span></code></pre></div><p>改单优先找新序号，其次沿旧序号定位。找到后把新序号和单元存入临时覆盖表。于是同页稍后的新序号成交无需等下一轮绑定日志。两个序号都没有归属的改单可以跳过，不能把这条例外直接照搬到成交上。</p></section><section class="tour-step" id="stop-2"><h3><span>02</span> 只合并连续同类操作</h3><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/perp_ledger/src/ingest.rs#L739-L755" data-path="perp_ledger/src/ingest.rs" data-hash="#L739-L755">只合并连续同类操作</a><small>perp_ledger/src/ingest.rs 739–755</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>736</i><span class="rs-text">    Postings(Vec&lt;PerpPosting&gt;),</span></span>
+<span class="line"><i>737</i><span class="rs-text">}</span></span>
+<span class="line"><i>738</i><span class="rs-text"></span></span>
+<span class="line marked"><i>739</i><span class="rs-text"><span class="rs-keyword">fn</span> push_event(ops: &amp;<span class="rs-keyword">mut</span> BTreeMap&lt;u32, Vec&lt;RouterOp&gt;&gt;, cell: u32, event: PerpEvent) {</span></span>
+<span class="line marked"><i>740</i><span class="rs-text">    <span class="rs-keyword">let</span> list = ops.entry(cell).or_default();</span></span>
+<span class="line marked"><i>741</i><span class="rs-text">    <span class="rs-keyword">if</span> <span class="rs-keyword">let</span> <span class="rs-keyword">Some</span>(RouterOp::Events(events)) = list.last_mut() {</span></span>
+<span class="line marked"><i>742</i><span class="rs-text">        events.push(event);</span></span>
+<span class="line marked"><i>743</i><span class="rs-text">    } <span class="rs-keyword">else</span> {</span></span>
+<span class="line marked"><i>744</i><span class="rs-text">        list.push(RouterOp::Events(vec![event]));</span></span>
+<span class="line marked"><i>745</i><span class="rs-text">    }</span></span>
+<span class="line marked"><i>746</i><span class="rs-text">}</span></span>
+<span class="line marked"><i>747</i><span class="rs-text"></span></span>
+<span class="line marked"><i>748</i><span class="rs-text"><span class="rs-keyword">fn</span> push_posting(ops: &amp;<span class="rs-keyword">mut</span> BTreeMap&lt;u32, Vec&lt;RouterOp&gt;&gt;, cell: u32, posting: PerpPosting) {</span></span>
+<span class="line marked"><i>749</i><span class="rs-text">    <span class="rs-keyword">let</span> list = ops.entry(cell).or_default();</span></span>
+<span class="line marked"><i>750</i><span class="rs-text">    <span class="rs-keyword">if</span> <span class="rs-keyword">let</span> <span class="rs-keyword">Some</span>(RouterOp::Postings(postings)) = list.last_mut() {</span></span>
+<span class="line marked"><i>751</i><span class="rs-text">        postings.push(posting);</span></span>
+<span class="line marked"><i>752</i><span class="rs-text">    } <span class="rs-keyword">else</span> {</span></span>
+<span class="line marked"><i>753</i><span class="rs-text">        list.push(RouterOp::Postings(vec![posting]));</span></span>
+<span class="line marked"><i>754</i><span class="rs-text">    }</span></span>
+<span class="line marked"><i>755</i><span class="rs-text">}</span></span>
+<span class="line"><i>756</i><span class="rs-text"></span></span>
+<span class="line"><i>757</i><span class="rs-text"><span class="rs-keyword">fn</span> posting_for(</span></span>
+<span class="line"><i>758</i><span class="rs-text">    event: &amp;PerpEvent,</span></span></code></pre></div><p>看每个单元自己列表的最后一项。类型相同才追加到那一组，否则另开一组。若将所有单边指令先收齐、所有完整事件最后发，刚才的 0、1、2 会变成 0、2、1。即使一个包也没丢，最后一笔也可能被游标掩盖。</p></section><section class="tour-step" id="stop-3"><h3><span>03</span> 每组末尾与整页末尾</h3><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/perp_ledger/src/ingest.rs#L885-L912" data-path="perp_ledger/src/ingest.rs" data-hash="#L885-L912">每组末尾与整页末尾</a><small>perp_ledger/src/ingest.rs 885–912</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>882</i><span class="rs-text">    cursor: EventId,</span></span>
+<span class="line"><i>883</i><span class="rs-text">    ops: Vec&lt;RouterOp&gt;,</span></span>
+<span class="line"><i>884</i><span class="rs-text">) -&gt; (Vec&lt;PerpCommand&gt;, usize) {</span></span>
+<span class="line marked"><i>885</i><span class="rs-text">    <span class="rs-keyword">let</span> <span class="rs-keyword">mut</span> commands = Vec::with_capacity(ops.len() + 1);</span></span>
+<span class="line marked"><i>886</i><span class="rs-text">    <span class="rs-keyword">let</span> <span class="rs-keyword">mut</span> posted = 0;</span></span>
+<span class="line marked"><i>887</i><span class="rs-text">    <span class="rs-keyword">for</span> op <span class="rs-keyword">in</span> ops {</span></span>
+<span class="line marked"><i>888</i><span class="rs-text">        <span class="rs-keyword">match</span> op {</span></span>
+<span class="line marked"><i>889</i><span class="rs-text">            RouterOp::Events(events) =&gt; commands.push(PerpCommand::ApplyPerpEvents {</span></span>
+<span class="line marked"><i>890</i><span class="rs-text">                target,</span></span>
+<span class="line marked"><i>891</i><span class="rs-text">                engine_id,</span></span>
+<span class="line marked"><i>892</i><span class="rs-text">                events: std::sync::Arc::new(events),</span></span>
+<span class="line marked"><i>893</i><span class="rs-text">            }),</span></span>
+<span class="line marked"><i>894</i><span class="rs-text">            RouterOp::Postings(postings) =&gt; {</span></span>
+<span class="line marked"><i>895</i><span class="rs-text">                posted += postings.len();</span></span>
+<span class="line marked"><i>896</i><span class="rs-text">                <span class="rs-keyword">let</span> postings_cursor = postings.last().map_or(cursor, |posting| posting.event_id);</span></span>
+<span class="line marked"><i>897</i><span class="rs-text">                commands.push(PerpCommand::ApplyPerpPostings {</span></span>
+<span class="line marked"><i>898</i><span class="rs-text">                    target,</span></span>
+<span class="line marked"><i>899</i><span class="rs-text">                    engine_id,</span></span>
+<span class="line marked"><i>900</i><span class="rs-text">                    cursor: postings_cursor,</span></span>
+<span class="line marked"><i>901</i><span class="rs-text">                    postings,</span></span>
+<span class="line marked"><i>902</i><span class="rs-text">                });</span></span>
+<span class="line marked"><i>903</i><span class="rs-text">            }</span></span>
+<span class="line marked"><i>904</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>905</i><span class="rs-text">    }</span></span>
+<span class="line marked"><i>906</i><span class="rs-text">    commands.push(PerpCommand::ApplyPerpPostings {</span></span>
+<span class="line marked"><i>907</i><span class="rs-text">        target,</span></span>
+<span class="line marked"><i>908</i><span class="rs-text">        engine_id,</span></span>
+<span class="line marked"><i>909</i><span class="rs-text">        cursor,</span></span>
+<span class="line marked"><i>910</i><span class="rs-text">        postings: Vec::new(),</span></span>
+<span class="line marked"><i>911</i><span class="rs-text">    });</span></span>
+<span class="line marked"><i>912</i><span class="rs-text">    (commands, posted)</span></span>
+<span class="line"><i>913</i><span class="rs-text">}</span></span>
+<span class="line"><i>914</i><span class="rs-text"></span></span>
+<span class="line"><i>915</i><span class="rs-text"><span class="rs-keyword">fn</span> page_rejection(responses: &amp;[crate::types::PerpResponse]) -&gt; Option&lt;PerpErrorCode&gt; {</span></span></code></pre></div><p>完整事件组保留自己的事件序列。非空单边组用最后一张指令的位置。循环完成才无条件加一条带整页末尾的空指令。这也解释了测试为何断言两张实际单边小票，却核对四个位置。</p></section><section class="tour-step" id="stop-4"><h3><span>04</span> 各单元可以并行</h3><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/perp_ledger/src/ingest.rs#L1248-L1276" data-path="perp_ledger/src/ingest.rs" data-hash="#L1248-L1276">各单元可以并行</a><small>perp_ledger/src/ingest.rs 1248–1276</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>1245</i><span class="rs-text">                }</span></span>
+<span class="line"><i>1246</i><span class="rs-text">            };</span></span>
+<span class="line"><i>1247</i><span class="rs-text"></span></span>
+<span class="line marked"><i>1248</i><span class="rs-text">            <span class="rs-keyword">let</span> <span class="rs-keyword">mut</span> work = Vec::with_capacity(<span class="rs-keyword">self</span>.cells.len());</span></span>
+<span class="line marked"><i>1249</i><span class="rs-text">            <span class="rs-keyword">for</span> (index, cell) <span class="rs-keyword">in</span> <span class="rs-keyword">self</span>.cells.iter().enumerate() {</span></span>
+<span class="line marked"><i>1250</i><span class="rs-text">                <span class="rs-keyword">if</span> <span class="rs-keyword">self</span>.cell_cursors[index].is_some_and(|cursor| cursor &gt;= page_cursor) {</span></span>
+<span class="line marked"><i>1251</i><span class="rs-text">                    <span class="rs-comment">// This cell already applied the page (or is ahead of the</span></span></span>
+<span class="line marked"><i>1252</i><span class="rs-text">                    <span class="rs-comment">// router's replay cursor after a partial failure/restart).</span></span></span>
+<span class="line marked"><i>1253</i><span class="rs-text">                    <span class="rs-keyword">continue</span>;</span></span>
+<span class="line marked"><i>1254</i><span class="rs-text">                }</span></span>
+<span class="line marked"><i>1255</i><span class="rs-text">                <span class="rs-keyword">let</span> (commands, posted) = router_commands(</span></span>
+<span class="line marked"><i>1256</i><span class="rs-text">                    <span class="rs-keyword">self</span>.target,</span></span>
+<span class="line marked"><i>1257</i><span class="rs-text">                    <span class="rs-keyword">self</span>.engine_id,</span></span>
+<span class="line marked"><i>1258</i><span class="rs-text">                    page_cursor,</span></span>
+<span class="line marked"><i>1259</i><span class="rs-text">                    ops.get(&amp;cell.cell).cloned().unwrap_or_default(),</span></span>
+<span class="line marked"><i>1260</i><span class="rs-text">                );</span></span>
+<span class="line marked"><i>1261</i><span class="rs-text">                work.push((index, cell.cell, commands, posted));</span></span>
+<span class="line marked"><i>1262</i><span class="rs-text">            }</span></span>
+<span class="line marked"><i>1263</i><span class="rs-text"></span></span>
+<span class="line marked"><i>1264</i><span class="rs-text">            <span class="rs-comment">// Cells are independent Raft groups. Apply a page with bounded</span></span></span>
+<span class="line marked"><i>1265</i><span class="rs-text">            <span class="rs-comment">// concurrency instead of serializing every cell; a slow cell does</span></span></span>
+<span class="line marked"><i>1266</i><span class="rs-text">            <span class="rs-comment">// not delay the others. A partial success is safe because each</span></span></span>
+<span class="line marked"><i>1267</i><span class="rs-text">            <span class="rs-comment">// cell command is idempotent and its cursor records the page.</span></span></span>
+<span class="line marked"><i>1268</i><span class="rs-text">            <span class="rs-keyword">let</span> concurrency = <span class="rs-keyword">self</span>.cell_concurrency.min(work.len().max(1));</span></span>
+<span class="line marked"><i>1269</i><span class="rs-text">            <span class="rs-keyword">let</span> <span class="rs-keyword">mut</span> results = Vec::with_capacity(work.len());</span></span>
+<span class="line marked"><i>1270</i><span class="rs-text">            <span class="rs-keyword">let</span> <span class="rs-keyword">mut</span> stream = Box::pin(</span></span>
+<span class="line marked"><i>1271</i><span class="rs-text">                futures::stream::iter(work.into_iter().map(|(index, cell, commands, posted)| {</span></span>
+<span class="line marked"><i>1272</i><span class="rs-text">                    <span class="rs-keyword">let</span> ledger = <span class="rs-keyword">self</span>.cells[index].ledger.clone();</span></span>
+<span class="line marked"><i>1273</i><span class="rs-text">                    <span class="rs-keyword">async</span> move { (index, cell, posted, ledger.submit_batch(&amp;commands).<span class="rs-keyword">await</span>) }</span></span>
+<span class="line marked"><i>1274</i><span class="rs-text">                }))</span></span>
+<span class="line marked"><i>1275</i><span class="rs-text">                .buffer_unordered(concurrency),</span></span>
+<span class="line marked"><i>1276</i><span class="rs-text">            );</span></span>
+<span class="line"><i>1277</i><span class="rs-text">            <span class="rs-keyword">while</span> <span class="rs-keyword">let</span> <span class="rs-keyword">Some</span>(result) = stream.next().<span class="rs-keyword">await</span> {</span></span>
+<span class="line"><i>1278</i><span class="rs-text">                results.push(result);</span></span>
+<span class="line"><i>1279</i><span class="rs-text">            }</span></span></code></pre></div><p>先跳过进度已经覆盖页尾的单元。即便该单元没有分配到本地操作，也用空列表造出页尾命令。随后有上限地并发发送，每个单元内部保留原次序。需要区分单元之间谁先返回和单元之内交易必须按什么顺序处理。</p></section><section class="tour-step" id="stop-5"><h3><span>05</span> 只把被确认的进度写回内存</h3><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/perp_ledger/src/ingest.rs#L1281-L1308" data-path="perp_ledger/src/ingest.rs" data-hash="#L1281-L1308">只把被确认的进度写回内存</a><small>perp_ledger/src/ingest.rs 1281–1308</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>1278</i><span class="rs-text">                results.push(result);</span></span>
+<span class="line"><i>1279</i><span class="rs-text">            }</span></span>
+<span class="line"><i>1280</i><span class="rs-text">            drop(stream);</span></span>
+<span class="line marked"><i>1281</i><span class="rs-text">            results.sort_by_key(|(index, _, _, _)| *index);</span></span>
+<span class="line marked"><i>1282</i><span class="rs-text"></span></span>
+<span class="line marked"><i>1283</i><span class="rs-text">            <span class="rs-keyword">let</span> <span class="rs-keyword">mut</span> rejection = <span class="rs-keyword">None</span>;</span></span>
+<span class="line marked"><i>1284</i><span class="rs-text">            <span class="rs-keyword">let</span> <span class="rs-keyword">mut</span> transport_failure = <span class="rs-keyword">None</span>;</span></span>
+<span class="line marked"><i>1285</i><span class="rs-text">            <span class="rs-keyword">for</span> (index, cell, posted, result) <span class="rs-keyword">in</span> results {</span></span>
+<span class="line marked"><i>1286</i><span class="rs-text">                <span class="rs-keyword">match</span> result {</span></span>
+<span class="line marked"><i>1287</i><span class="rs-text">                    <span class="rs-keyword">Ok</span>(responses) =&gt; {</span></span>
+<span class="line marked"><i>1288</i><span class="rs-text">                        <span class="rs-keyword">self</span>.stats.postings += posted as u64;</span></span>
+<span class="line marked"><i>1289</i><span class="rs-text">                        <span class="rs-keyword">for</span> response <span class="rs-keyword">in</span> &amp;responses {</span></span>
+<span class="line marked"><i>1290</i><span class="rs-text">                            <span class="rs-keyword">if</span> <span class="rs-keyword">let</span> PerpOutcome::Ingested { skipped, .. }</span></span>
+<span class="line marked"><i>1291</i><span class="rs-text">                            | PerpOutcome::PostingsIngested { skipped, .. } = &amp;response.outcome</span></span>
+<span class="line marked"><i>1292</i><span class="rs-text">                            {</span></span>
+<span class="line marked"><i>1293</i><span class="rs-text">                                <span class="rs-keyword">self</span>.stats.skipped += u64::from(*skipped);</span></span>
+<span class="line marked"><i>1294</i><span class="rs-text">                            }</span></span>
+<span class="line marked"><i>1295</i><span class="rs-text">                        }</span></span>
+<span class="line marked"><i>1296</i><span class="rs-text">                        <span class="rs-keyword">if</span> <span class="rs-keyword">let</span> <span class="rs-keyword">Some</span>(code) = page_rejection(&amp;responses) {</span></span>
+<span class="line marked"><i>1297</i><span class="rs-text">                            <span class="rs-keyword">if</span> rejection.is_none() {</span></span>
+<span class="line marked"><i>1298</i><span class="rs-text">                                rejection = <span class="rs-keyword">Some</span>((cell, code));</span></span>
+<span class="line marked"><i>1299</i><span class="rs-text">                            }</span></span>
+<span class="line marked"><i>1300</i><span class="rs-text">                            <span class="rs-keyword">continue</span>;</span></span>
+<span class="line marked"><i>1301</i><span class="rs-text">                        }</span></span>
+<span class="line marked"><i>1302</i><span class="rs-text">                        <span class="rs-keyword">self</span>.cell_cursors[index] = <span class="rs-keyword">Some</span>(page_cursor);</span></span>
+<span class="line marked"><i>1303</i><span class="rs-text">                    }</span></span>
+<span class="line marked"><i>1304</i><span class="rs-text">                    <span class="rs-keyword">Err</span>(error) =&gt; {</span></span>
+<span class="line marked"><i>1305</i><span class="rs-text">                        <span class="rs-keyword">if</span> transport_failure.is_none() {</span></span>
+<span class="line marked"><i>1306</i><span class="rs-text">                            transport_failure = <span class="rs-keyword">Some</span>((cell, error));</span></span>
+<span class="line marked"><i>1307</i><span class="rs-text">                        }</span></span>
+<span class="line marked"><i>1308</i><span class="rs-text">                    }</span></span>
+<span class="line"><i>1309</i><span class="rs-text">                }</span></span>
+<span class="line"><i>1310</i><span class="rs-text">            }</span></span>
+<span class="line"><i>1311</i><span class="rs-text">            <span class="rs-keyword">if</span> <span class="rs-keyword">let</span> <span class="rs-keyword">Some</span>((cell, error)) = transport_failure {</span></span></code></pre></div><p>等本批并发结果收齐再按单元索引整理。收到回复还要查看命令级拒绝。成功的单元可以保留进度，传输失败没有给出是否落账的证据。下次重试仍需借助已持久化的进度和事件身份。</p></section><section class="tour-step" id="stop-6"><h3><span>06</span> 重启时找最慢的一方</h3><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/perp_ledger/src/ingest.rs#L1034-L1056" data-path="perp_ledger/src/ingest.rs" data-hash="#L1034-L1056">重启时找最慢的一方</a><small>perp_ledger/src/ingest.rs 1034–1056</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>1031</i><span class="rs-text">    }</span></span>
+<span class="line"><i>1032</i><span class="rs-text"></span></span>
+<span class="line"><i>1033</i><span class="rs-text">    <span class="rs-keyword">pub</span> <span class="rs-keyword">async</span> <span class="rs-keyword">fn</span> start(&amp;<span class="rs-keyword">mut</span> <span class="rs-keyword">self</span>, at_tail_if_empty: bool) -&gt; Result&lt;(), IngestError&gt; {</span></span>
+<span class="line marked"><i>1034</i><span class="rs-text">        <span class="rs-keyword">let</span> <span class="rs-keyword">mut</span> cursors = Vec::with_capacity(<span class="rs-keyword">self</span>.cells.len());</span></span>
+<span class="line marked"><i>1035</i><span class="rs-text">        <span class="rs-keyword">for</span> cell <span class="rs-keyword">in</span> &amp;<span class="rs-keyword">self</span>.cells {</span></span>
+<span class="line marked"><i>1036</i><span class="rs-text">            cursors.push(cell.ledger.cursor(<span class="rs-keyword">self</span>.target, <span class="rs-keyword">self</span>.engine_id).<span class="rs-keyword">await</span>?);</span></span>
+<span class="line marked"><i>1037</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>1038</i><span class="rs-text">        <span class="rs-comment">// A crash can leave one cell one page ahead of the others because the</span></span></span>
+<span class="line marked"><i>1039</i><span class="rs-text">        <span class="rs-comment">// router applies cells sequentially. Resume from the minimum cursor</span></span></span>
+<span class="line marked"><i>1040</i><span class="rs-text">        <span class="rs-comment">// and skip pages a cell already applied; its cursor only advances after</span></span></span>
+<span class="line marked"><i>1041</i><span class="rs-text">        <span class="rs-comment">// a fully successful local apply, so skipping is safe. A newly added</span></span></span>
+<span class="line marked"><i>1042</i><span class="rs-text">        <span class="rs-comment">// shard with no cursor replays from the anchor cursor with empty</span></span></span>
+<span class="line marked"><i>1043</i><span class="rs-text">        <span class="rs-comment">// postings until it catches up.</span></span></span>
+<span class="line marked"><i>1044</i><span class="rs-text">        <span class="rs-keyword">self</span>.cell_cursors = cursors;</span></span>
+<span class="line marked"><i>1045</i><span class="rs-text">        <span class="rs-keyword">self</span>.cursor = <span class="rs-keyword">self</span>.cell_cursors.iter().flatten().min().copied();</span></span>
+<span class="line marked"><i>1046</i><span class="rs-text">        <span class="rs-keyword">if</span> <span class="rs-keyword">self</span>.cursor.is_none() &amp;&amp; at_tail_if_empty {</span></span>
+<span class="line marked"><i>1047</i><span class="rs-text">            <span class="rs-keyword">self</span>.cursor = <span class="rs-keyword">self</span>.engine.status().<span class="rs-keyword">await</span>?.last_event_id;</span></span>
+<span class="line marked"><i>1048</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>1049</i><span class="rs-text">        <span class="rs-keyword">for</span> cell <span class="rs-keyword">in</span> &amp;<span class="rs-keyword">self</span>.cells {</span></span>
+<span class="line marked"><i>1050</i><span class="rs-text">            <span class="rs-keyword">if</span> cell</span></span>
+<span class="line marked"><i>1051</i><span class="rs-text">                .ledger</span></span>
+<span class="line marked"><i>1052</i><span class="rs-text">                .target_status(<span class="rs-keyword">self</span>.target)</span></span>
+<span class="line marked"><i>1053</i><span class="rs-text">                .<span class="rs-keyword">await</span>?</span></span>
+<span class="line marked"><i>1054</i><span class="rs-text">                .is_some_and(|status| status.close_only)</span></span>
+<span class="line marked"><i>1055</i><span class="rs-text">            {</span></span>
+<span class="line marked"><i>1056</i><span class="rs-text">                <span class="rs-keyword">self</span>.stats.halted = <span class="rs-keyword">true</span>;</span></span>
+<span class="line"><i>1057</i><span class="rs-text">                warn!(</span></span>
+<span class="line"><i>1058</i><span class="rs-text">                    target = <span class="rs-keyword">self</span>.target,</span></span>
+<span class="line"><i>1059</i><span class="rs-text">                    cell = cell.cell,</span></span></code></pre></div><p>逐单元查询后取已有值的最小值。注意 flatten 会过滤空值，甲为 120、乙为 100 就从 100 续读，甲为 120、乙为空却会选 120。全空且显式允许从尾开始时才查询引擎末尾。这里注释还提到顺序应用，应以刚才看到的并发发送路径为准。</p></section><h2 id="topic-3">自己验证</h2><p>在仓库根目录用这条命令复现，检查有匹配的测试通过。</p><p><code>cargo test --locked --manifest-path perp_ledger/Cargo.toml --lib cross_cell_page_with_same_cell_fills_in_both_orders_keeps_every_fill</code></p><p>在仓库根目录用这条命令复现，检查有匹配的测试通过。</p><p><code>cargo test --locked --manifest-path perp_ledger/Cargo.toml --lib same_cell_amend_then_fill_does_not_skip_the_fill</code></p><h2 id="quiz">自检与设计练习</h2><details class="quiz"><summary>单元 10 回了成功，单元 20 超时，是否要把 10 的仓位冲回去？</summary><div class="answer"><p>保留已经提交的交易事实，原页重试，核对 20 是否其实也已成功。传输问题走退避，未知序号有有限等待并刷新绑定的机会。不可恢复的业务拒绝会尝试收紧目标。不要自行创建相反成交。</p></div></details><details class="quiz"><summary>如果乙的空游标来自首次入账前就宕机，应加哪条上线检查？</summary><div class="answer"><p>对比乙开始承担订单的时间、首笔应收事件和仍可读的引擎窗口。只有能证明起点以前没有欠账，或已由可信快照补齐，才能把空当成新单元。写测试时让甲先提交首批，乙从未提交就重启，单独验证这条边界。</p></div></details><nav class="related" aria-label="关联课程"><strong>回到原理与设计</strong><a href="../07_scale/03_page.html"><b>P7.3</b><span>为什么页尾要再发一张空的入账指令？</span></a><a href="../07_scale/04_resume.html"><b>P7.4</b><span>一边成功一边断线，重启后从 100 还是 120 继续？</span></a></nav><h2 id="sources">源码核对</h2><details class="proof"><summary>日志 20 的位置断言<small>perp_ledger/src/ingest.rs 2139–2170</small></summary><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/perp_ledger/src/ingest.rs#L2139-L2170" data-path="perp_ledger/src/ingest.rs" data-hash="#L2139-L2170">日志 20 的位置断言</a><small>perp_ledger/src/ingest.rs 2139–2170</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>2136</i><span class="rs-text">            (4, binding(4, 10)),</span></span>
+<span class="line"><i>2137</i><span class="rs-text">            (5, binding(5, 20)),</span></span>
+<span class="line"><i>2138</i><span class="rs-text">            (6, binding(6, 10)),</span></span>
+<span class="line marked"><i>2139</i><span class="rs-text">        ]);</span></span>
+<span class="line marked"><i>2140</i><span class="rs-text">        <span class="rs-keyword">let</span> <span class="rs-keyword">mut</span> first = event(PerpEventKind::Fill, 1, <span class="rs-keyword">Some</span>(2), PerpSide::Buy, 0, 0);</span></span>
+<span class="line marked"><i>2141</i><span class="rs-text">        first.event_id = EventId {</span></span>
+<span class="line marked"><i>2142</i><span class="rs-text">            log_index: 20,</span></span>
+<span class="line marked"><i>2143</i><span class="rs-text">            ordinal: 0,</span></span>
+<span class="line marked"><i>2144</i><span class="rs-text">        };</span></span>
+<span class="line marked"><i>2145</i><span class="rs-text">        <span class="rs-keyword">let</span> <span class="rs-keyword">mut</span> middle = event(PerpEventKind::Fill, 3, <span class="rs-keyword">Some</span>(4), PerpSide::Buy, 0, 0);</span></span>
+<span class="line marked"><i>2146</i><span class="rs-text">        middle.event_id = EventId {</span></span>
+<span class="line marked"><i>2147</i><span class="rs-text">            log_index: 20,</span></span>
+<span class="line marked"><i>2148</i><span class="rs-text">            ordinal: 1,</span></span>
+<span class="line marked"><i>2149</i><span class="rs-text">        };</span></span>
+<span class="line marked"><i>2150</i><span class="rs-text">        <span class="rs-keyword">let</span> <span class="rs-keyword">mut</span> last = event(PerpEventKind::Fill, 5, <span class="rs-keyword">Some</span>(6), PerpSide::Buy, 0, 0);</span></span>
+<span class="line marked"><i>2151</i><span class="rs-text">        last.event_id = EventId {</span></span>
+<span class="line marked"><i>2152</i><span class="rs-text">            log_index: 20,</span></span>
+<span class="line marked"><i>2153</i><span class="rs-text">            ordinal: 2,</span></span>
+<span class="line marked"><i>2154</i><span class="rs-text">        };</span></span>
+<span class="line marked"><i>2155</i><span class="rs-text">        <span class="rs-keyword">let</span> ops = route_test(&amp;[first, middle, last], &amp;bindings).unwrap();</span></span>
+<span class="line marked"><i>2156</i><span class="rs-text">        <span class="rs-keyword">let</span> (cell10_commands, cell10_posted) = router_commands(</span></span>
+<span class="line marked"><i>2157</i><span class="rs-text">            1,</span></span>
+<span class="line marked"><i>2158</i><span class="rs-text">            1,</span></span>
+<span class="line marked"><i>2159</i><span class="rs-text">            last.event_id,</span></span>
+<span class="line marked"><i>2160</i><span class="rs-text">            ops.get(&amp;10).cloned().unwrap_or_default(),</span></span>
+<span class="line marked"><i>2161</i><span class="rs-text">        );</span></span>
+<span class="line marked"><i>2162</i><span class="rs-text">        assert_eq!(cell10_posted, 2);</span></span>
+<span class="line marked"><i>2163</i><span class="rs-text">        assert_router_command_cursors(</span></span>
+<span class="line marked"><i>2164</i><span class="rs-text">            &amp;cell10_commands,</span></span>
+<span class="line marked"><i>2165</i><span class="rs-text">            &amp;[</span></span>
+<span class="line marked"><i>2166</i><span class="rs-text">                first.event_id,</span></span>
+<span class="line marked"><i>2167</i><span class="rs-text">                middle.event_id,</span></span>
+<span class="line marked"><i>2168</i><span class="rs-text">                last.event_id,</span></span>
+<span class="line marked"><i>2169</i><span class="rs-text">                last.event_id,</span></span>
+<span class="line marked"><i>2170</i><span class="rs-text">            ],</span></span>
+<span class="line"><i>2171</i><span class="rs-text">        );</span></span>
+<span class="line"><i>2172</i><span class="rs-text">        apply_router_commands(&amp;<span class="rs-keyword">mut</span> cell10, cell10_commands);</span></span>
+<span class="line"><i>2173</i><span class="rs-text">        <span class="rs-keyword">for</span> (log_index, ordinal) <span class="rs-keyword">in</span> [(20, 0), (20, 1), (20, 2)] {</span></span></code></pre></div></details><details class="proof"><summary>传输故障与业务拒绝的分支<small>perp_ledger/src/ingest.rs 1311–1354</small></summary><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/perp_ledger/src/ingest.rs#L1311-L1354" data-path="perp_ledger/src/ingest.rs" data-hash="#L1311-L1354">传输故障与业务拒绝的分支</a><small>perp_ledger/src/ingest.rs 1311–1354</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>1308</i><span class="rs-text">                    }</span></span>
+<span class="line"><i>1309</i><span class="rs-text">                }</span></span>
+<span class="line"><i>1310</i><span class="rs-text">            }</span></span>
+<span class="line marked"><i>1311</i><span class="rs-text">            <span class="rs-keyword">if</span> <span class="rs-keyword">let</span> <span class="rs-keyword">Some</span>((cell, error)) = transport_failure {</span></span>
+<span class="line marked"><i>1312</i><span class="rs-text">                <span class="rs-keyword">self</span>.stats.failures += 1;</span></span>
+<span class="line marked"><i>1313</i><span class="rs-text">                <span class="rs-keyword">if</span> <span class="rs-keyword">let</span> <span class="rs-keyword">Some</span>(notice) = <span class="rs-keyword">self</span>.ledger_failures.fail() {</span></span>
+<span class="line marked"><i>1314</i><span class="rs-text">                    warn!(</span></span>
+<span class="line marked"><i>1315</i><span class="rs-text">                        cell,</span></span>
+<span class="line marked"><i>1316</i><span class="rs-text">                        %error,</span></span>
+<span class="line marked"><i>1317</i><span class="rs-text">                        target = <span class="rs-keyword">self</span>.target,</span></span>
+<span class="line marked"><i>1318</i><span class="rs-text">                        attempts = notice.attempts,</span></span>
+<span class="line marked"><i>1319</i><span class="rs-text">                        elapsed_ms = notice.elapsed_ms,</span></span>
+<span class="line marked"><i>1320</i><span class="rs-text">                        suppressed = notice.suppressed,</span></span>
+<span class="line marked"><i>1321</i><span class="rs-text">                        <span class="rs-literal">&quot;perp router cell apply failed; retrying with backoff&quot;</span></span></span>
+<span class="line marked"><i>1322</i><span class="rs-text">                    );</span></span>
+<span class="line marked"><i>1323</i><span class="rs-text">                }</span></span>
+<span class="line marked"><i>1324</i><span class="rs-text">                sleep(<span class="rs-keyword">self</span>.retry_backoff.next_delay()).<span class="rs-keyword">await</span>;</span></span>
+<span class="line marked"><i>1325</i><span class="rs-text">                <span class="rs-keyword">return</span>;</span></span>
+<span class="line marked"><i>1326</i><span class="rs-text">            }</span></span>
+<span class="line marked"><i>1327</i><span class="rs-text">            <span class="rs-keyword">if</span> <span class="rs-keyword">let</span> <span class="rs-keyword">Some</span>((cell, code)) = rejection {</span></span>
+<span class="line marked"><i>1328</i><span class="rs-text">                <span class="rs-keyword">if</span> code == PerpErrorCode::UnknownSequence &amp;&amp; !grace.is_zero() {</span></span>
+<span class="line marked"><i>1329</i><span class="rs-text">                    <span class="rs-keyword">self</span>.stats.unbound_retries += 1;</span></span>
+<span class="line marked"><i>1330</i><span class="rs-text">                    <span class="rs-keyword">let</span> delay = unbound_retry.min(grace);</span></span>
+<span class="line marked"><i>1331</i><span class="rs-text">                    sleep(delay).<span class="rs-keyword">await</span>;</span></span>
+<span class="line marked"><i>1332</i><span class="rs-text">                    grace = grace.saturating_sub(delay);</span></span>
+<span class="line marked"><i>1333</i><span class="rs-text">                    unbound_retry = (unbound_retry * 2).min(UNBOUND_RETRY_MAX);</span></span>
+<span class="line marked"><i>1334</i><span class="rs-text">                    <span class="rs-keyword">if</span> <span class="rs-keyword">let</span> <span class="rs-keyword">Err</span>(error) = <span class="rs-keyword">self</span>.refresh_bindings().<span class="rs-keyword">await</span> {</span></span>
+<span class="line marked"><i>1335</i><span class="rs-text">                        <span class="rs-keyword">self</span>.stats.failures += 1;</span></span>
+<span class="line marked"><i>1336</i><span class="rs-text">                        <span class="rs-keyword">if</span> <span class="rs-keyword">let</span> <span class="rs-keyword">Some</span>(notice) = <span class="rs-keyword">self</span>.ledger_failures.fail() {</span></span>
+<span class="line marked"><i>1337</i><span class="rs-text">                            warn!(</span></span>
+<span class="line marked"><i>1338</i><span class="rs-text">                                %error,</span></span>
+<span class="line marked"><i>1339</i><span class="rs-text">                                target = <span class="rs-keyword">self</span>.target,</span></span>
+<span class="line marked"><i>1340</i><span class="rs-text">                                attempts = notice.attempts,</span></span>
+<span class="line marked"><i>1341</i><span class="rs-text">                                elapsed_ms = notice.elapsed_ms,</span></span>
+<span class="line marked"><i>1342</i><span class="rs-text">                                suppressed = notice.suppressed,</span></span>
+<span class="line marked"><i>1343</i><span class="rs-text">                                <span class="rs-literal">&quot;perp router refresh failed&quot;</span></span></span>
+<span class="line marked"><i>1344</i><span class="rs-text">                            );</span></span>
+<span class="line marked"><i>1345</i><span class="rs-text">                        }</span></span>
+<span class="line marked"><i>1346</i><span class="rs-text">                    }</span></span>
+<span class="line marked"><i>1347</i><span class="rs-text">                    <span class="rs-keyword">continue</span>;</span></span>
+<span class="line marked"><i>1348</i><span class="rs-text">                }</span></span>
+<span class="line marked"><i>1349</i><span class="rs-text">                <span class="rs-keyword">self</span>.close_only(&amp;format!(</span></span>
+<span class="line marked"><i>1350</i><span class="rs-text">                    <span class="rs-literal">&quot;router cell {cell} rejected the page with {code:?}&quot;</span></span></span>
+<span class="line marked"><i>1351</i><span class="rs-text">                ))</span></span>
+<span class="line marked"><i>1352</i><span class="rs-text">                .<span class="rs-keyword">await</span>;</span></span>
+<span class="line marked"><i>1353</i><span class="rs-text">                <span class="rs-keyword">return</span>;</span></span>
+<span class="line marked"><i>1354</i><span class="rs-text">            }</span></span>
+<span class="line"><i>1355</i><span class="rs-text">            <span class="rs-keyword">if</span> <span class="rs-keyword">self</span>.cells.len() &gt; 1 {</span></span>
+<span class="line"><i>1356</i><span class="rs-text">                <span class="rs-keyword">let</span> cross_cell = events</span></span>
+<span class="line"><i>1357</i><span class="rs-text">                    .iter()</span></span></code></pre></div></details><details class="proof"><summary>页尾承诺的说明<small>perp_ledger/src/ingest.rs 872–879</small></summary><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/perp_ledger/src/ingest.rs#L872-L879" data-path="perp_ledger/src/ingest.rs" data-hash="#L872-L879">页尾承诺的说明</a><small>perp_ledger/src/ingest.rs 872–879</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>869</i><span class="rs-text">    <span class="rs-keyword">Ok</span>(ops)</span></span>
+<span class="line"><i>870</i><span class="rs-text">}</span></span>
+<span class="line"><i>871</i><span class="rs-text"></span></span>
+<span class="line marked"><i>872</i><span class="rs-text"><span class="rs-comment">/// Returns the cell's commands and how many non-empty postings they carry.</span></span></span>
+<span class="line marked"><i>873</i><span class="rs-text"><span class="rs-comment">///</span></span></span>
+<span class="line marked"><i>874</i><span class="rs-text"><span class="rs-comment">/// A non-empty `ApplyPerpPostings` advances the durable cursor only to its own</span></span></span>
+<span class="line marked"><i>875</i><span class="rs-text"><span class="rs-comment">/// last posting. The final empty `ApplyPerpPostings` advances the cell to the</span></span></span>
+<span class="line marked"><i>876</i><span class="rs-text"><span class="rs-comment">/// page boundary after every local op; advancing a non-empty postings batch to</span></span></span>
+<span class="line marked"><i>877</i><span class="rs-text"><span class="rs-comment">/// the whole-page cursor would make a later same-cell `ApplyPerpEvents` in the</span></span></span>
+<span class="line marked"><i>878</i><span class="rs-text"><span class="rs-comment">/// same batch look out-of-order and skip its fills.</span></span></span>
+<span class="line marked"><i>879</i><span class="rs-text"><span class="rs-keyword">fn</span> router_commands(</span></span>
+<span class="line"><i>880</i><span class="rs-text">    target: TargetId,</span></span>
+<span class="line"><i>881</i><span class="rs-text">    engine_id: u64,</span></span>
+<span class="line"><i>882</i><span class="rs-text">    cursor: EventId,</span></span></code></pre></div></details><button class="complete" aria-pressed="false" type="button">标记学完</button></article></div></main><nav class="bottom" aria-label="前后课程"><div class="wrap"><a class="previous" href="28_bindings.html"><small>← 上一课</small>R3.28　同一笔成交拆到两个账本，为什么两条消息都写着买？</a><a class="forward" href="30_consistent_read.html"><small>下一课 →</small>R3.30　刚看到仓位变化，为什么下一次查询宁可等待也不返回旧值？</a></div></nav><footer><div class="wrap"><span>Matchengine Raft　/　494d439　·　教学演算</span><a href="#top">回到顶部 ↑</a></div></footer><dialog id="drawer" aria-label="搜索课程"><div class="drawer-head"><div><h2>全部课程</h2><small id="progress">共 200 课</small></div><button type="button" id="close" aria-label="关闭目录">×</button></div><div class="drawer-modes"><button type="button" id="by-course" aria-pressed="true">搜课程</button><button type="button" id="by-term" aria-pressed="false">查术语</button><a href="../../glossary.html">词典</a><a href="../../replay.html">逐笔调试</a></div><input type="search" id="search" placeholder="搜索课名、术语、函数或编号" aria-label="搜索课名、术语、函数或编号"><div id="results"></div></dialog><script src="../../assets/catalog.js"></script><script src="../../assets/terms.js"></script><script src="../../assets/models.js"></script><script src="../../assets/desks.js"></script><script src="../../assets/labs.js"></script><script src="../../assets/studio.js"></script><script src="../../assets/scenes.js"></script><script src="../../assets/reader.js"></script><script src="../../assets/learn.js"></script></body></html>

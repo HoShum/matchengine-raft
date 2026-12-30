@@ -1,0 +1,192 @@
+<!doctype html>
+<!-- 由 build.mjs 从同名讲义生成。请编辑 Markdown。 -->
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>现货实训，独立复原一张丢过两次回复的买单 · 交易系统课</title><link rel="stylesheet" href="../../assets/learn.css"><noscript><style>#menu,.complete,.jump-scene,.player,.meter,.term-filter,.path-tools,.path-stage,.path-dots,.policy-work,.policy-footer,.review-tools,#review-note,.check-question>button,a[href="#draft"],.lab-ui{display:none!important}.hero .wrap{grid-template-columns:1fr}.no-script{font-size:15px;line-height:1.7;padding-block:12px}.no-script a{text-decoration:underline}</style></noscript></head>
+<body data-root="../../" data-id="S4.6"><a class="skip" href="#main">跳至正文</a><header class="top"><div class="wrap"><a class="brand" href="../../learning_roadmap.html"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M2 4H18V9H2ZM10 12H26V17H10ZM2 20H18V25H2Z" fill="currentColor"/></svg>交易系统课</a><nav class="sections" aria-label="本页导航"><a href="#main">原理</a><a href="#lab">实验</a><a href="#quiz">练习</a><a href="#sources">源码</a></nav><a class="md" aria-label="查看本页 Markdown 讲义" href="06_spot_desk.md">MD</a><button type="button" id="menu" aria-haspopup="dialog"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 5h16M2 10h16M2 15h16" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>目录</button></div><div id="read"></div></header>
+<noscript><p class="no-script wrap">当前可阅读讲义、步骤表和源码。播放动画和交互实验需要启用 JavaScript。<a href="../../learning_roadmap.html#route">查找课程</a>　<a href="../../design/workbook.md">纸笔设计手册</a></p></noscript><section class="hero" id="top"><div class="wrap"><div class="intro"><a class="eyebrow" href="../../learning_roadmap.html#S4">现货　/　逐笔清算与入账</a><h1>现货实训，独立复原一张丢过两次回复的买单</h1><p>请合上前面的答案，在一张纸上画买卖双方的钱包。小林有 500 USDT，小周有 3 X。双方先提交三张意图，小林愿以 102 买 3，小周的两张卖单分别是 2 枚 99、1 枚 102。为练习不同先后，下面允许在两笔成交之间插入操作。</p><div class="module-pips" aria-label="模块内课程"><span>S4.6</span><a href="01_two_legs.html" aria-label="S4.1 一笔成交到底要改哪四个余额？" title="一笔成交到底要改哪四个余额？"></a><a href="02_fee_account.html" aria-label="S4.2 买到 2 枚为什么只收到 1.998？费用去了哪里？" title="买到 2 枚为什么只收到 1.998？费用去了哪里？"></a><a href="03_improvement.html" aria-label="S4.3 第一笔便宜了 6，为什么可用余额还没涨？" title="第一笔便宜了 6，为什么可用余额还没涨？"></a><a href="04_shortfall.html" aria-label="S4.4 实际要付 315，只冻了 309.33，谁补这 5.67？" title="实际要付 315，只冻了 309.33，谁补这 5.67？"></a><a href="05_undo.html" aria-label="S4.5 第二笔坏了，第一笔已经写过的钱怎样收回来？" title="第二笔坏了，第一笔已经写过的钱怎样收回来？"></a><a href="06_spot_desk.html" aria-label="S4.6 现货实训，独立复原一张丢过两次回复的买单" title="现货实训，独立复原一张丢过两次回复的买单" aria-current="page"></a></div></div><section class="player" data-scene="split" data-frames="[[&quot;动作&quot;,&quot;小林可用 USDT&quot;,&quot;小周可用 USDT&quot;,&quot;小周冻结 X&quot;,&quot;读图&quot;],[&quot;两边预留&quot;,&quot;194&quot;,&quot;0&quot;,&quot;3&quot;,&quot;相同请求再来一次不能多锁。&quot;],[&quot;先成交两枚&quot;,&quot;194&quot;,&quot;198&quot;,&quot;1&quot;,&quot;此刻小林还冻结 108 并已有 2 X。&quot;],[&quot;重放事件&quot;,&quot;194&quot;,&quot;198&quot;,&quot;1&quot;,&quot;先查进度，不重复给币。&quot;],[&quot;成功撤余&quot;,&quot;302&quot;,&quot;198&quot;,&quot;1&quot;,&quot;小周最后一张卖单若仍在簿上，仍需为它留币。&quot;]]" aria-label="分步动画"><div class="stage"></div><div class="caption" aria-live="polite"></div><div class="controls"><button type="button" class="play">播放</button><button type="button" class="back" aria-label="上一步">←</button><span class="dots"></span><button type="button" class="next" aria-label="下一步">→</button><select class="speed" aria-label="动画速度"><option value="0.7">0.7×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></div></section></div></section>
+<main id="main"><div class="reading wrap"><aside><a class="backlink" href="../../learning_roadmap.html#S4">逐笔清算与入账</a><nav aria-label="章节定位"><a href="#topic-1">第一轮，按事故报告重建事实</a><a href="#topic-2">先手写这四个检查点</a><a href="#topic-3">第二轮，写三条可以自动检查的断言</a><a href="#topic-4">第三轮，交一份独立设计</a><a href="#quiz">自检与设计练习</a><a href="#sources">源码核对</a></nav><div class="meter"><span>课程进度</span><span class="progress-text"></span><progress aria-label="全课程已学完课数" max="200" value="0"></progress></div></aside><article><h2 id="topic-1">第一轮，按事故报告重建事实</h2><p>已知下单回复丢过一次，小林使用相同客户端键重发。所有订单随后绑定。小林马上发出撤单意愿，第一笔成交仍然到达。消费回复又丢了，第一笔原样送达第二次。最后系统收到对买单余量的成功取消。先预测小林应该拿回多少，小周还有没有冻结。</p><p>这里把三张意图的登记、三份绑定各压成一次按钮操作。实验按来自有序事件源的消息驱动，不模拟撮合线程的时间。若两张卖单原本都已在簿上且同一张主动买单能一次扫完，实际扫单循环中不能插队撤单。要得到本练习的两阶段输入，可让第二张卖单在第一轮匹配后才送达引擎。</p><h2 id="topic-2">先手写这四个检查点</h2><button class="jump-scene" type="button">回到页首逐步播放 ↑</button><div class="table"><table><thead><tr><th scope="col">动作</th><th scope="col">小林可用 USDT</th><th scope="col">小周可用 USDT</th><th scope="col">小周冻结 X</th><th scope="col">读图</th></tr></thead><tbody><tr><td data-label="动作">两边预留</td><td data-label="小林可用 USDT">194</td><td data-label="小周可用 USDT">0</td><td data-label="小周冻结 X">3</td><td data-label="读图">相同请求再来一次不能多锁。</td></tr><tr><td data-label="动作">先成交两枚</td><td data-label="小林可用 USDT">194</td><td data-label="小周可用 USDT">198</td><td data-label="小周冻结 X">1</td><td data-label="读图">此刻小林还冻结 108 并已有 2 X。</td></tr><tr><td data-label="动作">重放事件</td><td data-label="小林可用 USDT">194</td><td data-label="小周可用 USDT">198</td><td data-label="小周冻结 X">1</td><td data-label="读图">先查进度，不重复给币。</td></tr><tr><td data-label="动作">成功撤余</td><td data-label="小林可用 USDT">302</td><td data-label="小周可用 USDT">198</td><td data-label="小周冻结 X">1</td><td data-label="读图">小周最后一张卖单若仍在簿上，仍需为它留币。</td></tr></tbody></table></div><section class="lab" id="lab" data-lab="spotdesk"><div class="lab-intro"><strong>动手试一试</strong>　载入案例，按步骤回退到第一笔成交。将后续改写成「第二笔成交」，再试着收到取消确认。最后清空，自行构造一次未绑定就收到成交、一次金额错误的失败路径。</div><div class="lab-ui"></div></section><h2 id="topic-3">第二轮，写三条可以自动检查的断言</h2><p>第一条检查逐币守恒。两人的可用与冻结合计仍有 500 USDT 和 3 X。这里不计费用，也没有存提，真实系统还要把费用和其他对手账户包括在内。第二条检查业务量，小林买到的 X 应等于订单累计，小周收到的 USDT 应等于逐笔金额总和。第三条检查终态，成功撤掉小林的订单不自动撤销小周的卖单。</p><p>第二条尤其能识别「账平了但多成一笔」的错误。若重复消费让双方各多交付一次，双边合计可能仍然为零。应附加唯一事件数量、成交历史和客户端键重试后的意图数。</p><h2 id="topic-4">第三轮，交一份独立设计</h2><p>不要照抄按钮。写出最少需要保存的用户余额、单笔冻结、意图、外部身份映射、消费位置和待办。为每个按钮写出允许的前置状态、失败时保留的证据和重试结果。最后标明一次账本命令能共同修改的字段，以及一次远端调用既可能成功又可能丢回复的位置。</p><h2 id="quiz">自检与设计练习</h2><details class="quiz"><summary>把取消确认改成第二笔成交，正确终局是什么？</summary><div class="answer"><p>小林可用 200，持有 3 X，零冻结。小周可用 300 USDT，零冻结。此后的取消不能逆转成交，也不能再退 108。</p></div></details><details class="quiz"><summary>第一笔错误地写成 199 可以在客户端修成 198 吗？</summary><div class="answer"><p>不能靠消费端猜一个金额继续处理。保持原进度，核对精确价格、数量、来源和事件内容，修复后按正式输入重放。实验中可以重选合法事件模拟这个过程。</p></div></details><nav class="related" aria-label="关联课程"><strong>对应的源码走读</strong><a href="../90_source/14_recovery.html"><b>R2.14</b><span>实战断点，写进引擎却没绑定，重启后有几张单？</span></a></nav><h2 id="sources">源码核对</h2><details class="proof"><summary>重复与金额校验<small>ledger/src/state.rs 2146–2166</small></summary><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/ledger/src/state.rs#L2146-L2166" data-path="ledger/src/state.rs" data-hash="#L2146-L2166">重复与金额校验</a><small>ledger/src/state.rs 2146–2166</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>2143</i><span class="rs-text">            maker_fee,</span></span>
+<span class="line"><i>2144</i><span class="rs-text">            maker_fee_asset,</span></span>
+<span class="line"><i>2145</i><span class="rs-text">        );</span></span>
+<span class="line marked"><i>2146</i><span class="rs-text">        <span class="rs-keyword">if</span> <span class="rs-keyword">let</span> <span class="rs-keyword">Some</span>(existing) = <span class="rs-keyword">self</span>.seen_fills.get(&amp;event).copied() {</span></span>
+<span class="line marked"><i>2147</i><span class="rs-text">            <span class="rs-keyword">if</span> existing != payload_hash {</span></span>
+<span class="line marked"><i>2148</i><span class="rs-text">                <span class="rs-keyword">return</span> <span class="rs-keyword">Err</span>(LedgerErrorCode::DuplicateEvent);</span></span>
+<span class="line marked"><i>2149</i><span class="rs-text">            }</span></span>
+<span class="line marked"><i>2150</i><span class="rs-text">            <span class="rs-keyword">let</span> taker = *<span class="rs-keyword">self</span></span></span>
+<span class="line marked"><i>2151</i><span class="rs-text">                .orders</span></span>
+<span class="line marked"><i>2152</i><span class="rs-text">                .get(&amp;taker_order)</span></span>
+<span class="line marked"><i>2153</i><span class="rs-text">                .ok_or(LedgerErrorCode::OrderNotFound)?;</span></span>
+<span class="line marked"><i>2154</i><span class="rs-text">            <span class="rs-keyword">let</span> maker = *<span class="rs-keyword">self</span></span></span>
+<span class="line marked"><i>2155</i><span class="rs-text">                .orders</span></span>
+<span class="line marked"><i>2156</i><span class="rs-text">                .get(&amp;maker_order)</span></span>
+<span class="line marked"><i>2157</i><span class="rs-text">                .ok_or(LedgerErrorCode::OrderNotFound)?;</span></span>
+<span class="line marked"><i>2158</i><span class="rs-text">            <span class="rs-keyword">return</span> <span class="rs-keyword">Ok</span>(settled_outcome(&amp;taker, &amp;maker));</span></span>
+<span class="line marked"><i>2159</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>2160</i><span class="rs-text"></span></span>
+<span class="line marked"><i>2161</i><span class="rs-text">        positive(price)?;</span></span>
+<span class="line marked"><i>2162</i><span class="rs-text">        positive(volume)?;</span></span>
+<span class="line marked"><i>2163</i><span class="rs-text">        positive(notional)?;</span></span>
+<span class="line marked"><i>2164</i><span class="rs-text">        <span class="rs-keyword">if</span> Fixed::notional(price, volume) != <span class="rs-keyword">Some</span>(notional) {</span></span>
+<span class="line marked"><i>2165</i><span class="rs-text">            <span class="rs-keyword">return</span> <span class="rs-keyword">Err</span>(LedgerErrorCode::InvalidFill);</span></span>
+<span class="line marked"><i>2166</i><span class="rs-text">        }</span></span>
+<span class="line"><i>2167</i><span class="rs-text">        <span class="rs-keyword">if</span> taker_order == maker_order {</span></span>
+<span class="line"><i>2168</i><span class="rs-text">            <span class="rs-keyword">return</span> <span class="rs-keyword">Err</span>(LedgerErrorCode::InvalidFill);</span></span>
+<span class="line"><i>2169</i><span class="rs-text">        }</span></span></code></pre></div></details><details class="proof"><summary>撤单先后对资金的影响<small>ledger/src/state.rs 5036–5074</small></summary><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/ledger/src/state.rs#L5036-L5074" data-path="ledger/src/state.rs" data-hash="#L5036-L5074">撤单先后对资金的影响</a><small>ledger/src/state.rs 5036–5074</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>5033</i><span class="rs-text">    }</span></span>
+<span class="line"><i>5034</i><span class="rs-text"></span></span>
+<span class="line"><i>5035</i><span class="rs-text">    #[test]</span></span>
+<span class="line marked"><i>5036</i><span class="rs-text">    <span class="rs-keyword">fn</span> cancel_releases_only_when_the_engine_confirms() {</span></span>
+<span class="line marked"><i>5037</i><span class="rs-text">        <span class="rs-keyword">let</span> <span class="rs-keyword">mut</span> state = LedgerState::default();</span></span>
+<span class="line marked"><i>5038</i><span class="rs-text">        deposit(&amp;<span class="rs-keyword">mut</span> state, 7, QUOTE, 10_000, 1);</span></span>
+<span class="line marked"><i>5039</i><span class="rs-text">        place_buy(&amp;<span class="rs-keyword">mut</span> state, 100, 900, 7, 100, 10, 1_000);</span></span>
+<span class="line marked"><i>5040</i><span class="rs-text"></span></span>
+<span class="line marked"><i>5041</i><span class="rs-text">        <span class="rs-keyword">let</span> pending = state.apply(&amp;LedgerCommand::CancelIntent { order_id: 100 });</span></span>
+<span class="line marked"><i>5042</i><span class="rs-text">        assert_eq!(intent_state(&amp;pending), OrderState::PendingSubmit);</span></span>
+<span class="line marked"><i>5043</i><span class="rs-text">        assert_eq!(state.held(7, QUOTE), Fixed::from_units(1_000));</span></span>
+<span class="line marked"><i>5044</i><span class="rs-text">        assert!(state.order(100).unwrap().cancel_pending);</span></span>
+<span class="line marked"><i>5045</i><span class="rs-text">        assert_eq!(</span></span>
+<span class="line marked"><i>5046</i><span class="rs-text">            state.order_view(100).unwrap().cancel,</span></span>
+<span class="line marked"><i>5047</i><span class="rs-text">            <span class="rs-keyword">Some</span>(OutboxState::Pending)</span></span>
+<span class="line marked"><i>5048</i><span class="rs-text">        );</span></span>
+<span class="line marked"><i>5049</i><span class="rs-text"></span></span>
+<span class="line marked"><i>5050</i><span class="rs-text">        <span class="rs-keyword">let</span> repeated = state.apply(&amp;LedgerCommand::CancelIntent { order_id: 100 });</span></span>
+<span class="line marked"><i>5051</i><span class="rs-text">        assert!(repeated.is_ok());</span></span>
+<span class="line marked"><i>5052</i><span class="rs-text">        assert_eq!(state.held(7, QUOTE), Fixed::from_units(1_000));</span></span>
+<span class="line marked"><i>5053</i><span class="rs-text"></span></span>
+<span class="line marked"><i>5054</i><span class="rs-text">        <span class="rs-keyword">let</span> terminal = state.apply(&amp;LedgerCommand::CancelOrder { order_id: 100 });</span></span>
+<span class="line marked"><i>5055</i><span class="rs-text">        assert_eq!(intent_state(&amp;terminal), OrderState::Cancelled);</span></span>
+<span class="line marked"><i>5056</i><span class="rs-text">        assert_eq!(state.available(7, QUOTE), Fixed::from_units(10_000));</span></span>
+<span class="line marked"><i>5057</i><span class="rs-text">        assert_eq!(state.held(7, QUOTE), Fixed::ZERO);</span></span>
+<span class="line marked"><i>5058</i><span class="rs-text">        assert!(!state.holds().contains_key(&amp;1_100));</span></span>
+<span class="line marked"><i>5059</i><span class="rs-text">        assert_eq!(</span></span>
+<span class="line marked"><i>5060</i><span class="rs-text">            state.order_view(100).unwrap().cancel,</span></span>
+<span class="line marked"><i>5061</i><span class="rs-text">            <span class="rs-keyword">Some</span>(OutboxState::Done)</span></span>
+<span class="line marked"><i>5062</i><span class="rs-text">        );</span></span>
+<span class="line marked"><i>5063</i><span class="rs-text">        state.validate().unwrap();</span></span>
+<span class="line marked"><i>5064</i><span class="rs-text"></span></span>
+<span class="line marked"><i>5065</i><span class="rs-text">        <span class="rs-keyword">let</span> after = state.apply(&amp;LedgerCommand::CancelOrder { order_id: 100 });</span></span>
+<span class="line marked"><i>5066</i><span class="rs-text">        assert_eq!(intent_state(&amp;after), OrderState::Cancelled);</span></span>
+<span class="line marked"><i>5067</i><span class="rs-text">        assert_eq!(state.available(7, QUOTE), Fixed::from_units(10_000));</span></span>
+<span class="line marked"><i>5068</i><span class="rs-text"></span></span>
+<span class="line marked"><i>5069</i><span class="rs-text">        <span class="rs-keyword">let</span> repeated_cancel = state.apply(&amp;LedgerCommand::CancelIntent { order_id: 100 });</span></span>
+<span class="line marked"><i>5070</i><span class="rs-text">        assert_eq!(intent_state(&amp;repeated_cancel), OrderState::Cancelled);</span></span>
+<span class="line marked"><i>5071</i><span class="rs-text">        assert_eq!(state.available(7, QUOTE), Fixed::from_units(10_000));</span></span>
+<span class="line marked"><i>5072</i><span class="rs-text">        state.validate().unwrap();</span></span>
+<span class="line marked"><i>5073</i><span class="rs-text">    }</span></span>
+<span class="line marked"><i>5074</i><span class="rs-text"></span></span>
+<span class="line"><i>5075</i><span class="rs-text">    #[test]</span></span>
+<span class="line"><i>5076</i><span class="rs-text">    <span class="rs-keyword">fn</span> amend_reserves_increases_and_releases_reductions_on_confirmation() {</span></span>
+<span class="line"><i>5077</i><span class="rs-text">        <span class="rs-keyword">let</span> <span class="rs-keyword">mut</span> state = LedgerState::default();</span></span></code></pre></div></details><details class="proof"><summary>有序成交的重复消费<small>ledger/src/state.rs 5688–5733</small></summary><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/ledger/src/state.rs#L5688-L5733" data-path="ledger/src/state.rs" data-hash="#L5688-L5733">有序成交的重复消费</a><small>ledger/src/state.rs 5688–5733</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>5685</i><span class="rs-text">    }</span></span>
+<span class="line"><i>5686</i><span class="rs-text"></span></span>
+<span class="line"><i>5687</i><span class="rs-text">    #[test]</span></span>
+<span class="line marked"><i>5688</i><span class="rs-text">    <span class="rs-keyword">fn</span> apply_engine_fill_advances_the_cursor_and_is_idempotent() {</span></span>
+<span class="line marked"><i>5689</i><span class="rs-text">        <span class="rs-keyword">let</span> <span class="rs-keyword">mut</span> state = LedgerState::default();</span></span>
+<span class="line marked"><i>5690</i><span class="rs-text">        deposit(&amp;<span class="rs-keyword">mut</span> state, 7, QUOTE, 10_000, 1);</span></span>
+<span class="line marked"><i>5691</i><span class="rs-text">        deposit(&amp;<span class="rs-keyword">mut</span> state, 8, BASE, 10, 2);</span></span>
+<span class="line marked"><i>5692</i><span class="rs-text">        place_buy(&amp;<span class="rs-keyword">mut</span> state, 100, 900, 7, 100, 10, 1_000);</span></span>
+<span class="line marked"><i>5693</i><span class="rs-text">        place_sell(&amp;<span class="rs-keyword">mut</span> state, 200, 901, 8, 100, 10);</span></span>
+<span class="line marked"><i>5694</i><span class="rs-text">        bind(&amp;<span class="rs-keyword">mut</span> state, 100, 7, 10);</span></span>
+<span class="line marked"><i>5695</i><span class="rs-text">        bind(&amp;<span class="rs-keyword">mut</span> state, 200, 7, 20);</span></span>
+<span class="line marked"><i>5696</i><span class="rs-text"></span></span>
+<span class="line marked"><i>5697</i><span class="rs-text">        <span class="rs-keyword">let</span> event = engine_fill(5, 0, 10, 20, 100, 4, 0, 0);</span></span>
+<span class="line marked"><i>5698</i><span class="rs-text">        <span class="rs-keyword">let</span> first = apply_events(&amp;<span class="rs-keyword">mut</span> state, vec![event]);</span></span>
+<span class="line marked"><i>5699</i><span class="rs-text">        assert!(matches!(</span></span>
+<span class="line marked"><i>5700</i><span class="rs-text">            first.outcome,</span></span>
+<span class="line marked"><i>5701</i><span class="rs-text">            LedgerOutcome::Ingested {</span></span>
+<span class="line marked"><i>5702</i><span class="rs-text">                applied: 1,</span></span>
+<span class="line marked"><i>5703</i><span class="rs-text">                skipped: 0,</span></span>
+<span class="line marked"><i>5704</i><span class="rs-text">                ..</span></span>
+<span class="line marked"><i>5705</i><span class="rs-text">            }</span></span>
+<span class="line marked"><i>5706</i><span class="rs-text">        ));</span></span>
+<span class="line marked"><i>5707</i><span class="rs-text">        assert_eq!(</span></span>
+<span class="line marked"><i>5708</i><span class="rs-text">            state.engine_cursor(1, 7),</span></span>
+<span class="line marked"><i>5709</i><span class="rs-text">            <span class="rs-keyword">Some</span>(EventId {</span></span>
+<span class="line marked"><i>5710</i><span class="rs-text">                log_index: 5,</span></span>
+<span class="line marked"><i>5711</i><span class="rs-text">                ordinal: 0</span></span>
+<span class="line marked"><i>5712</i><span class="rs-text">            })</span></span>
+<span class="line marked"><i>5713</i><span class="rs-text">        );</span></span>
+<span class="line marked"><i>5714</i><span class="rs-text">        assert_eq!(</span></span>
+<span class="line marked"><i>5715</i><span class="rs-text">            state.order(100).unwrap().filled_volume,</span></span>
+<span class="line marked"><i>5716</i><span class="rs-text">            Fixed::from_units(4)</span></span>
+<span class="line marked"><i>5717</i><span class="rs-text">        );</span></span>
+<span class="line marked"><i>5718</i><span class="rs-text"></span></span>
+<span class="line marked"><i>5719</i><span class="rs-text">        <span class="rs-comment">// Replaying the same page is a no-op.</span></span></span>
+<span class="line marked"><i>5720</i><span class="rs-text">        <span class="rs-keyword">let</span> duplicate = apply_events(&amp;<span class="rs-keyword">mut</span> state, vec![event]);</span></span>
+<span class="line marked"><i>5721</i><span class="rs-text">        assert!(matches!(</span></span>
+<span class="line marked"><i>5722</i><span class="rs-text">            duplicate.outcome,</span></span>
+<span class="line marked"><i>5723</i><span class="rs-text">            LedgerOutcome::Ingested {</span></span>
+<span class="line marked"><i>5724</i><span class="rs-text">                applied: 0,</span></span>
+<span class="line marked"><i>5725</i><span class="rs-text">                skipped: 1,</span></span>
+<span class="line marked"><i>5726</i><span class="rs-text">                ..</span></span>
+<span class="line marked"><i>5727</i><span class="rs-text">            }</span></span>
+<span class="line marked"><i>5728</i><span class="rs-text">        ));</span></span>
+<span class="line marked"><i>5729</i><span class="rs-text">        assert_eq!(</span></span>
+<span class="line marked"><i>5730</i><span class="rs-text">            state.order(100).unwrap().filled_volume,</span></span>
+<span class="line marked"><i>5731</i><span class="rs-text">            Fixed::from_units(4)</span></span>
+<span class="line marked"><i>5732</i><span class="rs-text">        );</span></span>
+<span class="line marked"><i>5733</i><span class="rs-text"></span></span>
+<span class="line"><i>5734</i><span class="rs-text">        <span class="rs-comment">// An unknown maker does not advance the cursor or post anything.</span></span></span>
+<span class="line"><i>5735</i><span class="rs-text">        <span class="rs-keyword">let</span> unknown = engine_fill(6, 0, 10, 999, 100, 1, 0, 0);</span></span>
+<span class="line"><i>5736</i><span class="rs-text">        <span class="rs-keyword">let</span> rejected = apply_events(&amp;<span class="rs-keyword">mut</span> state, vec![unknown]);</span></span></code></pre></div></details><details class="proof"><summary>未绑定的不同事件<small>ledger/src/state.rs 6197–6256</small></summary><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/ledger/src/state.rs#L6197-L6256" data-path="ledger/src/state.rs" data-hash="#L6197-L6256">未绑定的不同事件</a><small>ledger/src/state.rs 6197–6256</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>6194</i><span class="rs-text">    }</span></span>
+<span class="line"><i>6195</i><span class="rs-text"></span></span>
+<span class="line"><i>6196</i><span class="rs-text">    #[test]</span></span>
+<span class="line marked"><i>6197</i><span class="rs-text">    <span class="rs-keyword">fn</span> unbound_amend_is_ignored_but_fill_still_blocks() {</span></span>
+<span class="line marked"><i>6198</i><span class="rs-text">        <span class="rs-keyword">let</span> <span class="rs-keyword">mut</span> state = LedgerState::default();</span></span>
+<span class="line marked"><i>6199</i><span class="rs-text">        <span class="rs-keyword">let</span> amended = EngineEvent {</span></span>
+<span class="line marked"><i>6200</i><span class="rs-text">            event_id: EventId {</span></span>
+<span class="line marked"><i>6201</i><span class="rs-text">                log_index: 1,</span></span>
+<span class="line marked"><i>6202</i><span class="rs-text">                ordinal: 0,</span></span>
+<span class="line marked"><i>6203</i><span class="rs-text">            },</span></span>
+<span class="line marked"><i>6204</i><span class="rs-text">            kind: EngineEventKind::Amended,</span></span>
+<span class="line marked"><i>6205</i><span class="rs-text">            order_sequence: 999,</span></span>
+<span class="line marked"><i>6206</i><span class="rs-text">            counterparty_sequence: <span class="rs-keyword">None</span>,</span></span>
+<span class="line marked"><i>6207</i><span class="rs-text">            previous_sequence: <span class="rs-keyword">Some</span>(998),</span></span>
+<span class="line marked"><i>6208</i><span class="rs-text">            side: OrderSide::Buy,</span></span>
+<span class="line marked"><i>6209</i><span class="rs-text">            price: Fixed::from_units(100),</span></span>
+<span class="line marked"><i>6210</i><span class="rs-text">            volume: Fixed::from_units(1),</span></span>
+<span class="line marked"><i>6211</i><span class="rs-text">            notional: Fixed::ZERO,</span></span>
+<span class="line marked"><i>6212</i><span class="rs-text">            taker_fee: Fixed::ZERO,</span></span>
+<span class="line marked"><i>6213</i><span class="rs-text">            taker_fee_leg: FeeLeg::Quote,</span></span>
+<span class="line marked"><i>6214</i><span class="rs-text">            maker_fee: Fixed::ZERO,</span></span>
+<span class="line marked"><i>6215</i><span class="rs-text">            maker_fee_leg: FeeLeg::Quote,</span></span>
+<span class="line marked"><i>6216</i><span class="rs-text">        };</span></span>
+<span class="line marked"><i>6217</i><span class="rs-text">        <span class="rs-keyword">let</span> response = apply_events(&amp;<span class="rs-keyword">mut</span> state, vec![amended]);</span></span>
+<span class="line marked"><i>6218</i><span class="rs-text">        assert!(</span></span>
+<span class="line marked"><i>6219</i><span class="rs-text">            matches!(</span></span>
+<span class="line marked"><i>6220</i><span class="rs-text">                response.outcome,</span></span>
+<span class="line marked"><i>6221</i><span class="rs-text">                LedgerOutcome::Ingested {</span></span>
+<span class="line marked"><i>6222</i><span class="rs-text">                    applied: 1,</span></span>
+<span class="line marked"><i>6223</i><span class="rs-text">                    skipped: 0,</span></span>
+<span class="line marked"><i>6224</i><span class="rs-text">                    ..</span></span>
+<span class="line marked"><i>6225</i><span class="rs-text">                }</span></span>
+<span class="line marked"><i>6226</i><span class="rs-text">            ),</span></span>
+<span class="line marked"><i>6227</i><span class="rs-text">            <span class="rs-literal">&quot;{response:?}&quot;</span></span></span>
+<span class="line marked"><i>6228</i><span class="rs-text">        );</span></span>
+<span class="line marked"><i>6229</i><span class="rs-text"></span></span>
+<span class="line marked"><i>6230</i><span class="rs-text">        <span class="rs-keyword">let</span> fill = EngineEvent {</span></span>
+<span class="line marked"><i>6231</i><span class="rs-text">            event_id: EventId {</span></span>
+<span class="line marked"><i>6232</i><span class="rs-text">                log_index: 2,</span></span>
+<span class="line marked"><i>6233</i><span class="rs-text">                ordinal: 0,</span></span>
+<span class="line marked"><i>6234</i><span class="rs-text">            },</span></span>
+<span class="line marked"><i>6235</i><span class="rs-text">            kind: EngineEventKind::Fill,</span></span>
+<span class="line marked"><i>6236</i><span class="rs-text">            order_sequence: 999,</span></span>
+<span class="line marked"><i>6237</i><span class="rs-text">            counterparty_sequence: <span class="rs-keyword">Some</span>(997),</span></span>
+<span class="line marked"><i>6238</i><span class="rs-text">            previous_sequence: <span class="rs-keyword">None</span>,</span></span>
+<span class="line marked"><i>6239</i><span class="rs-text">            side: OrderSide::Buy,</span></span>
+<span class="line marked"><i>6240</i><span class="rs-text">            price: Fixed::from_units(100),</span></span>
+<span class="line marked"><i>6241</i><span class="rs-text">            volume: Fixed::from_units(1),</span></span>
+<span class="line marked"><i>6242</i><span class="rs-text">            notional: Fixed::from_units(100),</span></span>
+<span class="line marked"><i>6243</i><span class="rs-text">            taker_fee: Fixed::ZERO,</span></span>
+<span class="line marked"><i>6244</i><span class="rs-text">            taker_fee_leg: FeeLeg::Quote,</span></span>
+<span class="line marked"><i>6245</i><span class="rs-text">            maker_fee: Fixed::ZERO,</span></span>
+<span class="line marked"><i>6246</i><span class="rs-text">            maker_fee_leg: FeeLeg::Quote,</span></span>
+<span class="line marked"><i>6247</i><span class="rs-text">        };</span></span>
+<span class="line marked"><i>6248</i><span class="rs-text">        <span class="rs-keyword">let</span> response = apply_events(&amp;<span class="rs-keyword">mut</span> state, vec![fill]);</span></span>
+<span class="line marked"><i>6249</i><span class="rs-text">        assert_eq!(</span></span>
+<span class="line marked"><i>6250</i><span class="rs-text">            response.outcome,</span></span>
+<span class="line marked"><i>6251</i><span class="rs-text">            LedgerOutcome::Rejected {</span></span>
+<span class="line marked"><i>6252</i><span class="rs-text">                code: LedgerErrorCode::UnknownSequence</span></span>
+<span class="line marked"><i>6253</i><span class="rs-text">            }</span></span>
+<span class="line marked"><i>6254</i><span class="rs-text">        );</span></span>
+<span class="line marked"><i>6255</i><span class="rs-text">        state.validate().unwrap();</span></span>
+<span class="line marked"><i>6256</i><span class="rs-text">    }</span></span>
+<span class="line"><i>6257</i><span class="rs-text"></span></span>
+<span class="line"><i>6258</i><span class="rs-text">    #[test]</span></span>
+<span class="line"><i>6259</i><span class="rs-text">    <span class="rs-keyword">fn</span> engine_event_batch_rolls_back_every_touched_entry() {</span></span></code></pre></div></details><div class="check-end"><strong>本模块学完了</strong><a href="../../review.html#check-S4">换个条件再做三题 →</a></div><button class="complete" aria-pressed="false" type="button">标记学完</button></article></div></main><nav class="bottom" aria-label="前后课程"><div class="wrap"><a class="previous" href="05_undo.html"><small>← 上一课</small>S4.5　第二笔坏了，第一笔已经写过的钱怎样收回来？</a><a class="forward" href="../05_recovery/01_cursor.html"><small>下一课 →</small>S5.1　重启后从第几条继续？只记日志号会漏掉谁？</a></div></nav><footer><div class="wrap"><span>Matchengine Raft　/　494d439　·　教学演算</span><a href="#top">回到顶部 ↑</a></div></footer><dialog id="drawer" aria-label="搜索课程"><div class="drawer-head"><div><h2>全部课程</h2><small id="progress">共 200 课</small></div><button type="button" id="close" aria-label="关闭目录">×</button></div><div class="drawer-modes"><button type="button" id="by-course" aria-pressed="true">搜课程</button><button type="button" id="by-term" aria-pressed="false">查术语</button><a href="../../glossary.html">词典</a><a href="../../replay.html">逐笔调试</a></div><input type="search" id="search" placeholder="搜索课名、术语、函数或编号" aria-label="搜索课名、术语、函数或编号"><div id="results"></div></dialog><script src="../../assets/catalog.js"></script><script src="../../assets/terms.js"></script><script src="../../assets/models.js"></script><script src="../../assets/desks.js"></script><script src="../../assets/labs.js"></script><script src="../../assets/studio.js"></script><script src="../../assets/scenes.js"></script><script src="../../assets/reader.js"></script><script src="../../assets/learn.js"></script></body></html>

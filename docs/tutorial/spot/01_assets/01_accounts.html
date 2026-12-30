@@ -1,0 +1,121 @@
+<!doctype html>
+<!-- 由 build.mjs 从同名讲义生成。请编辑 Markdown。 -->
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>第一笔 500 USDT 存进来，谁的余额会是负数？ · 交易系统课</title><link rel="stylesheet" href="../../assets/learn.css"><noscript><style>#menu,.complete,.jump-scene,.player,.meter,.term-filter,.path-tools,.path-stage,.path-dots,.policy-work,.policy-footer,.review-tools,#review-note,.check-question>button,a[href="#draft"],.lab-ui{display:none!important}.hero .wrap{grid-template-columns:1fr}.no-script{font-size:15px;line-height:1.7;padding-block:12px}.no-script a{text-decoration:underline}</style></noscript></head>
+<body data-root="../../" data-id="S1.1"><a class="skip" href="#main">跳至正文</a><header class="top"><div class="wrap"><a class="brand" href="../../learning_roadmap.html"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M2 4H18V9H2ZM10 12H26V17H10ZM2 20H18V25H2Z" fill="currentColor"/></svg>交易系统课</a><nav class="sections" aria-label="本页导航"><a href="#main">原理</a><a href="#lab">实验</a><a href="#quiz">练习</a><a href="#sources">源码</a></nav><a class="md" aria-label="查看本页 Markdown 讲义" href="01_accounts.md">MD</a><button type="button" id="menu" aria-haspopup="dialog"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 5h16M2 10h16M2 15h16" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>目录</button></div><div id="read"></div></header>
+<noscript><p class="no-script wrap">当前可阅读讲义、步骤表和源码。播放动画和交互实验需要启用 JavaScript。<a href="../../learning_roadmap.html#route">查找课程</a>　<a href="../../design/workbook.md">纸笔设计手册</a></p></noscript><section class="hero" id="top"><div class="wrap"><div class="intro"><a class="eyebrow" href="../../learning_roadmap.html#S1">现货　/　资产、账户与冻结</a><h1>第一笔 500 USDT 存进来，谁的余额会是负数？</h1><p>新系统从零开始。小林存入 500，钱包显示 500，账本却还多出一行 −500。这个负数会让小林欠钱吗？把交易所记账的边界画出来就能回答。</p><div class="module-pips" aria-label="模块内课程"><span>S1.1</span><a href="01_accounts.html" aria-label="S1.1 第一笔 500 USDT 存进来，谁的余额会是负数？" title="第一笔 500 USDT 存进来，谁的余额会是负数？" aria-current="page"></a><a href="02_external.html" aria-label="S1.2 同一张存款凭证来了两遍，怎么只加一次钱？" title="同一张存款凭证来了两遍，怎么只加一次钱？"></a><a href="03_hold.html" aria-label="S1.3 钱包里有 500，为什么第二笔 200 的订单发不出去？" title="钱包里有 500，为什么第二笔 200 的订单发不出去？"></a><a href="04_audit.html" aria-label="S1.4 钱对得上，怎么还会是一本坏账？" title="钱对得上，怎么还会是一本坏账？"></a></div></div><section class="player" data-scene="balance" data-frames="[[&quot;动作&quot;,&quot;外部对手&quot;,&quot;小林可用&quot;,&quot;小周可用&quot;,&quot;读图&quot;],[&quot;空账本&quot;,&quot;0&quot;,&quot;0&quot;,&quot;0&quot;,&quot;没有用户权益，也没有外部边界分录。&quot;],[&quot;小林存入&quot;,&quot;−500&quot;,&quot;500&quot;,&quot;0&quot;,&quot;增加用户可用和相反的外部对手分录。&quot;],[&quot;转给小周&quot;,&quot;−500&quot;,&quot;420&quot;,&quot;80&quot;,&quot;内部转账 80，系统没有额外收钱。&quot;],[&quot;小周提出&quot;,&quot;−470&quot;,&quot;420&quot;,&quot;50&quot;,&quot;小周提走 30，用户合计 470，外部对手为 −470。&quot;]]" aria-label="分步动画"><div class="stage"></div><div class="caption" aria-live="polite"></div><div class="controls"><button type="button" class="play">播放</button><button type="button" class="back" aria-label="上一步">←</button><span class="dots"></span><button type="button" class="next" aria-label="下一步">→</button><select class="speed" aria-label="动画速度"><option value="0.7">0.7×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></div></section></div></section>
+<main id="main"><div class="reading wrap"><aside><a class="backlink" href="../../learning_roadmap.html#S1">资产、账户与冻结</a><nav aria-label="章节定位"><a href="#topic-1">先画清账本覆盖的世界</a><a href="#topic-2">把一个币种的三个账户放在一起</a><a href="#topic-3">一行余额要用三件事定位</a><a href="#topic-4">哪些证明还缺着？</a><a href="#quiz">自检与设计练习</a><a href="#sources">源码核对</a></nav><div class="meter"><span>课程进度</span><span class="progress-text"></span><progress aria-label="全课程已学完课数" max="200" value="0"></progress></div></aside><article><h2 id="topic-1">先画清账本覆盖的世界</h2><p>想象一个寄存处。顾客把 500 枚代币交给寄存处，内部账本承认顾客有 500 枚可用的权利。寄存处还要记住，这 500 来自系统外。项目用一个叫 <strong>External</strong> 的外部对手账户表达这条边界。用户增加 500 的同时，外部账户记 −500。它只是在内部账簿里做等额的另一边，不是另一个能拿负数下单的用户。</p><p>这叫复式记账。每种资产的变动都有对应的来源和去向。课堂统一用正数表示该行增加，负数表示减少。把同一币种的所有行加起来应当为零。这个检查擅长发现只给收款人加钱、忘了扣付款人的错误。</p><h2 id="topic-2">把一个币种的三个账户放在一起</h2><button class="jump-scene" type="button">回到页首逐步播放 ↑</button><div class="table"><table><thead><tr><th scope="col">动作</th><th scope="col">外部对手</th><th scope="col">小林可用</th><th scope="col">小周可用</th><th scope="col">读图</th></tr></thead><tbody><tr><td data-label="动作">空账本</td><td data-label="外部对手">0</td><td data-label="小林可用">0</td><td data-label="小周可用">0</td><td data-label="读图">没有用户权益，也没有外部边界分录。</td></tr><tr><td data-label="动作">小林存入</td><td data-label="外部对手">−500</td><td data-label="小林可用">500</td><td data-label="小周可用">0</td><td data-label="读图">增加用户可用和相反的外部对手分录。</td></tr><tr><td data-label="动作">转给小周</td><td data-label="外部对手">−500</td><td data-label="小林可用">420</td><td data-label="小周可用">80</td><td data-label="读图">内部转账 80，系统没有额外收钱。</td></tr><tr><td data-label="动作">小周提出</td><td data-label="外部对手">−470</td><td data-label="小林可用">420</td><td data-label="小周可用">50</td><td data-label="读图">小周提走 30，用户合计 470，外部对手为 −470。</td></tr></tbody></table></div><section class="lab" id="lab" data-lab="boundary"><div class="lab-intro"><strong>动手试一试</strong>　固定小林存入 500，改变内部转账与小周提现。尝试让小周提出超过可用的金额，检查失败后有没有留下单边分录。</div><div class="lab-ui"></div></section><h2 id="topic-3">一行余额要用三件事定位</h2><p>第一是所有者，可以是某个用户，也可以是外部、费用或跨账本清算等内部角色。第二是资产，例如 X 与 USDT 分开记。第三是桶，也就是钱当前的用途。用户有可用和已冻结两个桶，内部账户通常使用可用桶。因此一名用户有两种资产时，单是用户余额就可能有四行。某行不存在时查询可以读作零。</p><p>向小林转 1 X，同时扣他 100 USDT，不能用 −99 这一个数字草草表示。即使市价正好是 100，仍需给两种币各找一个对应的另一边。价格变化不应该影响内部数量是否守恒。</p><h2 id="topic-4">哪些证明还缺着？</h2><p>若小林实际只存了 50，工作人员却给两边分别记上 +500 和 −500，内部照样平衡。所以还需把外部凭证、到账确认和内部登记按业务编号核对。这份项目展示账本命令和状态变更，不会凭一条内部存入命令自动证明真实托管资产到位。教学实验用虚拟凭证，不能当成真实入金证明。</p><h2 id="quiz">自检与设计练习</h2><details class="quiz"><summary>小周的 50 中如果冻结 20，外部对手应变成多少？</summary><div class="answer"><p>仍为 −470。小周的 50 分成可用 30 和冻结 20，全部用户合计仍为 470。冻结没有资产越过系统边界。</p></div></details><details class="quiz"><summary>每种资产都加起来为零，还要单独禁止用户余额为负吗？</summary><div class="answer"><p>要。若小林只有 10 却转出 15，变成 −5，而小周增加 15，两行之和仍未变。用户不可透支和全局守恒需要分别验证。</p></div></details><nav class="related" aria-label="关联课程"><strong>对应的源码走读</strong><a href="../90_source/13_audit.html"><b>R2.13</b><span>两边都显示四张单，为什么对账仍然失败？</span></a></nav><h2 id="sources">源码核对</h2><details class="proof"><summary>所有者、资产、余额桶<small>ledger/src/state.rs 58–92</small></summary><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/ledger/src/state.rs#L58-L92" data-path="ledger/src/state.rs" data-hash="#L58-L92">所有者、资产、余额桶</a><small>ledger/src/state.rs 58–92</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>55</i><span class="rs-text"><span class="rs-comment">/// The ledger is double-entry: every asset's rows sum to zero. `External` is</span></span></span>
+<span class="line"><i>56</i><span class="rs-text"><span class="rs-comment">/// the contra boundary for money entering or leaving the ledger. A deposit</span></span></span>
+<span class="line"><i>57</i><span class="rs-text"><span class="rs-comment">/// posts `-amount` here and `+amount` to the user, so a negative external</span></span></span>
+<span class="line marked"><i>58</i><span class="rs-text"><span class="rs-comment">/// balance is the normal offset to user deposits; a withdrawal reverses it.</span></span></span>
+<span class="line marked"><i>59</i><span class="rs-text"><span class="rs-comment">/// `Fee` accumulates maker/taker fees, and `Suspense` is reserved for manual</span></span></span>
+<span class="line marked"><i>60</i><span class="rs-text"><span class="rs-comment">/// reconciliation (currently unused). None of the internal owners is a</span></span></span>
+<span class="line marked"><i>61</i><span class="rs-text"><span class="rs-comment">/// tradable user account.</span></span></span>
+<span class="line marked"><i>62</i><span class="rs-text">#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]</span></span>
+<span class="line marked"><i>63</i><span class="rs-text"><span class="rs-keyword">pub</span> <span class="rs-keyword">enum</span> AccountOwner {</span></span>
+<span class="line marked"><i>64</i><span class="rs-text">    User(UserId),</span></span>
+<span class="line marked"><i>65</i><span class="rs-text">    External,</span></span>
+<span class="line marked"><i>66</i><span class="rs-text">    Suspense,</span></span>
+<span class="line marked"><i>67</i><span class="rs-text">    Fee,</span></span>
+<span class="line marked"><i>68</i><span class="rs-text">    <span class="rs-comment">/// Per-asset contra account for cross-shard fills. Each shard posts its</span></span></span>
+<span class="line marked"><i>69</i><span class="rs-text">    <span class="rs-comment">/// local user's leg against Clearing; the two sides net to zero across the</span></span></span>
+<span class="line marked"><i>70</i><span class="rs-text">    <span class="rs-comment">/// family. Appended after the legacy owners so old snapshots decode.</span></span></span>
+<span class="line marked"><i>71</i><span class="rs-text">    Clearing,</span></span>
+<span class="line marked"><i>72</i><span class="rs-text">}</span></span>
+<span class="line marked"><i>73</i><span class="rs-text"></span></span>
+<span class="line marked"><i>74</i><span class="rs-text"><span class="rs-comment">/// The two user buckets. Internal accounts use `Available`.</span></span></span>
+<span class="line marked"><i>75</i><span class="rs-text">#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]</span></span>
+<span class="line marked"><i>76</i><span class="rs-text"><span class="rs-keyword">pub</span> <span class="rs-keyword">enum</span> Bucket {</span></span>
+<span class="line marked"><i>77</i><span class="rs-text">    Available,</span></span>
+<span class="line marked"><i>78</i><span class="rs-text">    Held,</span></span>
+<span class="line marked"><i>79</i><span class="rs-text">}</span></span>
+<span class="line marked"><i>80</i><span class="rs-text"></span></span>
+<span class="line marked"><i>81</i><span class="rs-text">#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]</span></span>
+<span class="line marked"><i>82</i><span class="rs-text"><span class="rs-keyword">pub</span> <span class="rs-keyword">struct</span> AccountKey {</span></span>
+<span class="line marked"><i>83</i><span class="rs-text">    <span class="rs-keyword">pub</span> owner: AccountOwner,</span></span>
+<span class="line marked"><i>84</i><span class="rs-text">    <span class="rs-keyword">pub</span> asset: AssetId,</span></span>
+<span class="line marked"><i>85</i><span class="rs-text">    <span class="rs-keyword">pub</span> bucket: Bucket,</span></span>
+<span class="line marked"><i>86</i><span class="rs-text">}</span></span>
+<span class="line marked"><i>87</i><span class="rs-text"></span></span>
+<span class="line marked"><i>88</i><span class="rs-text"><span class="rs-keyword">impl</span> AccountKey {</span></span>
+<span class="line marked"><i>89</i><span class="rs-text">    <span class="rs-keyword">pub</span> <span class="rs-keyword">const</span> <span class="rs-keyword">fn</span> user(user: UserId, asset: AssetId, bucket: Bucket) -&gt; Self {</span></span>
+<span class="line marked"><i>90</i><span class="rs-text">        Self {</span></span>
+<span class="line marked"><i>91</i><span class="rs-text">            owner: AccountOwner::User(user),</span></span>
+<span class="line marked"><i>92</i><span class="rs-text">            asset,</span></span>
+<span class="line"><i>93</i><span class="rs-text">            bucket,</span></span>
+<span class="line"><i>94</i><span class="rs-text">        }</span></span>
+<span class="line"><i>95</i><span class="rs-text">    }</span></span></code></pre></div></details><details class="proof"><summary>存入的两条分录<small>ledger/src/state.rs 3543–3566</small></summary><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/ledger/src/state.rs#L3543-L3566" data-path="ledger/src/state.rs" data-hash="#L3543-L3566">存入的两条分录</a><small>ledger/src/state.rs 3543–3566</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>3540</i><span class="rs-text">                amount,</span></span>
+<span class="line"><i>3541</i><span class="rs-text">                external_ref,</span></span>
+<span class="line"><i>3542</i><span class="rs-text">            } =&gt; <span class="rs-keyword">self</span>.bridge_withdraw(*user, *asset, *amount, *external_ref),</span></span>
+<span class="line marked"><i>3543</i><span class="rs-text">            LedgerCommand::Deposit {</span></span>
+<span class="line marked"><i>3544</i><span class="rs-text">                user,</span></span>
+<span class="line marked"><i>3545</i><span class="rs-text">                asset,</span></span>
+<span class="line marked"><i>3546</i><span class="rs-text">                amount,</span></span>
+<span class="line marked"><i>3547</i><span class="rs-text">                external_ref,</span></span>
+<span class="line marked"><i>3548</i><span class="rs-text">            } =&gt; {</span></span>
+<span class="line marked"><i>3549</i><span class="rs-text">                positive(*amount)?;</span></span>
+<span class="line marked"><i>3550</i><span class="rs-text">                <span class="rs-keyword">if</span> !<span class="rs-keyword">self</span>.seen_external.insert((0, *external_ref)) {</span></span>
+<span class="line marked"><i>3551</i><span class="rs-text">                    <span class="rs-keyword">return</span> <span class="rs-keyword">Err</span>(LedgerErrorCode::DuplicateExternalRef);</span></span>
+<span class="line marked"><i>3552</i><span class="rs-text">                }</span></span>
+<span class="line marked"><i>3553</i><span class="rs-text">                <span class="rs-keyword">self</span>.post(</span></span>
+<span class="line marked"><i>3554</i><span class="rs-text">                    AccountOwner::External,</span></span>
+<span class="line marked"><i>3555</i><span class="rs-text">                    *asset,</span></span>
+<span class="line marked"><i>3556</i><span class="rs-text">                    Bucket::Available,</span></span>
+<span class="line marked"><i>3557</i><span class="rs-text">                    neg(*amount),</span></span>
+<span class="line marked"><i>3558</i><span class="rs-text">                )?;</span></span>
+<span class="line marked"><i>3559</i><span class="rs-text">                <span class="rs-keyword">self</span>.post(</span></span>
+<span class="line marked"><i>3560</i><span class="rs-text">                    AccountOwner::User(*user),</span></span>
+<span class="line marked"><i>3561</i><span class="rs-text">                    *asset,</span></span>
+<span class="line marked"><i>3562</i><span class="rs-text">                    Bucket::Available,</span></span>
+<span class="line marked"><i>3563</i><span class="rs-text">                    *amount,</span></span>
+<span class="line marked"><i>3564</i><span class="rs-text">                )?;</span></span>
+<span class="line marked"><i>3565</i><span class="rs-text">                <span class="rs-keyword">Ok</span>((*user, *asset))</span></span>
+<span class="line marked"><i>3566</i><span class="rs-text">            }</span></span>
+<span class="line"><i>3567</i><span class="rs-text">            LedgerCommand::Withdraw {</span></span>
+<span class="line"><i>3568</i><span class="rs-text">                user,</span></span>
+<span class="line"><i>3569</i><span class="rs-text">                asset,</span></span></code></pre></div></details><details class="proof"><summary>记账和按资产核验<small>ledger/src/state.rs 3663–3703</small></summary><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/ledger/src/state.rs#L3663-L3703" data-path="ledger/src/state.rs" data-hash="#L3663-L3703">记账和按资产核验</a><small>ledger/src/state.rs 3663–3703</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>3660</i><span class="rs-text">        }</span></span>
+<span class="line"><i>3661</i><span class="rs-text">    }</span></span>
+<span class="line"><i>3662</i><span class="rs-text"></span></span>
+<span class="line marked"><i>3663</i><span class="rs-text">    <span class="rs-keyword">fn</span> post(</span></span>
+<span class="line marked"><i>3664</i><span class="rs-text">        &amp;<span class="rs-keyword">mut</span> <span class="rs-keyword">self</span>,</span></span>
+<span class="line marked"><i>3665</i><span class="rs-text">        owner: AccountOwner,</span></span>
+<span class="line marked"><i>3666</i><span class="rs-text">        asset: AssetId,</span></span>
+<span class="line marked"><i>3667</i><span class="rs-text">        bucket: Bucket,</span></span>
+<span class="line marked"><i>3668</i><span class="rs-text">        delta: Fixed,</span></span>
+<span class="line marked"><i>3669</i><span class="rs-text">    ) -&gt; Result&lt;(), LedgerErrorCode&gt; {</span></span>
+<span class="line marked"><i>3670</i><span class="rs-text">        <span class="rs-keyword">let</span> key = AccountKey {</span></span>
+<span class="line marked"><i>3671</i><span class="rs-text">            owner,</span></span>
+<span class="line marked"><i>3672</i><span class="rs-text">            asset,</span></span>
+<span class="line marked"><i>3673</i><span class="rs-text">            bucket,</span></span>
+<span class="line marked"><i>3674</i><span class="rs-text">        };</span></span>
+<span class="line marked"><i>3675</i><span class="rs-text">        <span class="rs-keyword">self</span>.journal_account(key);</span></span>
+<span class="line marked"><i>3676</i><span class="rs-text">        <span class="rs-keyword">let</span> current = <span class="rs-keyword">self</span>.accounts.get(&amp;key).copied().unwrap_or(Fixed::ZERO);</span></span>
+<span class="line marked"><i>3677</i><span class="rs-text">        <span class="rs-keyword">let</span> raw = current</span></span>
+<span class="line marked"><i>3678</i><span class="rs-text">            .raw()</span></span>
+<span class="line marked"><i>3679</i><span class="rs-text">            .checked_add(delta.raw())</span></span>
+<span class="line marked"><i>3680</i><span class="rs-text">            .ok_or(LedgerErrorCode::InvalidAmount)?;</span></span>
+<span class="line marked"><i>3681</i><span class="rs-text">        <span class="rs-keyword">if</span> raw == 0 {</span></span>
+<span class="line marked"><i>3682</i><span class="rs-text">            <span class="rs-keyword">self</span>.accounts.remove(&amp;key);</span></span>
+<span class="line marked"><i>3683</i><span class="rs-text">        } <span class="rs-keyword">else</span> {</span></span>
+<span class="line marked"><i>3684</i><span class="rs-text">            <span class="rs-keyword">self</span>.accounts.insert(key, Fixed::from_raw(raw));</span></span>
+<span class="line marked"><i>3685</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>3686</i><span class="rs-text">        <span class="rs-keyword">Ok</span>(())</span></span>
+<span class="line marked"><i>3687</i><span class="rs-text">    }</span></span>
+<span class="line marked"><i>3688</i><span class="rs-text"></span></span>
+<span class="line marked"><i>3689</i><span class="rs-text">    <span class="rs-comment">/// Structural checks used after recovery and by tests.</span></span></span>
+<span class="line marked"><i>3690</i><span class="rs-text">    <span class="rs-keyword">pub</span> <span class="rs-keyword">fn</span> validate(&amp;<span class="rs-keyword">self</span>) -&gt; Result&lt;(), String&gt; {</span></span>
+<span class="line marked"><i>3691</i><span class="rs-text">        <span class="rs-keyword">let</span> <span class="rs-keyword">mut</span> totals: BTreeMap&lt;AssetId, i128&gt; = BTreeMap::new();</span></span>
+<span class="line marked"><i>3692</i><span class="rs-text">        <span class="rs-keyword">for</span> (key, amount) <span class="rs-keyword">in</span> &amp;<span class="rs-keyword">self</span>.accounts {</span></span>
+<span class="line marked"><i>3693</i><span class="rs-text">            *totals.entry(key.asset).or_default() += amount.raw();</span></span>
+<span class="line marked"><i>3694</i><span class="rs-text">            <span class="rs-keyword">if</span> matches!(key.owner, AccountOwner::User(_)) &amp;&amp; amount.raw() &lt; 0 {</span></span>
+<span class="line marked"><i>3695</i><span class="rs-text">                <span class="rs-keyword">return</span> <span class="rs-keyword">Err</span>(format!(<span class="rs-literal">&quot;negative user balance: {key:?}&quot;</span>));</span></span>
+<span class="line marked"><i>3696</i><span class="rs-text">            }</span></span>
+<span class="line marked"><i>3697</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>3698</i><span class="rs-text">        <span class="rs-keyword">for</span> (asset, total) <span class="rs-keyword">in</span> totals {</span></span>
+<span class="line marked"><i>3699</i><span class="rs-text">            <span class="rs-keyword">if</span> total != 0 {</span></span>
+<span class="line marked"><i>3700</i><span class="rs-text">                <span class="rs-keyword">return</span> <span class="rs-keyword">Err</span>(format!(<span class="rs-literal">&quot;asset {asset} does not sum to zero: {total}&quot;</span>));</span></span>
+<span class="line marked"><i>3701</i><span class="rs-text">            }</span></span>
+<span class="line marked"><i>3702</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>3703</i><span class="rs-text"></span></span>
+<span class="line"><i>3704</i><span class="rs-text">        <span class="rs-keyword">let</span> <span class="rs-keyword">mut</span> held: BTreeMap&lt;(UserId, AssetId), i128&gt; = BTreeMap::new();</span></span>
+<span class="line"><i>3705</i><span class="rs-text">        <span class="rs-keyword">for</span> hold <span class="rs-keyword">in</span> <span class="rs-keyword">self</span>.holds.values() {</span></span>
+<span class="line"><i>3706</i><span class="rs-text">            <span class="rs-keyword">if</span> hold.remaining.raw() &lt;= 0 {</span></span></code></pre></div></details><button class="complete" aria-pressed="false" type="button">标记学完</button></article></div></main><nav class="bottom" aria-label="前后课程"><div class="wrap"><a class="previous" href="../../match_engine/05_outputs/04_workbench.html"><small>← 上一课</small>E5.4　从空白开始，能不能造一张可回放的订单簿？</a><a class="forward" href="02_external.html"><small>下一课 →</small>S1.2　同一张存款凭证来了两遍，怎么只加一次钱？</a></div></nav><footer><div class="wrap"><span>Matchengine Raft　/　494d439　·　教学演算</span><a href="#top">回到顶部 ↑</a></div></footer><dialog id="drawer" aria-label="搜索课程"><div class="drawer-head"><div><h2>全部课程</h2><small id="progress">共 200 课</small></div><button type="button" id="close" aria-label="关闭目录">×</button></div><div class="drawer-modes"><button type="button" id="by-course" aria-pressed="true">搜课程</button><button type="button" id="by-term" aria-pressed="false">查术语</button><a href="../../glossary.html">词典</a><a href="../../replay.html">逐笔调试</a></div><input type="search" id="search" placeholder="搜索课名、术语、函数或编号" aria-label="搜索课名、术语、函数或编号"><div id="results"></div></dialog><script src="../../assets/catalog.js"></script><script src="../../assets/terms.js"></script><script src="../../assets/models.js"></script><script src="../../assets/desks.js"></script><script src="../../assets/labs.js"></script><script src="../../assets/studio.js"></script><script src="../../assets/scenes.js"></script><script src="../../assets/reader.js"></script><script src="../../assets/learn.js"></script></body></html>

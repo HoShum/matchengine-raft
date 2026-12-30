@@ -1,0 +1,277 @@
+<!doctype html>
+<!-- 由 build.mjs 从同名讲义生成。请编辑 Markdown。 -->
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>同一份回执带着成交和取消，该先退钱吗？ · 交易系统课</title><link rel="stylesheet" href="../../assets/learn.css"><noscript><style>#menu,.complete,.jump-scene,.player,.meter,.term-filter,.path-tools,.path-stage,.path-dots,.policy-work,.policy-footer,.review-tools,#review-note,.check-question>button,a[href="#draft"],.lab-ui{display:none!important}.hero .wrap{grid-template-columns:1fr}.no-script{font-size:15px;line-height:1.7;padding-block:12px}.no-script a{text-decoration:underline}</style></noscript></head>
+<body data-root="../../" data-id="R2.5"><a class="skip" href="#main">跳至正文</a><header class="top"><div class="wrap"><a class="brand" href="../../learning_roadmap.html"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M2 4H18V9H2ZM10 12H26V17H10ZM2 20H18V25H2Z" fill="currentColor"/></svg>交易系统课</a><nav class="sections" aria-label="本页导航"><a href="#main">导读</a><a href="#lab">实验</a><a href="#tour-controls">逐步走读</a><a href="#quiz">练习</a><a href="#sources">源码</a></nav><a class="md" aria-label="查看本页 Markdown 讲义" href="05_binding.md">MD</a><button type="button" id="menu" aria-haspopup="dialog"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 5h16M2 10h16M2 15h16" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>目录</button></div><div id="read"></div></header>
+<noscript><p class="no-script wrap">当前可阅读讲义、步骤表和源码。播放动画和交互实验需要启用 JavaScript。<a href="../../learning_roadmap.html#route">查找课程</a>　<a href="../../design/workbook.md">纸笔设计手册</a></p></noscript><section class="hero" id="top"><div class="wrap"><div class="intro"><a class="eyebrow" href="../../learning_roadmap.html#R2">源码　/　现货源码</a><h1>同一份回执带着成交和取消，该先退钱吗？</h1><p>买 3 枚的 IOC 只吃到 2 枚，回执最后一行写着取消。若只读最后一行，用户能把 306 全拿走，再要求交付两枚币。跟着投递端挑命令，然后到状态机看两种绑定分别承诺什么。</p><div class="module-pips" aria-label="模块内课程"><span>R2.5</span><a href="01_receipt.html" aria-label="R2.1 从 POST /api/v1/orders 跟到 202，谁接下来给引擎发单？" title="从 POST /api/v1/orders 跟到 202，谁接下来给引擎发单？"></a><a href="02_freeze.html" aria-label="R2.2 一张没填价格的市价单，谁替账本补了参考价？" title="一张没填价格的市价单，谁替账本补了参考价？"></a><a href="03_intent.html" aria-label="R2.3 冻结、订单和待办怎样一起落进账本？" title="冻结、订单和待办怎样一起落进账本？"></a><a href="04_lease.html" aria-label="R2.4 两名投递员怎样分工，接手人能知道上次发过吗？" title="两名投递员怎样分工，接手人能知道上次发过吗？"></a><a href="05_binding.html" aria-label="R2.5 同一份回执带着成交和取消，该先退钱吗？" title="同一份回执带着成交和取消，该先退钱吗？" aria-current="page"></a><a href="06_quarantine.html" aria-label="R2.6 查不到那次提交，为什么冻结还在？" title="查不到那次提交，为什么冻结还在？"></a><a href="07_cancel.html" aria-label="R2.7 先改后撤，撤单到底瞄准哪一个序号？" title="先改后撤，撤单到底瞄准哪一个序号？"></a><a href="08_amend.html" aria-label="R2.8 改成再买十枚，为什么订单总量变成十四？" title="改成再买十枚，为什么订单总量变成十四？"></a><a href="09_ingest.html" aria-label="R2.9 消费端追到成交，为什么先原地等一会儿？" title="消费端追到成交，为什么先原地等一会儿？"></a><a href="10_posting.html" aria-label="R2.10 收走的一元手续费，最后能从哪张表查到？" title="收走的一元手续费，最后能从哪张表查到？"></a><a href="11_rollback.html" aria-label="R2.11 第二条成交找不到人，第一条要不要保留？" title="第二条成交找不到人，第一条要不要保留？"></a><a href="12_routing.html" aria-label="R2.12 同一笔交易跨两本账，哪里可能只成功一边？" title="同一笔交易跨两本账，哪里可能只成功一边？"></a><a href="13_audit.html" aria-label="R2.13 两边都显示四张单，为什么对账仍然失败？" title="两边都显示四张单，为什么对账仍然失败？"></a><a href="14_recovery.html" aria-label="R2.14 实战断点，写进引擎却没绑定，重启后有几张单？" title="实战断点，写进引擎却没绑定，重启后有几张单？"></a></div></div><section class="player" data-scene="index" data-frames="[[&quot;检查点&quot;,&quot;业务订单&quot;,&quot;引擎序号&quot;,&quot;还冻结&quot;,&quot;读图&quot;],[&quot;刚申请&quot;,&quot;100&quot;,&quot;未知&quot;,&quot;306&quot;,&quot;提交标识来自业务意图，成交序号暂时未知。&quot;],[&quot;收到回复&quot;,&quot;100&quot;,&quot;7&quot;,&quot;306&quot;,&quot;只筛选当前序号，发现既有成交又有取消。&quot;],[&quot;普通绑定&quot;,&quot;100&quot;,&quot;7&quot;,&quot;306&quot;,&quot;写下反向索引，消费端现在能找到付款人。&quot;],[&quot;消费成交&quot;,&quot;100&quot;,&quot;7&quot;,&quot;108&quot;,&quot;两枚各 99，先从冻结付 198。暂不计费。&quot;],[&quot;消费取消&quot;,&quot;100&quot;,&quot;7&quot;,&quot;0&quot;,&quot;余量不再成交，退还 108。若一开始就零成交，可走合并命令。&quot;]]" aria-label="分步动画"><div class="stage"></div><div class="caption" aria-live="polite"></div><div class="controls"><button type="button" class="play">播放</button><button type="button" class="back" aria-label="上一步">←</button><span class="dots"></span><button type="button" class="next" aria-label="下一步">→</button><select class="speed" aria-label="动画速度"><option value="0.7">0.7×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></div></section></div></section>
+<main id="main"><div class="reading wrap"><aside><a class="backlink" href="../../learning_roadmap.html#R2">现货源码</a><nav aria-label="章节定位"><a href="#topic-1">一条序号对应两种完全不同的结尾</a><a href="#topic-2">逐步走读 · 找到真正有权结束订单的证据</a><a href="#topic-3">自己验证</a><a href="#quiz">自检与设计练习</a><a href="#sources">源码核对</a></nav><div class="meter"><span>课程进度</span><span class="progress-text"></span><progress aria-label="全课程已学完课数" max="200" value="0"></progress></div></aside><article><h2 id="topic-1">一条序号对应两种完全不同的结尾</h2><button class="jump-scene" type="button">回到页首逐步播放 ↑</button><div class="table"><table><thead><tr><th scope="col">检查点</th><th scope="col">业务订单</th><th scope="col">引擎序号</th><th scope="col">还冻结</th><th scope="col">读图</th></tr></thead><tbody><tr><td data-label="检查点">刚申请</td><td data-label="业务订单">100</td><td data-label="引擎序号">未知</td><td data-label="还冻结">306</td><td data-label="读图">提交标识来自业务意图，成交序号暂时未知。</td></tr><tr><td data-label="检查点">收到回复</td><td data-label="业务订单">100</td><td data-label="引擎序号">7</td><td data-label="还冻结">306</td><td data-label="读图">只筛选当前序号，发现既有成交又有取消。</td></tr><tr><td data-label="检查点">普通绑定</td><td data-label="业务订单">100</td><td data-label="引擎序号">7</td><td data-label="还冻结">306</td><td data-label="读图">写下反向索引，消费端现在能找到付款人。</td></tr><tr><td data-label="检查点">消费成交</td><td data-label="业务订单">100</td><td data-label="引擎序号">7</td><td data-label="还冻结">108</td><td data-label="读图">两枚各 99，先从冻结付 198。暂不计费。</td></tr><tr><td data-label="检查点">消费取消</td><td data-label="业务订单">100</td><td data-label="引擎序号">7</td><td data-label="还冻结">0</td><td data-label="读图">余量不再成交，退还 108。若一开始就零成交，可走合并命令。</td></tr></tbody></table></div><section class="lab" id="lab" data-lab="binding"><div class="lab-intro"><strong>动手试一试</strong>　在零成取消和部分成交后取消之间来回切换。读到下一站的 filled 标记时，先猜它对本次退款的影响。</div><div class="lab-ui"></div></section><h2 id="topic-2">逐步走读 · 找到真正有权结束订单的证据</h2><div id="tour-controls"></div><section class="tour-step" id="stop-1"><h3><span>01</span> 用订单身份过滤混合回执</h3><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/ledger/src/dispatch.rs#L119-L135" data-path="ledger/src/dispatch.rs" data-hash="#L119-L135">用订单身份过滤混合回执</a><small>ledger/src/dispatch.rs 119–135</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>116</i><span class="rs-text"><span class="rs-comment">/// `Rejected` event for that same sequence. The response `error` field is not</span></span></span>
+<span class="line"><i>117</i><span class="rs-text"><span class="rs-comment">/// set for an application-level rejection (FOK, post-only, stop would trigger),</span></span></span>
+<span class="line"><i>118</i><span class="rs-text"><span class="rs-comment">/// so both checks are required before binding.</span></span></span>
+<span class="line marked"><i>119</i><span class="rs-text"><span class="rs-keyword">fn</span> place_rejected(response: &amp;MatchEngineResponse) -&gt; bool {</span></span>
+<span class="line marked"><i>120</i><span class="rs-text">    response.sequence.is_some_and(|sequence| {</span></span>
+<span class="line marked"><i>121</i><span class="rs-text">        response</span></span>
+<span class="line marked"><i>122</i><span class="rs-text">            .events</span></span>
+<span class="line marked"><i>123</i><span class="rs-text">            .iter()</span></span>
+<span class="line marked"><i>124</i><span class="rs-text">            .any(|event| event.kind == MatchEventKind::Rejected &amp;&amp; event.order_sequence == sequence)</span></span>
+<span class="line marked"><i>125</i><span class="rs-text">    })</span></span>
+<span class="line marked"><i>126</i><span class="rs-text">}</span></span>
+<span class="line marked"><i>127</i><span class="rs-text"></span></span>
+<span class="line marked"><i>128</i><span class="rs-text"><span class="rs-comment">/// An amendment rejection carries a `Rejected` event without setting</span></span></span>
+<span class="line marked"><i>129</i><span class="rs-text"><span class="rs-comment">/// `response.error`; the event is the authority.</span></span></span>
+<span class="line marked"><i>130</i><span class="rs-text"><span class="rs-keyword">fn</span> amend_rejected(response: &amp;MatchEngineResponse) -&gt; bool {</span></span>
+<span class="line marked"><i>131</i><span class="rs-text">    response</span></span>
+<span class="line marked"><i>132</i><span class="rs-text">        .events</span></span>
+<span class="line marked"><i>133</i><span class="rs-text">        .iter()</span></span>
+<span class="line marked"><i>134</i><span class="rs-text">        .any(|event| event.kind == MatchEventKind::Rejected)</span></span>
+<span class="line marked"><i>135</i><span class="rs-text">}</span></span>
+<span class="line"><i>136</i><span class="rs-text"></span></span>
+<span class="line"><i>137</i><span class="rs-text"><span class="rs-comment">/// Surface the engine's rejection reason in the dispatcher log. The ledger</span></span></span>
+<span class="line"><i>138</i><span class="rs-text"><span class="rs-comment">/// intent only records the terminal state, so the reason would otherwise be</span></span></span></code></pre></div><p>下单业务拒绝需要有响应序号，且至少一个 Rejected 事件属于这个序号。改单的判断另有函数。单笔下单的调用处还会检查引擎响应的 error 字段。要区分拿到明确的失败回执和连接中断，后者连回执都没有，无法推断订单未进入引擎。</p></section><section class="tour-step" id="stop-2"><h3><span>02</span> 为何不能只取最后一个事件</h3><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/ledger/src/dispatch.rs#L160-L175" data-path="ledger/src/dispatch.rs" data-hash="#L160-L175">为何不能只取最后一个事件</a><small>ledger/src/dispatch.rs 160–175</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>157</i><span class="rs-text"><span class="rs-comment">/// so binding it separately can leave an open order with a retained hold; bind</span></span></span>
+<span class="line"><i>158</i><span class="rs-text"><span class="rs-comment">/// and finish in one ledger entry instead. A terminal event with a fill still</span></span></span>
+<span class="line"><i>159</i><span class="rs-text"><span class="rs-comment">/// takes the normal bind path so the ingestor can settle it.</span></span></span>
+<span class="line marked"><i>160</i><span class="rs-text"><span class="rs-keyword">fn</span> terminal_without_fill(response: &amp;MatchEngineResponse, sequence: u64) -&gt; Option&lt;OrderState&gt; {</span></span>
+<span class="line marked"><i>161</i><span class="rs-text">    <span class="rs-keyword">let</span> <span class="rs-keyword">mut</span> terminal = <span class="rs-keyword">None</span>;</span></span>
+<span class="line marked"><i>162</i><span class="rs-text">    <span class="rs-keyword">let</span> <span class="rs-keyword">mut</span> filled = <span class="rs-keyword">false</span>;</span></span>
+<span class="line marked"><i>163</i><span class="rs-text">    <span class="rs-keyword">for</span> event <span class="rs-keyword">in</span> &amp;response.events {</span></span>
+<span class="line marked"><i>164</i><span class="rs-text">        <span class="rs-keyword">if</span> event.order_sequence != sequence {</span></span>
+<span class="line marked"><i>165</i><span class="rs-text">            <span class="rs-keyword">continue</span>;</span></span>
+<span class="line marked"><i>166</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>167</i><span class="rs-text">        <span class="rs-keyword">match</span> event.kind {</span></span>
+<span class="line marked"><i>168</i><span class="rs-text">            MatchEventKind::Fill =&gt; filled = <span class="rs-keyword">true</span>,</span></span>
+<span class="line marked"><i>169</i><span class="rs-text">            MatchEventKind::Cancelled =&gt; terminal = <span class="rs-keyword">Some</span>(OrderState::Cancelled),</span></span>
+<span class="line marked"><i>170</i><span class="rs-text">            MatchEventKind::Expired =&gt; terminal = <span class="rs-keyword">Some</span>(OrderState::Expired),</span></span>
+<span class="line marked"><i>171</i><span class="rs-text">            _ =&gt; {}</span></span>
+<span class="line marked"><i>172</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>173</i><span class="rs-text">    }</span></span>
+<span class="line marked"><i>174</i><span class="rs-text">    <span class="rs-keyword">if</span> filled { <span class="rs-keyword">None</span> } <span class="rs-keyword">else</span> { terminal }</span></span>
+<span class="line marked"><i>175</i><span class="rs-text">}</span></span>
+<span class="line"><i>176</i><span class="rs-text"></span></span>
+<span class="line"><i>177</i><span class="rs-text"><span class="rs-comment">/// Builds the engine request for one outbox record. The keys are the same</span></span></span>
+<span class="line"><i>178</i><span class="rs-text"><span class="rs-comment">/// deterministic keys the per-record path uses, so a retry of a coalesced page</span></span></span></code></pre></div><p>扫描时跳过别人的序号。取消或过期会记下候选终态，任何一笔 Fill 都把 filled 置为真。最终只要有成交就放弃捷径。None 只说明此处不合并，可能是正在挂单，也可能是等着记一笔成交，并不保证还在簿上。</p></section><section class="tour-step" id="stop-3"><h3><span>03</span> 调用处怎样选择命令</h3><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/ledger/src/dispatch.rs#L1939-L1958" data-path="ledger/src/dispatch.rs" data-hash="#L1939-L1958">调用处怎样选择命令</a><small>ledger/src/dispatch.rs 1939–1958</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>1936</i><span class="rs-text">                            order_id: intent.id,</span></span>
+<span class="line"><i>1937</i><span class="rs-text">                        })</span></span>
+<span class="line"><i>1938</i><span class="rs-text">                        .<span class="rs-keyword">await</span>;</span></span>
+<span class="line marked"><i>1939</i><span class="rs-text">                    <span class="rs-keyword">self</span>.stats.rejected = <span class="rs-keyword">self</span>.stats.rejected.saturating_add(1);</span></span>
+<span class="line marked"><i>1940</i><span class="rs-text">                    <span class="rs-keyword">return</span> <span class="rs-keyword">Ok</span>(());</span></span>
+<span class="line marked"><i>1941</i><span class="rs-text">                }</span></span>
+<span class="line marked"><i>1942</i><span class="rs-text">                <span class="rs-keyword">if</span> <span class="rs-keyword">let</span> <span class="rs-keyword">Some</span>(sequence) = result.response.sequence {</span></span>
+<span class="line marked"><i>1943</i><span class="rs-text">                    <span class="rs-keyword">let</span> command = <span class="rs-keyword">match</span> terminal_without_fill(&amp;result.response, sequence) {</span></span>
+<span class="line marked"><i>1944</i><span class="rs-text">                        <span class="rs-keyword">Some</span>(state) =&gt; LedgerCommand::BindAndFinish {</span></span>
+<span class="line marked"><i>1945</i><span class="rs-text">                            order_id: intent.id,</span></span>
+<span class="line marked"><i>1946</i><span class="rs-text">                            engine_id: target.target.engine_id,</span></span>
+<span class="line marked"><i>1947</i><span class="rs-text">                            engine_sequence: sequence,</span></span>
+<span class="line marked"><i>1948</i><span class="rs-text">                            state,</span></span>
+<span class="line marked"><i>1949</i><span class="rs-text">                        },</span></span>
+<span class="line marked"><i>1950</i><span class="rs-text">                        <span class="rs-keyword">None</span> =&gt; LedgerCommand::BindOrder {</span></span>
+<span class="line marked"><i>1951</i><span class="rs-text">                            order_id: intent.id,</span></span>
+<span class="line marked"><i>1952</i><span class="rs-text">                            engine_id: target.target.engine_id,</span></span>
+<span class="line marked"><i>1953</i><span class="rs-text">                            engine_sequence: sequence,</span></span>
+<span class="line marked"><i>1954</i><span class="rs-text">                        },</span></span>
+<span class="line marked"><i>1955</i><span class="rs-text">                    };</span></span>
+<span class="line marked"><i>1956</i><span class="rs-text">                    <span class="rs-keyword">let</span> _ = <span class="rs-keyword">self</span>.ledger.submit(&amp;command).<span class="rs-keyword">await</span>;</span></span>
+<span class="line marked"><i>1957</i><span class="rs-text">                }</span></span>
+<span class="line marked"><i>1958</i><span class="rs-text">                <span class="rs-keyword">self</span>.stats.submitted = <span class="rs-keyword">self</span>.stats.submitted.saturating_add(1);</span></span>
+<span class="line"><i>1959</i><span class="rs-text">                <span class="rs-keyword">Ok</span>(())</span></span>
+<span class="line"><i>1960</i><span class="rs-text">            }</span></span>
+<span class="line"><i>1961</i><span class="rs-text">            <span class="rs-keyword">Err</span>(DispatchError::Definite(_)) =&gt; {</span></span></code></pre></div><p>在有序号的成功路径，若走捷径，把终态和序号放进同一条 BindAndFinish。因为消费端可能在绑定到达前遇到一个尚未绑定的取消事件并跳过它，若只发普通绑定，冻结就可能一直留着。只要有成交，就要留下由有序事件完成结算的机会。</p></section><section class="tour-step" id="stop-4"><h3><span>04</span> 守住迟到绑定的边界</h3><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/ledger/src/state.rs#L1674-L1703" data-path="ledger/src/state.rs" data-hash="#L1674-L1703">守住迟到绑定的边界</a><small>ledger/src/state.rs 1674–1703</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>1671</i><span class="rs-text">            .orders</span></span>
+<span class="line"><i>1672</i><span class="rs-text">            .get(&amp;order_id)</span></span>
+<span class="line"><i>1673</i><span class="rs-text">            .ok_or(LedgerErrorCode::OrderNotFound)?;</span></span>
+<span class="line marked"><i>1674</i><span class="rs-text">        <span class="rs-keyword">if</span> <span class="rs-keyword">let</span> <span class="rs-keyword">Some</span>(existing) = order.engine_sequence</span></span>
+<span class="line marked"><i>1675</i><span class="rs-text">            &amp;&amp; existing == engine_sequence</span></span>
+<span class="line marked"><i>1676</i><span class="rs-text">            &amp;&amp; order.engine_id == <span class="rs-keyword">Some</span>(engine_id)</span></span>
+<span class="line marked"><i>1677</i><span class="rs-text">        {</span></span>
+<span class="line marked"><i>1678</i><span class="rs-text">            <span class="rs-keyword">return</span> <span class="rs-keyword">Ok</span>(<span class="rs-keyword">self</span>.intent_outcome(&amp;order));</span></span>
+<span class="line marked"><i>1679</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>1680</i><span class="rs-text">        <span class="rs-keyword">if</span> order.state.is_terminal() &amp;&amp; order.engine_sequence.is_some() {</span></span>
+<span class="line marked"><i>1681</i><span class="rs-text">            <span class="rs-keyword">return</span> <span class="rs-keyword">Err</span>(LedgerErrorCode::OrderTerminal);</span></span>
+<span class="line marked"><i>1682</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>1683</i><span class="rs-text">        <span class="rs-comment">// A terminal intent cannot be reopened by a late engine bind. A fill</span></span></span>
+<span class="line marked"><i>1684</i><span class="rs-text">        <span class="rs-comment">// can arrive before its bind, so only `Filled` is allowed to attach a</span></span></span>
+<span class="line marked"><i>1685</i><span class="rs-text">        <span class="rs-comment">// late sequence; cancelled/rejected intents must stay terminal.</span></span></span>
+<span class="line marked"><i>1686</i><span class="rs-text">        <span class="rs-keyword">if</span> order.state.is_terminal() &amp;&amp; order.state != OrderState::Filled {</span></span>
+<span class="line marked"><i>1687</i><span class="rs-text">            <span class="rs-keyword">return</span> <span class="rs-keyword">Err</span>(LedgerErrorCode::OrderTerminal);</span></span>
+<span class="line marked"><i>1688</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>1689</i><span class="rs-text">        <span class="rs-keyword">let</span> target = order.target;</span></span>
+<span class="line marked"><i>1690</i><span class="rs-text">        <span class="rs-keyword">let</span> conflicting_terminal = <span class="rs-keyword">if</span> <span class="rs-keyword">let</span> <span class="rs-keyword">Some</span>(mapped) = <span class="rs-keyword">self</span></span></span>
+<span class="line marked"><i>1691</i><span class="rs-text">            .sequence_orders</span></span>
+<span class="line marked"><i>1692</i><span class="rs-text">            .get(&amp;(target, engine_sequence))</span></span>
+<span class="line marked"><i>1693</i><span class="rs-text">            .copied()</span></span>
+<span class="line marked"><i>1694</i><span class="rs-text">            &amp;&amp; mapped != order_id</span></span>
+<span class="line marked"><i>1695</i><span class="rs-text">        {</span></span>
+<span class="line marked"><i>1696</i><span class="rs-text">            <span class="rs-keyword">let</span> terminal = <span class="rs-keyword">self</span></span></span>
+<span class="line marked"><i>1697</i><span class="rs-text">                .orders</span></span>
+<span class="line marked"><i>1698</i><span class="rs-text">                .get(&amp;mapped)</span></span>
+<span class="line marked"><i>1699</i><span class="rs-text">                .is_some_and(|conflict| conflict.state.is_terminal());</span></span>
+<span class="line marked"><i>1700</i><span class="rs-text">            <span class="rs-keyword">if</span> !terminal {</span></span>
+<span class="line marked"><i>1701</i><span class="rs-text">                <span class="rs-keyword">return</span> <span class="rs-keyword">Err</span>(LedgerErrorCode::SequenceAlreadyBound);</span></span>
+<span class="line marked"><i>1702</i><span class="rs-text">            }</span></span>
+<span class="line marked"><i>1703</i><span class="rs-text">            <span class="rs-keyword">Some</span>(mapped)</span></span>
+<span class="line"><i>1704</i><span class="rs-text">        } <span class="rs-keyword">else</span> {</span></span>
+<span class="line"><i>1705</i><span class="rs-text">            <span class="rs-keyword">None</span></span></span>
+<span class="line"><i>1706</i><span class="rs-text">        };</span></span></code></pre></div><p>同一引擎、同一序号重复到达可以直接返回。已取消和拒绝的单不允许复活。成交抢先完成造成的 Filled 有一个补录序号的例外。反查键还包含目标市场，当位置已被另一张活动单占用，必须拒绝，不可覆盖其付款关系。</p></section><section class="tour-step" id="stop-5"><h3><span>05</span> 绑定会改动哪些索引</h3><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/ledger/src/state.rs#L1733-L1760" data-path="ledger/src/state.rs" data-hash="#L1733-L1760">绑定会改动哪些索引</a><small>ledger/src/state.rs 1733–1760</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>1730</i><span class="rs-text">            <span class="rs-keyword">let</span> <span class="rs-keyword">Some</span>(order) = <span class="rs-keyword">self</span>.orders.get_mut(&amp;order_id) <span class="rs-keyword">else</span> {</span></span>
+<span class="line"><i>1731</i><span class="rs-text">                <span class="rs-keyword">return</span> <span class="rs-keyword">Err</span>(LedgerErrorCode::OrderNotFound);</span></span>
+<span class="line"><i>1732</i><span class="rs-text">            };</span></span>
+<span class="line marked"><i>1733</i><span class="rs-text">            <span class="rs-keyword">if</span> order.state == OrderState::PendingSubmit || order.state == OrderState::Unknown {</span></span>
+<span class="line marked"><i>1734</i><span class="rs-text">                order.state = OrderState::Open;</span></span>
+<span class="line marked"><i>1735</i><span class="rs-text">            }</span></span>
+<span class="line marked"><i>1736</i><span class="rs-text">            order.engine_id = <span class="rs-keyword">Some</span>(engine_id);</span></span>
+<span class="line marked"><i>1737</i><span class="rs-text">            order.engine_sequence = <span class="rs-keyword">Some</span>(engine_sequence);</span></span>
+<span class="line marked"><i>1738</i><span class="rs-text">            order.updated_seq = seq;</span></span>
+<span class="line marked"><i>1739</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>1740</i><span class="rs-text">        <span class="rs-comment">// A fill can reach the ledger before the engine write response binds</span></span></span>
+<span class="line marked"><i>1741</i><span class="rs-text">        <span class="rs-comment">// its sequence. The late bind updates `updated_seq` on a terminal</span></span></span>
+<span class="line marked"><i>1742</i><span class="rs-text">        <span class="rs-comment">// order, so keep its retention-index key in sync.</span></span></span>
+<span class="line marked"><i>1743</i><span class="rs-text">        <span class="rs-keyword">if</span> was_terminal {</span></span>
+<span class="line marked"><i>1744</i><span class="rs-text">            <span class="rs-keyword">self</span>.terminal_orders</span></span>
+<span class="line marked"><i>1745</i><span class="rs-text">                .remove(&amp;(previous_updated_seq, order_id));</span></span>
+<span class="line marked"><i>1746</i><span class="rs-text">            <span class="rs-keyword">self</span>.terminal_orders.insert((seq, order_id));</span></span>
+<span class="line marked"><i>1747</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>1748</i><span class="rs-text">        <span class="rs-keyword">if</span> <span class="rs-keyword">let</span> <span class="rs-keyword">Some</span>(previous) = previous_sequence</span></span>
+<span class="line marked"><i>1749</i><span class="rs-text">            &amp;&amp; previous != engine_sequence</span></span>
+<span class="line marked"><i>1750</i><span class="rs-text">        {</span></span>
+<span class="line marked"><i>1751</i><span class="rs-text">            <span class="rs-keyword">self</span>.sequence_orders.remove(&amp;(target, previous));</span></span>
+<span class="line marked"><i>1752</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>1753</i><span class="rs-text">        <span class="rs-keyword">self</span>.sequence_orders</span></span>
+<span class="line marked"><i>1754</i><span class="rs-text">            .insert((target, engine_sequence), order_id);</span></span>
+<span class="line marked"><i>1755</i><span class="rs-text">        <span class="rs-keyword">let</span> <span class="rs-keyword">Some</span>(order) = <span class="rs-keyword">self</span>.orders.get(&amp;order_id).copied() <span class="rs-keyword">else</span> {</span></span>
+<span class="line marked"><i>1756</i><span class="rs-text">            <span class="rs-keyword">return</span> <span class="rs-keyword">Err</span>(LedgerErrorCode::OrderNotFound);</span></span>
+<span class="line marked"><i>1757</i><span class="rs-text">        };</span></span>
+<span class="line marked"><i>1758</i><span class="rs-text">        <span class="rs-keyword">let</span> outcome = <span class="rs-keyword">self</span>.intent_outcome(&amp;order);</span></span>
+<span class="line marked"><i>1759</i><span class="rs-text">        <span class="rs-keyword">self</span>.mark_outbox(order_id, OutboxKind::Submit, OutboxState::Done);</span></span>
+<span class="line marked"><i>1760</i><span class="rs-text">        <span class="rs-keyword">Ok</span>(outcome)</span></span>
+<span class="line"><i>1761</i><span class="rs-text">    }</span></span>
+<span class="line"><i>1762</i><span class="rs-text"></span></span>
+<span class="line"><i>1763</i><span class="rs-text">    <span class="rs-comment">/// Apply a batch of binds in one Raft entry. Everything is validated</span></span></span></code></pre></div><p>等待提交或状态未知才变成 Open。写入引擎身份和序号，必要时移动终态保留索引，换掉旧反查键，完成提交待办。这里没有按成交额扣款。看见 Open 就去更新用户已买数量，会重复承担下一段消费逻辑的工作。</p></section><section class="tour-step" id="stop-6"><h3><span>06</span> 零成交才交给这条捷径</h3><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/ledger/src/state.rs#L1845-L1863" data-path="ledger/src/state.rs" data-hash="#L1845-L1863">零成交才交给这条捷径</a><small>ledger/src/state.rs 1845–1863</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>1842</i><span class="rs-text">        state: OrderState,</span></span>
+<span class="line"><i>1843</i><span class="rs-text">        seq: u64,</span></span>
+<span class="line"><i>1844</i><span class="rs-text">    ) -&gt; Result&lt;LedgerOutcome, LedgerErrorCode&gt; {</span></span>
+<span class="line marked"><i>1845</i><span class="rs-text">        <span class="rs-keyword">if</span> !matches!(state, OrderState::Cancelled | OrderState::Expired) {</span></span>
+<span class="line marked"><i>1846</i><span class="rs-text">            <span class="rs-keyword">return</span> <span class="rs-keyword">Err</span>(LedgerErrorCode::InvalidState);</span></span>
+<span class="line marked"><i>1847</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>1848</i><span class="rs-text">        <span class="rs-keyword">let</span> order = *<span class="rs-keyword">self</span></span></span>
+<span class="line marked"><i>1849</i><span class="rs-text">            .orders</span></span>
+<span class="line marked"><i>1850</i><span class="rs-text">            .get(&amp;order_id)</span></span>
+<span class="line marked"><i>1851</i><span class="rs-text">            .ok_or(LedgerErrorCode::OrderNotFound)?;</span></span>
+<span class="line marked"><i>1852</i><span class="rs-text">        <span class="rs-keyword">if</span> order.state == state</span></span>
+<span class="line marked"><i>1853</i><span class="rs-text">            &amp;&amp; order.engine_sequence == <span class="rs-keyword">Some</span>(engine_sequence)</span></span>
+<span class="line marked"><i>1854</i><span class="rs-text">            &amp;&amp; order.engine_id == <span class="rs-keyword">Some</span>(engine_id)</span></span>
+<span class="line marked"><i>1855</i><span class="rs-text">        {</span></span>
+<span class="line marked"><i>1856</i><span class="rs-text">            <span class="rs-keyword">return</span> <span class="rs-keyword">Ok</span>(<span class="rs-keyword">self</span>.intent_outcome(&amp;order));</span></span>
+<span class="line marked"><i>1857</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>1858</i><span class="rs-text">        <span class="rs-keyword">if</span> order.state.is_terminal() {</span></span>
+<span class="line marked"><i>1859</i><span class="rs-text">            <span class="rs-keyword">return</span> <span class="rs-keyword">Err</span>(LedgerErrorCode::OrderTerminal);</span></span>
+<span class="line marked"><i>1860</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>1861</i><span class="rs-text">        <span class="rs-keyword">self</span>.bind_order(order_id, engine_id, engine_sequence, seq)?;</span></span>
+<span class="line marked"><i>1862</i><span class="rs-text">        <span class="rs-keyword">self</span>.finish_order(order_id, state, seq)</span></span>
+<span class="line marked"><i>1863</i><span class="rs-text">    }</span></span>
+<span class="line"><i>1864</i><span class="rs-text"></span></span>
+<span class="line"><i>1865</i><span class="rs-text">    <span class="rs-comment">/// Stop retrying a record that outlived the safe engine dedupe window. The</span></span></span>
+<span class="line"><i>1866</i><span class="rs-text">    <span class="rs-comment">/// hold is intentionally retained: the engine may already have the order,</span></span></span></code></pre></div><p>函数只接受取消或过期，精确重复可成功返回。它负责先绑定再结束。注意参数里没有整份成交事件，状态机无法靠这段检查证明零成交，调用者必须负起筛选责任。设计测试时要把调用端与被调用端分开覆盖。</p></section><h2 id="topic-3">自己验证</h2><p>在仓库根目录用这条命令复现，检查有匹配的测试通过。</p><p><code>cargo test --locked --manifest-path ledger/Cargo.toml --lib no_fill_terminal_events_bind_and_finish</code></p><p>在仓库根目录用这条命令复现，检查有匹配的测试通过。</p><p><code>cargo test --locked --manifest-path ledger/Cargo.toml --lib bind_and_finish_records_the_sequence_and_releases_the_hold</code></p><h2 id="quiz">自检与设计练习</h2><details class="quiz"><summary>如何补一个最有价值的混合回执用例？</summary><div class="answer"><p>同一序号放入一个成交与一个取消，正反顺序各运行一次，都应放弃合并。再把成交换成别人的序号，当前单应能合并终止。这样同时验证身份过滤与事件顺序独立性。</p></div></details><details class="quiz"><summary>如果已结束的单还保留在反查表，会永远占着这个序号吗？</summary><div class="answer"><p>冲突方已经终态时，代码允许解除它的旧映射，再让活动单接管。保留历史订单记录与继续拥有活动路由是两件事。应额外验证旧单状态和资金没有被这一动作复活。</p></div></details><nav class="related" aria-label="关联课程"><strong>回到原理与设计</strong><a href="../03_dispatch/02_binding.html"><b>S3.2</b><span>有了引擎序号，为什么还不能一律标记「已挂单」？</span></a><a href="../03_dispatch/04_cancel.html"><b>S3.4</b><span>用户点了撤单，为什么一秒后仍然收到成交？</span></a></nav><h2 id="sources">源码核对</h2><details class="proof"><summary>解开终态旧映射<small>ledger/src/state.rs 1719–1729</small></summary><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/ledger/src/state.rs#L1719-L1729" data-path="ledger/src/state.rs" data-hash="#L1719-L1729">解开终态旧映射</a><small>ledger/src/state.rs 1719–1729</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>1716</i><span class="rs-text">            <span class="rs-keyword">self</span>.journal_terminal((previous_updated_seq, order_id));</span></span>
+<span class="line"><i>1717</i><span class="rs-text">            <span class="rs-keyword">self</span>.journal_terminal((seq, order_id));</span></span>
+<span class="line"><i>1718</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>1719</i><span class="rs-text">        <span class="rs-keyword">if</span> <span class="rs-keyword">let</span> <span class="rs-keyword">Some</span>(mapped) = conflicting_terminal {</span></span>
+<span class="line marked"><i>1720</i><span class="rs-text">            <span class="rs-comment">// A retained terminal order's sequence mapping is no longer needed</span></span></span>
+<span class="line marked"><i>1721</i><span class="rs-text">            <span class="rs-comment">// for lifecycle events. Detach it so a recovered stale submission</span></span></span>
+<span class="line marked"><i>1722</i><span class="rs-text">            <span class="rs-comment">// can take ownership of its live engine sequence instead of</span></span></span>
+<span class="line marked"><i>1723</i><span class="rs-text">            <span class="rs-comment">// retrying `SequenceAlreadyBound` until terminal retention prunes it.</span></span></span>
+<span class="line marked"><i>1724</i><span class="rs-text">            <span class="rs-keyword">self</span>.journal_order(mapped);</span></span>
+<span class="line marked"><i>1725</i><span class="rs-text">            <span class="rs-keyword">if</span> <span class="rs-keyword">let</span> <span class="rs-keyword">Some</span>(conflict) = <span class="rs-keyword">self</span>.orders.get_mut(&amp;mapped) {</span></span>
+<span class="line marked"><i>1726</i><span class="rs-text">                conflict.engine_sequence = <span class="rs-keyword">None</span>;</span></span>
+<span class="line marked"><i>1727</i><span class="rs-text">            }</span></span>
+<span class="line marked"><i>1728</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>1729</i><span class="rs-text">        {</span></span>
+<span class="line"><i>1730</i><span class="rs-text">            <span class="rs-keyword">let</span> <span class="rs-keyword">Some</span>(order) = <span class="rs-keyword">self</span>.orders.get_mut(&amp;order_id) <span class="rs-keyword">else</span> {</span></span>
+<span class="line"><i>1731</i><span class="rs-text">                <span class="rs-keyword">return</span> <span class="rs-keyword">Err</span>(LedgerErrorCode::OrderNotFound);</span></span>
+<span class="line"><i>1732</i><span class="rs-text">            };</span></span></code></pre></div></details><details class="proof"><summary>合并命令的断言<small>ledger/src/state.rs 4534–4562</small></summary><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/ledger/src/state.rs#L4534-L4562" data-path="ledger/src/state.rs" data-hash="#L4534-L4562">合并命令的断言</a><small>ledger/src/state.rs 4534–4562</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>4531</i><span class="rs-text">    }</span></span>
+<span class="line"><i>4532</i><span class="rs-text"></span></span>
+<span class="line"><i>4533</i><span class="rs-text">    #[test]</span></span>
+<span class="line marked"><i>4534</i><span class="rs-text">    <span class="rs-keyword">fn</span> bind_and_finish_records_the_sequence_and_releases_the_hold() {</span></span>
+<span class="line marked"><i>4535</i><span class="rs-text">        <span class="rs-keyword">let</span> <span class="rs-keyword">mut</span> state = LedgerState::default();</span></span>
+<span class="line marked"><i>4536</i><span class="rs-text">        deposit(&amp;<span class="rs-keyword">mut</span> state, 7, QUOTE, 10_000, 1);</span></span>
+<span class="line marked"><i>4537</i><span class="rs-text">        place_buy(&amp;<span class="rs-keyword">mut</span> state, 100, 900, 7, 100, 1, 100);</span></span>
+<span class="line marked"><i>4538</i><span class="rs-text">        <span class="rs-keyword">let</span> response = state.apply(&amp;LedgerCommand::BindAndFinish {</span></span>
+<span class="line marked"><i>4539</i><span class="rs-text">            order_id: 100,</span></span>
+<span class="line marked"><i>4540</i><span class="rs-text">            engine_id: 1,</span></span>
+<span class="line marked"><i>4541</i><span class="rs-text">            engine_sequence: 7,</span></span>
+<span class="line marked"><i>4542</i><span class="rs-text">            state: OrderState::Cancelled,</span></span>
+<span class="line marked"><i>4543</i><span class="rs-text">        });</span></span>
+<span class="line marked"><i>4544</i><span class="rs-text">        assert!(response.is_ok(), <span class="rs-literal">&quot;{response}&quot;</span>);</span></span>
+<span class="line marked"><i>4545</i><span class="rs-text">        <span class="rs-keyword">let</span> order = state.order(100).unwrap();</span></span>
+<span class="line marked"><i>4546</i><span class="rs-text">        assert_eq!(order.state, OrderState::Cancelled);</span></span>
+<span class="line marked"><i>4547</i><span class="rs-text">        assert_eq!(order.engine_sequence, <span class="rs-keyword">Some</span>(7));</span></span>
+<span class="line marked"><i>4548</i><span class="rs-text">        assert_eq!(state.held(7, QUOTE), Fixed::ZERO);</span></span>
+<span class="line marked"><i>4549</i><span class="rs-text">        assert_eq!(state.order_by_sequence(1, 7).unwrap().id, 100);</span></span>
+<span class="line marked"><i>4550</i><span class="rs-text">        assert_eq!(state.order_view(100).unwrap().submit, OutboxState::Done);</span></span>
+<span class="line marked"><i>4551</i><span class="rs-text">        state.validate().unwrap();</span></span>
+<span class="line marked"><i>4552</i><span class="rs-text"></span></span>
+<span class="line marked"><i>4553</i><span class="rs-text">        <span class="rs-keyword">let</span> repeated = state.apply(&amp;LedgerCommand::BindAndFinish {</span></span>
+<span class="line marked"><i>4554</i><span class="rs-text">            order_id: 100,</span></span>
+<span class="line marked"><i>4555</i><span class="rs-text">            engine_id: 1,</span></span>
+<span class="line marked"><i>4556</i><span class="rs-text">            engine_sequence: 7,</span></span>
+<span class="line marked"><i>4557</i><span class="rs-text">            state: OrderState::Cancelled,</span></span>
+<span class="line marked"><i>4558</i><span class="rs-text">        });</span></span>
+<span class="line marked"><i>4559</i><span class="rs-text">        assert!(repeated.is_ok(), <span class="rs-literal">&quot;{repeated}&quot;</span>);</span></span>
+<span class="line marked"><i>4560</i><span class="rs-text">        state.validate().unwrap();</span></span>
+<span class="line marked"><i>4561</i><span class="rs-text"></span></span>
+<span class="line marked"><i>4562</i><span class="rs-text">        <span class="rs-keyword">let</span> stale = state.apply(&amp;LedgerCommand::BindAndFinish {</span></span>
+<span class="line"><i>4563</i><span class="rs-text">            order_id: 100,</span></span>
+<span class="line"><i>4564</i><span class="rs-text">            engine_id: 1,</span></span>
+<span class="line"><i>4565</i><span class="rs-text">            engine_sequence: 8,</span></span></code></pre></div></details><details class="proof"><summary>成交先于绑定的回归用例<small>ledger/src/state.rs 5274–5300</small></summary><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/ledger/src/state.rs#L5274-L5300" data-path="ledger/src/state.rs" data-hash="#L5274-L5300">成交先于绑定的回归用例</a><small>ledger/src/state.rs 5274–5300</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>5271</i><span class="rs-text">    }</span></span>
+<span class="line"><i>5272</i><span class="rs-text"></span></span>
+<span class="line"><i>5273</i><span class="rs-text">    #[test]</span></span>
+<span class="line marked"><i>5274</i><span class="rs-text">    <span class="rs-keyword">fn</span> bind_after_fill_and_repeated_terminal_commands_are_idempotent() {</span></span>
+<span class="line marked"><i>5275</i><span class="rs-text">        <span class="rs-keyword">let</span> <span class="rs-keyword">mut</span> state = LedgerState::default();</span></span>
+<span class="line marked"><i>5276</i><span class="rs-text">        deposit(&amp;<span class="rs-keyword">mut</span> state, 7, QUOTE, 10_000, 1);</span></span>
+<span class="line marked"><i>5277</i><span class="rs-text">        deposit(&amp;<span class="rs-keyword">mut</span> state, 8, BASE, 10, 2);</span></span>
+<span class="line marked"><i>5278</i><span class="rs-text">        place_buy(&amp;<span class="rs-keyword">mut</span> state, 100, 900, 7, 100, 10, 1_000);</span></span>
+<span class="line marked"><i>5279</i><span class="rs-text">        place_sell(&amp;<span class="rs-keyword">mut</span> state, 200, 901, 8, 100, 10);</span></span>
+<span class="line marked"><i>5280</i><span class="rs-text">        settle(&amp;<span class="rs-keyword">mut</span> state, (1, 20, 0), 100, 200, 100, 10, 0, 0);</span></span>
+<span class="line marked"><i>5281</i><span class="rs-text"></span></span>
+<span class="line marked"><i>5282</i><span class="rs-text">        <span class="rs-comment">// The engine write response can arrive after the fill event.</span></span></span>
+<span class="line marked"><i>5283</i><span class="rs-text">        <span class="rs-keyword">let</span> bound = state.apply(&amp;LedgerCommand::BindOrder {</span></span>
+<span class="line marked"><i>5284</i><span class="rs-text">            order_id: 100,</span></span>
+<span class="line marked"><i>5285</i><span class="rs-text">            engine_id: 7,</span></span>
+<span class="line marked"><i>5286</i><span class="rs-text">            engine_sequence: 55,</span></span>
+<span class="line marked"><i>5287</i><span class="rs-text">        });</span></span>
+<span class="line marked"><i>5288</i><span class="rs-text">        assert_eq!(intent_state(&amp;bound), OrderState::Filled);</span></span>
+<span class="line marked"><i>5289</i><span class="rs-text">        assert_eq!(state.order(100).unwrap().engine_sequence, <span class="rs-keyword">Some</span>(55));</span></span>
+<span class="line marked"><i>5290</i><span class="rs-text">        assert_eq!(state.order_view(100).unwrap().submit, OutboxState::Done);</span></span>
+<span class="line marked"><i>5291</i><span class="rs-text"></span></span>
+<span class="line marked"><i>5292</i><span class="rs-text">        <span class="rs-keyword">let</span> repeated = state.apply(&amp;LedgerCommand::BindOrder {</span></span>
+<span class="line marked"><i>5293</i><span class="rs-text">            order_id: 100,</span></span>
+<span class="line marked"><i>5294</i><span class="rs-text">            engine_id: 7,</span></span>
+<span class="line marked"><i>5295</i><span class="rs-text">            engine_sequence: 55,</span></span>
+<span class="line marked"><i>5296</i><span class="rs-text">        });</span></span>
+<span class="line marked"><i>5297</i><span class="rs-text">        assert_eq!(intent_state(&amp;repeated), OrderState::Filled);</span></span>
+<span class="line marked"><i>5298</i><span class="rs-text"></span></span>
+<span class="line marked"><i>5299</i><span class="rs-text">        <span class="rs-comment">// A different terminal transition is a conflict, not a silent rewrite.</span></span></span>
+<span class="line marked"><i>5300</i><span class="rs-text">        <span class="rs-keyword">let</span> conflict = state.apply(&amp;LedgerCommand::CancelOrder { order_id: 100 });</span></span>
+<span class="line"><i>5301</i><span class="rs-text">        assert_eq!(</span></span>
+<span class="line"><i>5302</i><span class="rs-text">            conflict.outcome,</span></span>
+<span class="line"><i>5303</i><span class="rs-text">            LedgerOutcome::Rejected {</span></span></code></pre></div></details><details class="proof"><summary>批量提交的同类选择<small>ledger/src/dispatch.rs 1214–1237</small></summary><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/ledger/src/dispatch.rs#L1214-L1237" data-path="ledger/src/dispatch.rs" data-hash="#L1214-L1237">批量提交的同类选择</a><small>ledger/src/dispatch.rs 1214–1237</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>1211</i><span class="rs-text">        <span class="rs-keyword">let</span> <span class="rs-keyword">mut</span> commands = Vec::new();</span></span>
+<span class="line"><i>1212</i><span class="rs-text">        <span class="rs-keyword">for</span> ((record, intent), response) <span class="rs-keyword">in</span> prepared.into_iter().zip(responses) {</span></span>
+<span class="line"><i>1213</i><span class="rs-text">            <span class="rs-keyword">match</span> record.kind {</span></span>
+<span class="line marked"><i>1214</i><span class="rs-text">                OutboxKind::Submit =&gt; {</span></span>
+<span class="line marked"><i>1215</i><span class="rs-text">                    <span class="rs-keyword">if</span> response.error.is_some() || place_rejected(&amp;response) {</span></span>
+<span class="line marked"><i>1216</i><span class="rs-text">                        log_engine_rejection(&amp;intent, &amp;response);</span></span>
+<span class="line marked"><i>1217</i><span class="rs-text">                        commands.push(LedgerCommand::RejectOrder {</span></span>
+<span class="line marked"><i>1218</i><span class="rs-text">                            order_id: intent.id,</span></span>
+<span class="line marked"><i>1219</i><span class="rs-text">                        });</span></span>
+<span class="line marked"><i>1220</i><span class="rs-text">                        <span class="rs-keyword">self</span>.stats.rejected = <span class="rs-keyword">self</span>.stats.rejected.saturating_add(1);</span></span>
+<span class="line marked"><i>1221</i><span class="rs-text">                    } <span class="rs-keyword">else</span> <span class="rs-keyword">if</span> <span class="rs-keyword">let</span> <span class="rs-keyword">Some</span>(sequence) = response.sequence {</span></span>
+<span class="line marked"><i>1222</i><span class="rs-text">                        <span class="rs-keyword">match</span> terminal_without_fill(&amp;response, sequence) {</span></span>
+<span class="line marked"><i>1223</i><span class="rs-text">                            <span class="rs-keyword">Some</span>(state) =&gt; commands.push(LedgerCommand::BindAndFinish {</span></span>
+<span class="line marked"><i>1224</i><span class="rs-text">                                order_id: intent.id,</span></span>
+<span class="line marked"><i>1225</i><span class="rs-text">                                engine_id,</span></span>
+<span class="line marked"><i>1226</i><span class="rs-text">                                engine_sequence: sequence,</span></span>
+<span class="line marked"><i>1227</i><span class="rs-text">                                state,</span></span>
+<span class="line marked"><i>1228</i><span class="rs-text">                            }),</span></span>
+<span class="line marked"><i>1229</i><span class="rs-text">                            <span class="rs-keyword">None</span> =&gt; {</span></span>
+<span class="line marked"><i>1230</i><span class="rs-text">                                binds.insert(intent.id, sequence);</span></span>
+<span class="line marked"><i>1231</i><span class="rs-text">                            }</span></span>
+<span class="line marked"><i>1232</i><span class="rs-text">                        }</span></span>
+<span class="line marked"><i>1233</i><span class="rs-text">                        <span class="rs-keyword">self</span>.stats.submitted = <span class="rs-keyword">self</span>.stats.submitted.saturating_add(1);</span></span>
+<span class="line marked"><i>1234</i><span class="rs-text">                    }</span></span>
+<span class="line marked"><i>1235</i><span class="rs-text">                }</span></span>
+<span class="line marked"><i>1236</i><span class="rs-text">                OutboxKind::Cancel =&gt; {</span></span>
+<span class="line marked"><i>1237</i><span class="rs-text">                    <span class="rs-keyword">if</span> response.error.is_none() {</span></span>
+<span class="line"><i>1238</i><span class="rs-text">                        <span class="rs-keyword">self</span>.stats.cancelled = <span class="rs-keyword">self</span>.stats.cancelled.saturating_add(1);</span></span>
+<span class="line"><i>1239</i><span class="rs-text">                    }</span></span>
+<span class="line"><i>1240</i><span class="rs-text">                }</span></span></code></pre></div></details><button class="complete" aria-pressed="false" type="button">标记学完</button></article></div></main><nav class="bottom" aria-label="前后课程"><div class="wrap"><a class="previous" href="04_lease.html"><small>← 上一课</small>R2.4　两名投递员怎样分工，接手人能知道上次发过吗？</a><a class="forward" href="06_quarantine.html"><small>下一课 →</small>R2.6　查不到那次提交，为什么冻结还在？</a></div></nav><footer><div class="wrap"><span>Matchengine Raft　/　494d439　·　教学演算</span><a href="#top">回到顶部 ↑</a></div></footer><dialog id="drawer" aria-label="搜索课程"><div class="drawer-head"><div><h2>全部课程</h2><small id="progress">共 200 课</small></div><button type="button" id="close" aria-label="关闭目录">×</button></div><div class="drawer-modes"><button type="button" id="by-course" aria-pressed="true">搜课程</button><button type="button" id="by-term" aria-pressed="false">查术语</button><a href="../../glossary.html">词典</a><a href="../../replay.html">逐笔调试</a></div><input type="search" id="search" placeholder="搜索课名、术语、函数或编号" aria-label="搜索课名、术语、函数或编号"><div id="results"></div></dialog><script src="../../assets/catalog.js"></script><script src="../../assets/terms.js"></script><script src="../../assets/models.js"></script><script src="../../assets/desks.js"></script><script src="../../assets/labs.js"></script><script src="../../assets/studio.js"></script><script src="../../assets/scenes.js"></script><script src="../../assets/reader.js"></script><script src="../../assets/learn.js"></script></body></html>
