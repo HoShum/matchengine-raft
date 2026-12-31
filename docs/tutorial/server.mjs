@@ -1,20 +1,20 @@
 // Read-only companion for local study. No directory listings or unrestricted repository routes.
 import { createServer } from 'node:http'
-import { readFileSync, existsSync } from 'node:fs'
+import { existsSync } from 'node:fs'
 import { readFile, realpath } from 'node:fs/promises'
 import { extname, relative, resolve, sep } from 'node:path'
 import { spawn } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
-import { escape, root, collect, rustLine } from './build.mjs'
+import { escape, root, collect, rustLine, labArticles } from './build.mjs'
 import { revision } from './course.mjs'
 
 const repo=resolve(root,'../..')
 const checkout=existsSync(resolve(repo,'match_engine/src/order_book/book.rs'))&&existsSync(resolve(repo,'ledger/src/state.rs'))&&existsSync(resolve(repo,'perp_ledger/src/state.rs'))
 const types={'.svg':'image/svg+xml; charset=utf-8','.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.woff2':'font/woff2','.txt':'text/plain; charset=utf-8','.md':'text/plain; charset=utf-8'}
-const paths=new Set(['index.html','README.md','architecture.html','architecture.md','review.html','review.md','glossary.html','glossary.md','replay.md','replay.html','learning_roadmap.html','learning_roadmap.md','match_engine/README.md','spot/README.md','perp/README.md','design/README.md','design/workbook.md','design/acceptance.html','design/acceptance.md','source/README.md'])
+const paths=new Set(['index.html','README.md','architecture.html','architecture.md','review.html','review.md','recovery.html','recovery.md','glossary.html','glossary.md','replay.md','replay.html','learning_roadmap.html','learning_roadmap.md','match_engine/README.md','spot/README.md','perp/README.md','options/README.md','delivery/README.md','design/README.md','options/workbook.md','delivery/workbook.md','design/workbook.md','design/acceptance.html','design/acceptance.md','source/README.md'])
 const files=new Set()
 const lessons=collect()
-for(const lesson of [...lessons,{dir:'',page:'replay.html',file:'replay.md',source:readFileSync(resolve(root,'replay.md'),'utf8')}]){
+for(const lesson of [...lessons,...labArticles()]){
   paths.add(lesson.file)
   paths.add(lesson.page)
   for(const m of lesson.source.matchAll(/\]\(([^)]+\.rs)#L/g)){

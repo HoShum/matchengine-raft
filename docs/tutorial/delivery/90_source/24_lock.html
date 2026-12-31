@@ -1,0 +1,269 @@
+<!doctype html>
+<!-- 由 build.mjs 从同名讲义生成。请编辑 Markdown。 -->
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>第一份价格怎样成为所有结算进程都必须沿用的条款？ · 交易系统课</title><link rel="stylesheet" href="../../assets/learn.css"><noscript><style>#menu,.complete,.jump-scene,.player,.meter,.term-filter,.path-tools,.path-stage,.path-dots,.policy-work,.policy-footer,.review-tools,#review-note,.check-question>button,a[href="#draft"],.lab-ui{display:none!important}.hero .wrap{grid-template-columns:1fr}.no-script{font-size:15px;line-height:1.7;padding-block:12px}.no-script a{text-decoration:underline}</style></noscript></head>
+<body data-root="../../" data-id="R5.24"><a class="skip" href="#main">跳至正文</a><header class="top"><div class="wrap"><a class="brand" href="../../learning_roadmap.html"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M2 4H18V9H2ZM10 12H26V17H10ZM2 20H18V25H2Z" fill="currentColor"/></svg>交易系统课</a><nav class="sections" aria-label="本页导航"><a href="#main">导读</a><a href="#lab">实验</a><a href="#tour-controls">逐步走读</a><a href="#quiz">练习</a><a href="#sources">源码</a></nav><a class="md" aria-label="查看本页 Markdown 讲义" href="24_lock.md">MD</a><button type="button" id="menu" aria-haspopup="dialog"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 5h16M2 10h16M2 15h16" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>目录</button></div><div id="read"></div></header>
+<noscript><p class="no-script wrap">当前可阅读讲义、步骤表和源码。播放动画和交互实验需要启用 JavaScript。<a href="../../learning_roadmap.html#route">查找课程</a>　<a href="../../design/workbook.md">纸笔设计手册</a></p></noscript><section class="hero" id="top"><div class="wrap"><div class="intro"><a class="eyebrow" href="../../learning_roadmap.html#R5">源码　/　交割合约源码</a><h1>第一份价格怎样成为所有结算进程都必须沿用的条款？</h1><p>两个进程都在为同一合约寻找首份交割价。甲拿到三笔观察，报 25000。乙读取稍晚，报 25200。假定甲的请求先在账本生效。沿着取价、提交、比较和重新读取四个动作，判断乙能否改用自己的数字。</p><div class="module-pips" aria-label="模块内课程"><span>R5.24</span><a href="01_listing.html" aria-label="R5.1 当季合约改名时，怎样防止旧配置把停盘的合约重新开市？" title="当季合约改名时，怎样防止旧配置把停盘的合约重新开市？"></a><a href="02_precise.html" aria-label="R5.2 一张六万美元的委托，哪两行让总冻结多了一聪？" title="一张六万美元的委托，哪两行让总冻结多了一聪？"></a><a href="03_difference.html" aria-label="R5.3 倒数公式写进 Rust 后，为什么先做的是一次减法？" title="倒数公式写进 Rust 后，为什么先做的是一次减法？"></a><a href="04_harmonic.html" aria-label="R5.4 一笔成交既能平旧仓又能开新仓，均价函数怎样知道该不该运行？" title="一笔成交既能平旧仓又能开新仓，均价函数怎样知道该不该运行？"></a><a href="05_tiers.html" aria-label="R5.5 同一份档位表，初始和维持为何挑出不同的回退值？" title="同一份档位表，初始和维持为何挑出不同的回退值？"></a><a href="06_bridge.html" aria-label="R5.6 划入走到一半，哪份记录可以证明用户的钱真的到账了？" title="划入走到一半，哪份记录可以证明用户的钱真的到账了？"></a><a href="07_gateway.html" aria-label="R5.7 同样报 21001，为什么有时被价格步长拦住，有时能过价格带？" title="同样报 21001，为什么有时被价格步长拦住，有时能过价格带？"></a><a href="08_intent.html" aria-label="R5.8 重试怎样穿过只减仓门槛，为什么仍然不能用同一个键改价？" title="重试怎样穿过只减仓门槛，为什么仍然不能用同一个键改价？"></a><a href="09_batch.html" aria-label="R5.9 批量下单第一项已经返回待提交，为什么之后根本找不到订单？" title="批量下单第一项已经返回待提交，为什么之后根本找不到订单？"></a><a href="10_dispatch.html" aria-label="R5.10 提交任务被领走却没回执，怎样核对下一次发送还是同一笔？" title="提交任务被领走却没回执，怎样核对下一次发送还是同一笔？"></a><a href="11_amend.html" aria-label="R5.11 改单金额减少，为什么只记待退，确认送达后还要等一个事件？" title="改单金额减少，为什么只记待退，确认送达后还要等一个事件？"></a><a href="12_cancel.html" aria-label="R5.12 账本还显示原价 100，为什么撤单发向了 101？" title="账本还显示原价 100，为什么撤单发向了 101？"></a><a href="13_projection.html" aria-label="R5.13 整页含两笔成交，如何证明第二笔出错时第一笔还没有落账？" title="整页含两笔成交，如何证明第二笔出错时第一笔还没有落账？"></a><a href="14_holds.html" aria-label="R5.14 从十张买入回执往下读，实际持仓押金少于目标时写进了哪个值？" title="从十张买入回执往下读，实际持仓押金少于目标时写进了哪个值？"></a><a href="15_condition.html" aria-label="R5.15 一张卖出止损如何复用原冻结，又避免触发时把多仓卖反？" title="一张卖出止损如何复用原冻结，又避免触发时把多仓卖反？"></a><a href="16_publish.html" aria-label="R5.16 实盘取价失败后，谁把旧指数留在页面上，又是谁让它退出采样？" title="实盘取价失败后，谁把旧指数留在页面上，又是谁让它退出采样？"></a><a href="17_window.html" aria-label="R5.17 同一个视图，为什么 healthy 为真而 qualifies 为假？" title="同一个视图，为什么 healthy 为真而 qualifies 为假？"></a><a href="18_checkpoint.html" aria-label="R5.18 为什么刚写入一个标记检查点，就多出一条撤单待办？" title="为什么刚写入一个标记检查点，就多出一条撤单待办？"></a><a href="19_risk.html" aria-label="R5.19 强平线、破产线和健康度，分别在哪一层算？" title="强平线、破产线和健康度，分别在哪一层算？"></a><a href="20_size.html" aria-label="R5.20 十张仓位算出要平四张，为什么真正提交的只剩两张？" title="十张仓位算出要平四张，为什么真正提交的只剩两张？"></a><a href="21_auction.html" aria-label="R5.21 破产价 16666.67、对手限价 16667、强平限价 15960，哪个进了撮合？" title="破产价 16666.67、对手限价 16667、强平限价 15960，哪个进了撮合？"></a><a href="22_delta.html" aria-label="R5.22 真实损失和被处置用户的扣款不一样，差的币由谁出？" title="真实损失和被处置用户的扣款不一样，差的币由谁出？"></a><a href="23_halt.html" aria-label="R5.23 停盘十五秒后机器重启，为什么又开始普通撤单？" title="停盘十五秒后机器重启，为什么又开始普通撤单？"></a><a href="24_lock.html" aria-label="R5.24 第一份价格怎样成为所有结算进程都必须沿用的条款？" title="第一份价格怎样成为所有结算进程都必须沿用的条款？" aria-current="page"></a><a href="25_pages.html" aria-label="R5.25 第一次收据已经出了，进程没收到回包，重试会拿到第几页？" title="第一次收据已经出了，进程没收到回包，重试会拿到第几页？"></a><a href="26_receipt.html" aria-label="R5.26 怎样用三行断言证明收据里的 153125 聪？" title="怎样用三行断言证明收据里的 153125 聪？"></a><a href="27_close.html" aria-label="R5.27 正常结算和管理关闭，谁允许跳过摘牌等待？" title="正常结算和管理关闭，谁允许跳过摘牌等待？"></a><a href="28_boundary.html" aria-label="R5.28 同一笔买单最后都读到 42，为什么一次买了四张，一次只有两张？" title="同一笔买单最后都读到 42，为什么一次买了四张，一次只有两张？"></a><a href="29_ingest.html" aria-label="R5.29 读到一页无法入账的事件，哪几种失败还能等？" title="读到一页无法入账的事件，哪几种失败还能等？"></a><a href="30_cost.html" aria-label="R5.30 还有两个并发单位，为什么请求第六十五行就被拒绝？" title="还有两个并发单位，为什么请求第六十五行就被拒绝？"></a><a href="31_read.html" aria-label="R5.31 为什么写入成功后还要带着一个数字去查余额？" title="为什么写入成功后还要带着一个数字去查余额？"></a><a href="32_snapshot.html" aria-label="R5.32 如果第一批交割后停机，快照怎样让第二批接上去？" title="如果第一批交割后停机，快照怎样让第二批接上去？"></a></div></div><section class="player" data-scene="sourceTrail" data-frames="[[&quot;走读位置&quot;,&quot;请求方&quot;,&quot;价格&quot;,&quot;笔数&quot;,&quot;读图&quot;],[&quot;先查账本&quot;,&quot;甲&quot;,&quot;未锁&quot;,&quot;无&quot;,&quot;已有条款直接接手。&quot;],[&quot;尝试窗口&quot;,&quot;甲&quot;,&quot;25000&quot;,&quot;3&quot;,&quot;健康、正价、足够的样本和正向区间。&quot;],[&quot;准备后备路径&quot;,&quot;乙&quot;,&quot;25200&quot;,&quot;4&quot;,&quot;乙也拿到窗口，先旁读失败分支。&quot;],[&quot;看备用证据&quot;,&quot;备用&quot;,&quot;配置值&quot;,&quot;合成&quot;,&quot;从证据前缀识别配置来源。&quot;],[&quot;检查基本形状&quot;,&quot;甲&quot;,&quot;25000&quot;,&quot;3&quot;,&quot;先验参数，再看是否已有记录。&quot;],[&quot;首次锁价&quot;,&quot;甲&quot;,&quot;25000&quot;,&quot;3&quot;,&quot;写入首份数据，进入结算中。&quot;],[&quot;处理竞争&quot;,&quot;乙&quot;,&quot;25000&quot;,&quot;3&quot;,&quot;拒绝后重新读取胜出的记录。&quot;]]" aria-label="分步动画"><div class="stage"></div><div class="caption" aria-live="polite"></div><div class="controls"><button type="button" class="play">播放</button><button type="button" class="back" aria-label="上一步">←</button><span class="dots"></span><button type="button" class="next" aria-label="下一步">→</button><select class="speed" aria-label="动画速度"><option value="0.7">0.7×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></div></section></div></section>
+<main id="main"><div class="reading wrap"><aside><a class="backlink" href="../../learning_roadmap.html#R5">交割合约源码</a><nav aria-label="章节定位"><a href="#topic-1">两台机器争同一份记录</a><a href="#topic-2">逐步走读 · 两台机器争同一份记录</a><a href="#topic-3">自己验证</a><a href="#quiz">自检与设计练习</a><a href="#sources">源码核对</a></nav><div class="meter"><span>课程进度</span><span class="progress-text"></span><progress aria-label="全课程已学完课数" max="400" value="0"></progress></div></aside><article><h2 id="topic-1">两台机器争同一份记录</h2><button class="jump-scene" type="button">回到页首逐步播放 ↑</button><div class="table"><table><thead><tr><th scope="col">走读位置</th><th scope="col">请求方</th><th scope="col">价格</th><th scope="col">笔数</th><th scope="col">读图</th></tr></thead><tbody><tr><td data-label="走读位置">先查账本</td><td data-label="请求方">甲</td><td data-label="价格">未锁</td><td data-label="笔数">无</td><td data-label="读图">已有条款直接接手。</td></tr><tr><td data-label="走读位置">尝试窗口</td><td data-label="请求方">甲</td><td data-label="价格">25000</td><td data-label="笔数">3</td><td data-label="读图">健康、正价、足够的样本和正向区间。</td></tr><tr><td data-label="走读位置">准备后备路径</td><td data-label="请求方">乙</td><td data-label="价格">25200</td><td data-label="笔数">4</td><td data-label="读图">乙也拿到窗口，先旁读失败分支。</td></tr><tr><td data-label="走读位置">看备用证据</td><td data-label="请求方">备用</td><td data-label="价格">配置值</td><td data-label="笔数">合成</td><td data-label="读图">从证据前缀识别配置来源。</td></tr><tr><td data-label="走读位置">检查基本形状</td><td data-label="请求方">甲</td><td data-label="价格">25000</td><td data-label="笔数">3</td><td data-label="读图">先验参数，再看是否已有记录。</td></tr><tr><td data-label="走读位置">首次锁价</td><td data-label="请求方">甲</td><td data-label="价格">25000</td><td data-label="笔数">3</td><td data-label="读图">写入首份数据，进入结算中。</td></tr><tr><td data-label="走读位置">处理竞争</td><td data-label="请求方">乙</td><td data-label="价格">25000</td><td data-label="笔数">3</td><td data-label="读图">拒绝后重新读取胜出的记录。</td></tr></tbody></table></div><section class="lab" id="lab" data-lab="coinLock"><div class="lab-intro"><strong>动手试一试</strong>　把第二次报价依次切到 25200 和 25000，再把样本数在两笔和四笔间切换。最后只改轮号，看看哪些条件会使请求失去续页资格。</div><div class="lab-ui"></div></section><h2 id="topic-2">逐步走读 · 两台机器争同一份记录</h2><div id="tour-controls"></div><section class="tour-step" id="stop-1"><h3><span>01</span> 先查账本</h3><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/delivery_ledger/src/expiry.rs#L366-L389" data-path="delivery_ledger/src/expiry.rs" data-hash="#L366-L389">先查账本</a><small>delivery_ledger/src/expiry.rs 366–389</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>363</i><span class="rs-text">            <span class="rs-keyword">self</span>.halt_started_ms = <span class="rs-keyword">None</span>;</span></span>
+<span class="line"><i>364</i><span class="rs-text">        }</span></span>
+<span class="line"><i>365</i><span class="rs-text"></span></span>
+<span class="line marked"><i>366</i><span class="rs-text">        <span class="rs-comment">// 5. Replicated settlement is authoritative: adopt and page it.</span></span></span>
+<span class="line marked"><i>367</i><span class="rs-text">        <span class="rs-keyword">if</span> <span class="rs-keyword">let</span> <span class="rs-keyword">Some</span>(existing) = <span class="rs-keyword">self</span>.client.settlement(<span class="rs-keyword">self</span>.config.contract).<span class="rs-keyword">await</span>? {</span></span>
+<span class="line marked"><i>368</i><span class="rs-text">            <span class="rs-keyword">return</span> <span class="rs-keyword">self</span>.adopt_and_page(existing, spec, now_ms, stats).<span class="rs-keyword">await</span>;</span></span>
+<span class="line marked"><i>369</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>370</i><span class="rs-text"></span></span>
+<span class="line marked"><i>371</i><span class="rs-text">        <span class="rs-keyword">if</span> spec.status != DeliveryContractStatus::ExpiryHalt {</span></span>
+<span class="line marked"><i>372</i><span class="rs-text">            <span class="rs-comment">// Settling without a record should be unreachable in the ledger.</span></span></span>
+<span class="line marked"><i>373</i><span class="rs-text">            stats.phase = spec.status.as_str().to_string();</span></span>
+<span class="line marked"><i>374</i><span class="rs-text">            <span class="rs-keyword">return</span> <span class="rs-keyword">Err</span>(ExpiryError::Source(format!(</span></span>
+<span class="line marked"><i>375</i><span class="rs-text">                <span class="rs-literal">&quot;contract {} is {} without a settlement record&quot;</span>,</span></span>
+<span class="line marked"><i>376</i><span class="rs-text">                <span class="rs-keyword">self</span>.config.contract,</span></span>
+<span class="line marked"><i>377</i><span class="rs-text">                spec.status.as_str()</span></span>
+<span class="line marked"><i>378</i><span class="rs-text">            )));</span></span>
+<span class="line marked"><i>379</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>380</i><span class="rs-text"></span></span>
+<span class="line marked"><i>381</i><span class="rs-text">        <span class="rs-keyword">if</span> now_ms &lt; spec.settlement_ts {</span></span>
+<span class="line marked"><i>382</i><span class="rs-text">            stats.phase = <span class="rs-literal">&quot;halted&quot;</span>.into();</span></span>
+<span class="line marked"><i>383</i><span class="rs-text">            <span class="rs-keyword">return</span> <span class="rs-keyword">Ok</span>(stats);</span></span>
+<span class="line marked"><i>384</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>385</i><span class="rs-text"></span></span>
+<span class="line marked"><i>386</i><span class="rs-text">        <span class="rs-comment">// 6. Fetch the settlement price/window (mark primary, static fallback).</span></span></span>
+<span class="line marked"><i>387</i><span class="rs-text">        <span class="rs-keyword">let</span> terms = <span class="rs-keyword">self</span>.resolve_terms(&amp;spec, now_ms).<span class="rs-keyword">await</span>?;</span></span>
+<span class="line marked"><i>388</i><span class="rs-text">        stats.settlement_price = <span class="rs-keyword">Some</span>(terms.price);</span></span>
+<span class="line marked"><i>389</i><span class="rs-text">        <span class="rs-keyword">let</span> outcome = <span class="rs-keyword">self</span></span></span>
+<span class="line"><i>390</i><span class="rs-text">            .client</span></span>
+<span class="line"><i>391</i><span class="rs-text">            .settle_delivery_batch(</span></span>
+<span class="line"><i>392</i><span class="rs-text">                <span class="rs-keyword">self</span>.config.contract,</span></span></code></pre></div><p>进程在寻找新价格之前读取本合约的结算记录。第一次都没读到也不能证明自己是唯一写入者。只在没有记录、状态为到期停盘且时钟已到的情况下，才进入本机取价流程。</p></section><section class="tour-step" id="stop-2"><h3><span>02</span> 尝试窗口</h3><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/delivery_ledger/src/expiry.rs#L548-L566" data-path="delivery_ledger/src/expiry.rs" data-hash="#L548-L566">尝试窗口</a><small>delivery_ledger/src/expiry.rs 548–566</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>545</i><span class="rs-text">        spec: &amp;ContractSpec,</span></span>
+<span class="line"><i>546</i><span class="rs-text">        now_ms: u64,</span></span>
+<span class="line"><i>547</i><span class="rs-text">    ) -&gt; Result&lt;SettlementTerms, ExpiryError&gt; {</span></span>
+<span class="line marked"><i>548</i><span class="rs-text">        <span class="rs-keyword">if</span> <span class="rs-keyword">let</span> <span class="rs-keyword">Some</span>(mark) = &amp;<span class="rs-keyword">self</span>.mark {</span></span>
+<span class="line marked"><i>549</i><span class="rs-text">            <span class="rs-keyword">match</span> mark.settlement(<span class="rs-keyword">self</span>.config.contract).<span class="rs-keyword">await</span> {</span></span>
+<span class="line marked"><i>550</i><span class="rs-text">                <span class="rs-keyword">Ok</span>(<span class="rs-keyword">Some</span>(view)) =&gt; {</span></span>
+<span class="line marked"><i>551</i><span class="rs-text">                    <span class="rs-keyword">let</span> required = spec.min_settlement_samples.max(1);</span></span>
+<span class="line marked"><i>552</i><span class="rs-text">                    <span class="rs-keyword">if</span> view.healthy</span></span>
+<span class="line marked"><i>553</i><span class="rs-text">                        &amp;&amp; view.price &gt; Fixed::ZERO</span></span>
+<span class="line marked"><i>554</i><span class="rs-text">                        &amp;&amp; view.sample_count &gt;= required</span></span>
+<span class="line marked"><i>555</i><span class="rs-text">                        &amp;&amp; view.window_end_ms &gt; view.window_start_ms</span></span>
+<span class="line marked"><i>556</i><span class="rs-text">                    {</span></span>
+<span class="line marked"><i>557</i><span class="rs-text">                        <span class="rs-keyword">return</span> <span class="rs-keyword">Ok</span>(SettlementTerms {</span></span>
+<span class="line marked"><i>558</i><span class="rs-text">                            epoch: 1,</span></span>
+<span class="line marked"><i>559</i><span class="rs-text">                            price: view.price,</span></span>
+<span class="line marked"><i>560</i><span class="rs-text">                            settlement_ts: spec.settlement_ts,</span></span>
+<span class="line marked"><i>561</i><span class="rs-text">                            window_start_ms: view.window_start_ms,</span></span>
+<span class="line marked"><i>562</i><span class="rs-text">                            window_end_ms: view.window_end_ms,</span></span>
+<span class="line marked"><i>563</i><span class="rs-text">                            sample_count: view.sample_count,</span></span>
+<span class="line marked"><i>564</i><span class="rs-text">                            evidence: view.evidence,</span></span>
+<span class="line marked"><i>565</i><span class="rs-text">                        });</span></span>
+<span class="line marked"><i>566</i><span class="rs-text">                    }</span></span>
+<span class="line"><i>567</i><span class="rs-text">                    tracing::warn!(</span></span>
+<span class="line"><i>568</i><span class="rs-text">                        contract = <span class="rs-keyword">self</span>.config.contract,</span></span>
+<span class="line"><i>569</i><span class="rs-text">                        healthy = view.healthy,</span></span></code></pre></div><p>窗口合格时返回第一轮条款，带回窗口起止时间、样本数量和证据。合约上的结算时刻是另一字段。这里直接检查视图，不能把窗口结束当成计划时间，也不要凭借独立辅助函数额外补上一条调用点没有的跨度检查。</p></section><section class="tour-step" id="stop-3"><h3><span>03</span> 准备后备路径</h3><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/delivery_ledger/src/expiry.rs#L577-L602" data-path="delivery_ledger/src/expiry.rs" data-hash="#L577-L602">准备后备路径</a><small>delivery_ledger/src/expiry.rs 577–602</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>574</i><span class="rs-text">                        <span class="rs-literal">&quot;delivery mark settlement window not usable&quot;</span></span></span>
+<span class="line"><i>575</i><span class="rs-text">                    );</span></span>
+<span class="line"><i>576</i><span class="rs-text">                }</span></span>
+<span class="line marked"><i>577</i><span class="rs-text">                <span class="rs-keyword">Ok</span>(<span class="rs-keyword">None</span>) =&gt; {</span></span>
+<span class="line marked"><i>578</i><span class="rs-text">                    tracing::warn!(</span></span>
+<span class="line marked"><i>579</i><span class="rs-text">                        contract = <span class="rs-keyword">self</span>.config.contract,</span></span>
+<span class="line marked"><i>580</i><span class="rs-text">                        <span class="rs-literal">&quot;delivery mark has no settlement view for contract&quot;</span></span></span>
+<span class="line marked"><i>581</i><span class="rs-text">                    );</span></span>
+<span class="line marked"><i>582</i><span class="rs-text">                }</span></span>
+<span class="line marked"><i>583</i><span class="rs-text">                <span class="rs-keyword">Err</span>(error) =&gt; {</span></span>
+<span class="line marked"><i>584</i><span class="rs-text">                    tracing::warn!(</span></span>
+<span class="line marked"><i>585</i><span class="rs-text">                        contract = <span class="rs-keyword">self</span>.config.contract,</span></span>
+<span class="line marked"><i>586</i><span class="rs-text">                        %error,</span></span>
+<span class="line marked"><i>587</i><span class="rs-text">                        <span class="rs-literal">&quot;delivery mark settlement request failed&quot;</span></span></span>
+<span class="line marked"><i>588</i><span class="rs-text">                    );</span></span>
+<span class="line marked"><i>589</i><span class="rs-text">                }</span></span>
+<span class="line marked"><i>590</i><span class="rs-text">            }</span></span>
+<span class="line marked"><i>591</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>592</i><span class="rs-text">        <span class="rs-keyword">let</span> <span class="rs-keyword">Some</span>(price) = <span class="rs-keyword">self</span>.config.settlement_price <span class="rs-keyword">else</span> {</span></span>
+<span class="line marked"><i>593</i><span class="rs-text">            <span class="rs-keyword">return</span> <span class="rs-keyword">Err</span>(ExpiryError::Source(</span></span>
+<span class="line marked"><i>594</i><span class="rs-text">                <span class="rs-literal">&quot;mark settlement unavailable and no --settlement-price fallback&quot;</span>.into(),</span></span>
+<span class="line marked"><i>595</i><span class="rs-text">            ));</span></span>
+<span class="line marked"><i>596</i><span class="rs-text">        };</span></span>
+<span class="line marked"><i>597</i><span class="rs-text">        <span class="rs-keyword">let</span> window_ms = <span class="rs-keyword">self</span>.config.settlement_window_ms.max(1);</span></span>
+<span class="line marked"><i>598</i><span class="rs-text">        <span class="rs-keyword">let</span> sample_count = spec</span></span>
+<span class="line marked"><i>599</i><span class="rs-text">            .min_settlement_samples</span></span>
+<span class="line marked"><i>600</i><span class="rs-text">            .max(<span class="rs-keyword">self</span>.config.settlement_samples)</span></span>
+<span class="line marked"><i>601</i><span class="rs-text">            .max(1);</span></span>
+<span class="line marked"><i>602</i><span class="rs-text">        fallback_terms(spec, price, window_ms, sample_count, now_ms)</span></span>
+<span class="line"><i>603</i><span class="rs-text">    }</span></span>
+<span class="line"><i>604</i><span class="rs-text"></span></span>
+<span class="line"><i>605</i><span class="rs-text">    <span class="rs-keyword">async</span> <span class="rs-keyword">fn</span> maybe_delist(</span></span></code></pre></div><p>拿不到可用视图时，显式配置了备用价才能继续。进程会用配置与合约最低值构造需要的样本数。没有配置就返回来源错误。即使数值碰巧一样，静态备用与真实采样的证据意义也不同。</p></section><section class="tour-step" id="stop-4"><h3><span>04</span> 看备用证据</h3><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/delivery_ledger/src/expiry.rs#L830-L864" data-path="delivery_ledger/src/expiry.rs" data-hash="#L830-L864">看备用证据</a><small>delivery_ledger/src/expiry.rs 830–864</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>827</i><span class="rs-text"></span></span>
+<span class="line"><i>828</i><span class="rs-text"><span class="rs-comment">/// Synthesizes a settlement window for a static fallback price. The ledger</span></span></span>
+<span class="line"><i>829</i><span class="rs-text"><span class="rs-comment">/// validates a non-empty window and the contract's minimum sample count.</span></span></span>
+<span class="line marked"><i>830</i><span class="rs-text"><span class="rs-keyword">pub</span> <span class="rs-keyword">fn</span> fallback_terms(</span></span>
+<span class="line marked"><i>831</i><span class="rs-text">    spec: &amp;ContractSpec,</span></span>
+<span class="line marked"><i>832</i><span class="rs-text">    price: Fixed,</span></span>
+<span class="line marked"><i>833</i><span class="rs-text">    window_ms: u64,</span></span>
+<span class="line marked"><i>834</i><span class="rs-text">    sample_count: u32,</span></span>
+<span class="line marked"><i>835</i><span class="rs-text">    now_ms: u64,</span></span>
+<span class="line marked"><i>836</i><span class="rs-text">) -&gt; Result&lt;SettlementTerms, ExpiryError&gt; {</span></span>
+<span class="line marked"><i>837</i><span class="rs-text">    <span class="rs-keyword">if</span> price &lt;= Fixed::ZERO {</span></span>
+<span class="line marked"><i>838</i><span class="rs-text">        <span class="rs-keyword">return</span> <span class="rs-keyword">Err</span>(ExpiryError::Source(</span></span>
+<span class="line marked"><i>839</i><span class="rs-text">            <span class="rs-literal">&quot;static fallback settlement price must be positive&quot;</span>.into(),</span></span>
+<span class="line marked"><i>840</i><span class="rs-text">        ));</span></span>
+<span class="line marked"><i>841</i><span class="rs-text">    }</span></span>
+<span class="line marked"><i>842</i><span class="rs-text">    <span class="rs-keyword">if</span> sample_count == 0 {</span></span>
+<span class="line marked"><i>843</i><span class="rs-text">        <span class="rs-keyword">return</span> <span class="rs-keyword">Err</span>(ExpiryError::Config(</span></span>
+<span class="line marked"><i>844</i><span class="rs-text">            <span class="rs-literal">&quot;settlement sample count must be positive&quot;</span>.into(),</span></span>
+<span class="line marked"><i>845</i><span class="rs-text">        ));</span></span>
+<span class="line marked"><i>846</i><span class="rs-text">    }</span></span>
+<span class="line marked"><i>847</i><span class="rs-text">    <span class="rs-keyword">let</span> window_ms = window_ms.max(1);</span></span>
+<span class="line marked"><i>848</i><span class="rs-text">    <span class="rs-keyword">let</span> window_end_ms = now_ms.max(spec.settlement_ts).max(1);</span></span>
+<span class="line marked"><i>849</i><span class="rs-text">    <span class="rs-keyword">let</span> <span class="rs-keyword">mut</span> window_start_ms = window_end_ms.saturating_sub(window_ms);</span></span>
+<span class="line marked"><i>850</i><span class="rs-text">    <span class="rs-keyword">if</span> window_start_ms &gt;= window_end_ms {</span></span>
+<span class="line marked"><i>851</i><span class="rs-text">        window_start_ms = window_end_ms.saturating_sub(1);</span></span>
+<span class="line marked"><i>852</i><span class="rs-text">    }</span></span>
+<span class="line marked"><i>853</i><span class="rs-text">    <span class="rs-keyword">let</span> evidence = clip_evidence(&amp;format!(</span></span>
+<span class="line marked"><i>854</i><span class="rs-text">        <span class="rs-literal">&quot;static_settlement_fallback:price={price};window_ms={window_ms};samples={sample_count}&quot;</span></span></span>
+<span class="line marked"><i>855</i><span class="rs-text">    ));</span></span>
+<span class="line marked"><i>856</i><span class="rs-text">    <span class="rs-keyword">Ok</span>(SettlementTerms {</span></span>
+<span class="line marked"><i>857</i><span class="rs-text">        epoch: 1,</span></span>
+<span class="line marked"><i>858</i><span class="rs-text">        price,</span></span>
+<span class="line marked"><i>859</i><span class="rs-text">        settlement_ts: spec.settlement_ts,</span></span>
+<span class="line marked"><i>860</i><span class="rs-text">        window_start_ms,</span></span>
+<span class="line marked"><i>861</i><span class="rs-text">        window_end_ms,</span></span>
+<span class="line marked"><i>862</i><span class="rs-text">        sample_count: sample_count.max(spec.min_settlement_samples),</span></span>
+<span class="line marked"><i>863</i><span class="rs-text">        evidence,</span></span>
+<span class="line marked"><i>864</i><span class="rs-text">    })</span></span>
+<span class="line"><i>865</i><span class="rs-text">}</span></span>
+<span class="line"><i>866</i><span class="rs-text"></span></span>
+<span class="line"><i>867</i><span class="rs-text"><span class="rs-keyword">fn</span> clip_evidence(evidence: &amp;str) -&gt; String {</span></span></code></pre></div><p>静态价格必须为正，时间区间用当前时刻与约定结算时刻等计算，样本数字满足下限。函数写入标识静态回退的证据。它没有发起这么多次真实市场观测，审计不能把样本字段当作实际来源列表。</p></section><section class="tour-step" id="stop-5"><h3><span>05</span> 检查基本形状</h3><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/delivery_ledger/src/state.rs#L2578-L2605" data-path="delivery_ledger/src/state.rs" data-hash="#L2578-L2605">检查基本形状</a><small>delivery_ledger/src/state.rs 2578–2605</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>2575</i><span class="rs-text">            .get(&amp;contract)</span></span>
+<span class="line"><i>2576</i><span class="rs-text">            .cloned()</span></span>
+<span class="line"><i>2577</i><span class="rs-text">            .ok_or(DeliveryErrorCode::UnknownContract)?;</span></span>
+<span class="line marked"><i>2578</i><span class="rs-text">        <span class="rs-keyword">if</span> settlement_price &lt;= Fixed::ZERO</span></span>
+<span class="line marked"><i>2579</i><span class="rs-text">            || epoch == 0</span></span>
+<span class="line marked"><i>2580</i><span class="rs-text">            || sample_count &lt; spec.min_settlement_samples</span></span>
+<span class="line marked"><i>2581</i><span class="rs-text">            || window_end_ms &lt;= window_start_ms</span></span>
+<span class="line marked"><i>2582</i><span class="rs-text">            || evidence.len() &gt; MAX_DECISION_TEXT</span></span>
+<span class="line marked"><i>2583</i><span class="rs-text">        {</span></span>
+<span class="line marked"><i>2584</i><span class="rs-text">            <span class="rs-keyword">return</span> <span class="rs-keyword">Err</span>(DeliveryErrorCode::InvalidOrder);</span></span>
+<span class="line marked"><i>2585</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>2586</i><span class="rs-text">        <span class="rs-keyword">if</span> <span class="rs-keyword">let</span> <span class="rs-keyword">Some</span>(existing) = <span class="rs-keyword">self</span>.settlements.get(&amp;contract) {</span></span>
+<span class="line marked"><i>2587</i><span class="rs-text">            <span class="rs-keyword">if</span> existing.epoch != epoch</span></span>
+<span class="line marked"><i>2588</i><span class="rs-text">                || existing.settlement_price != settlement_price</span></span>
+<span class="line marked"><i>2589</i><span class="rs-text">                || existing.settlement_ts != settlement_ts</span></span>
+<span class="line marked"><i>2590</i><span class="rs-text">            {</span></span>
+<span class="line marked"><i>2591</i><span class="rs-text">                <span class="rs-keyword">return</span> <span class="rs-keyword">Err</span>(DeliveryErrorCode::SettlementConflict);</span></span>
+<span class="line marked"><i>2592</i><span class="rs-text">            }</span></span>
+<span class="line marked"><i>2593</i><span class="rs-text">            <span class="rs-keyword">if</span> matches!(</span></span>
+<span class="line marked"><i>2594</i><span class="rs-text">                spec.status,</span></span>
+<span class="line marked"><i>2595</i><span class="rs-text">                DeliveryContractStatus::Settled | DeliveryContractStatus::Delisted</span></span>
+<span class="line marked"><i>2596</i><span class="rs-text">            ) {</span></span>
+<span class="line marked"><i>2597</i><span class="rs-text">                <span class="rs-keyword">return</span> <span class="rs-keyword">Ok</span>(DeliveryOutcome::Settlement {</span></span>
+<span class="line marked"><i>2598</i><span class="rs-text">                    contract,</span></span>
+<span class="line marked"><i>2599</i><span class="rs-text">                    epoch,</span></span>
+<span class="line marked"><i>2600</i><span class="rs-text">                    settlement_price,</span></span>
+<span class="line marked"><i>2601</i><span class="rs-text">                    settled: 0,</span></span>
+<span class="line marked"><i>2602</i><span class="rs-text">                    remaining: 0,</span></span>
+<span class="line marked"><i>2603</i><span class="rs-text">                    done: <span class="rs-keyword">true</span>,</span></span>
+<span class="line marked"><i>2604</i><span class="rs-text">                });</span></span>
+<span class="line marked"><i>2605</i><span class="rs-text">            }</span></span>
+<span class="line"><i>2606</i><span class="rs-text">        } <span class="rs-keyword">else</span> {</span></span>
+<span class="line"><i>2607</i><span class="rs-text">            <span class="rs-keyword">if</span> spec.status != DeliveryContractStatus::ExpiryHalt {</span></span>
+<span class="line"><i>2608</i><span class="rs-text">                <span class="rs-keyword">return</span> <span class="rs-keyword">Err</span>(DeliveryErrorCode::ContractNotTrading);</span></span></code></pre></div><p>请求中的正价、轮号、样本数、正向时间范围和证据长度先过检。已有记录时比较轮号、价格和结算时刻。也就是说，第二次即便价格相同，两笔仍可能先因低于样本下限失败，四笔则能继续比较。</p></section><section class="tour-step" id="stop-6"><h3><span>06</span> 首次锁价</h3><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/delivery_ledger/src/state.rs#L2606-L2631" data-path="delivery_ledger/src/state.rs" data-hash="#L2606-L2631">首次锁价</a><small>delivery_ledger/src/state.rs 2606–2631</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>2603</i><span class="rs-text">                    done: <span class="rs-keyword">true</span>,</span></span>
+<span class="line"><i>2604</i><span class="rs-text">                });</span></span>
+<span class="line"><i>2605</i><span class="rs-text">            }</span></span>
+<span class="line marked"><i>2606</i><span class="rs-text">        } <span class="rs-keyword">else</span> {</span></span>
+<span class="line marked"><i>2607</i><span class="rs-text">            <span class="rs-keyword">if</span> spec.status != DeliveryContractStatus::ExpiryHalt {</span></span>
+<span class="line marked"><i>2608</i><span class="rs-text">                <span class="rs-keyword">return</span> <span class="rs-keyword">Err</span>(DeliveryErrorCode::ContractNotTrading);</span></span>
+<span class="line marked"><i>2609</i><span class="rs-text">            }</span></span>
+<span class="line marked"><i>2610</i><span class="rs-text">            <span class="rs-keyword">if</span> <span class="rs-keyword">self</span>.has_open_orders(contract) {</span></span>
+<span class="line marked"><i>2611</i><span class="rs-text">                <span class="rs-keyword">return</span> <span class="rs-keyword">Err</span>(DeliveryErrorCode::SettlementPendingOrders);</span></span>
+<span class="line marked"><i>2612</i><span class="rs-text">            }</span></span>
+<span class="line marked"><i>2613</i><span class="rs-text">            <span class="rs-keyword">self</span>.settlements.insert(</span></span>
+<span class="line marked"><i>2614</i><span class="rs-text">                contract,</span></span>
+<span class="line marked"><i>2615</i><span class="rs-text">                DeliverySettlement {</span></span>
+<span class="line marked"><i>2616</i><span class="rs-text">                    contract,</span></span>
+<span class="line marked"><i>2617</i><span class="rs-text">                    epoch,</span></span>
+<span class="line marked"><i>2618</i><span class="rs-text">                    settlement_price,</span></span>
+<span class="line marked"><i>2619</i><span class="rs-text">                    settlement_ts,</span></span>
+<span class="line marked"><i>2620</i><span class="rs-text">                    window_start_ms,</span></span>
+<span class="line marked"><i>2621</i><span class="rs-text">                    window_end_ms,</span></span>
+<span class="line marked"><i>2622</i><span class="rs-text">                    sample_count,</span></span>
+<span class="line marked"><i>2623</i><span class="rs-text">                    evidence: evidence.to_string(),</span></span>
+<span class="line marked"><i>2624</i><span class="rs-text">                    created_seq: seq,</span></span>
+<span class="line marked"><i>2625</i><span class="rs-text">                },</span></span>
+<span class="line marked"><i>2626</i><span class="rs-text">            );</span></span>
+<span class="line marked"><i>2627</i><span class="rs-text">            <span class="rs-keyword">if</span> <span class="rs-keyword">let</span> <span class="rs-keyword">Some</span>(current) = <span class="rs-keyword">self</span>.contracts.get_mut(&amp;contract) {</span></span>
+<span class="line marked"><i>2628</i><span class="rs-text">                current.status = DeliveryContractStatus::Settling;</span></span>
+<span class="line marked"><i>2629</i><span class="rs-text">            }</span></span>
+<span class="line marked"><i>2630</i><span class="rs-text">            <span class="rs-keyword">self</span>.settlement_cursor.insert(contract, <span class="rs-keyword">None</span>);</span></span>
+<span class="line marked"><i>2631</i><span class="rs-text">        }</span></span>
+<span class="line"><i>2632</i><span class="rs-text">        <span class="rs-keyword">let</span> cursor = <span class="rs-keyword">self</span>.settlement_cursor.get(&amp;contract).copied().flatten();</span></span>
+<span class="line"><i>2633</i><span class="rs-text">        <span class="rs-keyword">let</span> <span class="rs-keyword">mut</span> users: Vec&lt;UserId&gt; = <span class="rs-keyword">self</span></span></span>
+<span class="line"><i>2634</i><span class="rs-text">            .positions</span></span></code></pre></div><p>第一次要满足停盘且没有未完订单，随后插入包含证据的完整条款，切到结算中并初始化游标。后续请求经过上一站的已有记录分支，不会再将整个条款替换成后来提供的样本和证据。</p></section><section class="tour-step" id="stop-7"><h3><span>07</span> 处理竞争</h3><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/delivery_ledger/src/expiry.rs#L435-L445" data-path="delivery_ledger/src/expiry.rs" data-hash="#L435-L445">处理竞争</a><small>delivery_ledger/src/expiry.rs 435–445</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>432</i><span class="rs-text">                    stats.phase = <span class="rs-literal">&quot;settling&quot;</span>.into();</span></span>
+<span class="line"><i>433</i><span class="rs-text">                }</span></span>
+<span class="line"><i>434</i><span class="rs-text">            }</span></span>
+<span class="line marked"><i>435</i><span class="rs-text">            DeliveryOutcome::Rejected { code } =&gt; {</span></span>
+<span class="line marked"><i>436</i><span class="rs-text">                <span class="rs-comment">// Another replica may have won with a different settlement</span></span></span>
+<span class="line marked"><i>437</i><span class="rs-text">                <span class="rs-comment">// price/epoch; adopt the replicated record if one exists.</span></span></span>
+<span class="line marked"><i>438</i><span class="rs-text">                <span class="rs-keyword">if</span> <span class="rs-keyword">let</span> <span class="rs-keyword">Some</span>(existing) = <span class="rs-keyword">self</span>.client.settlement(<span class="rs-keyword">self</span>.config.contract).<span class="rs-keyword">await</span>? {</span></span>
+<span class="line marked"><i>439</i><span class="rs-text">                    tracing::warn!(</span></span>
+<span class="line marked"><i>440</i><span class="rs-text">                        contract = <span class="rs-keyword">self</span>.config.contract,</span></span>
+<span class="line marked"><i>441</i><span class="rs-text">                        code = code.as_str(),</span></span>
+<span class="line marked"><i>442</i><span class="rs-text">                        <span class="rs-literal">&quot;delivery settlement rejected; adopting replicated record&quot;</span></span></span>
+<span class="line marked"><i>443</i><span class="rs-text">                    );</span></span>
+<span class="line marked"><i>444</i><span class="rs-text">                    <span class="rs-keyword">return</span> <span class="rs-keyword">self</span>.adopt_and_page(existing, spec, now_ms, stats).<span class="rs-keyword">await</span>;</span></span>
+<span class="line marked"><i>445</i><span class="rs-text">                }</span></span>
+<span class="line"><i>446</i><span class="rs-text">                <span class="rs-keyword">return</span> <span class="rs-keyword">Err</span>(ExpiryError::Source(format!(</span></span>
+<span class="line"><i>447</i><span class="rs-text">                    <span class="rs-literal">&quot;settlement rejected: {}&quot;</span>,</span></span>
+<span class="line"><i>448</i><span class="rs-text">                    code.as_str()</span></span></code></pre></div><p>乙原来的 25200 与记录冲突。工作进程遇到拒绝会再去账本确认，若有记录就采用它继续。若没有记录，不能把自己重新算出的值称作共识价。排查时先查落账的证据，再看本机日志。</p></section><h2 id="topic-3">自己验证</h2><p><code>cargo test --locked --manifest-path delivery_ledger/Cargo.toml --lib fallback_terms_synthesize_valid_window_and_samples</code></p><p><code>cargo test --locked --manifest-path delivery_ledger/Cargo.toml --lib evidence_is_clipped_to_the_ledger_text_limit</code></p><p>在仓库根目录执行 <code>node docs/tutorial/tests/rust-examples.mjs --delivery</code>。两页样例证明后续四笔的合法请求可以继续原价，却不能覆盖首份三笔记录。</p><h2 id="quiz">自检与设计练习</h2><details class="quiz"><summary>两个进程轮号和价格一样，结算时刻不同呢？</summary><div class="answer"><p>已有记录的比较包含结算时刻，仍会得到冲突。</p></div></details><details class="quiz"><summary>样本数量相同能证明来源相同吗？</summary><div class="answer"><p>不能。静态后备也会构造满足下限的数量，必须一并保存并检查证据字段和配置。</p></div></details><nav class="related practice" aria-label="延伸实验"><strong>把这一课放回整笔交易</strong><a href="../../architecture.html#path-settle"><span>消息动画 · 交割锁价 →</span></a></nav><nav class="related" aria-label="关联课程"><strong>回到原理与设计</strong><a href="../07_settlement/03_evidence.html"><b>C7.3</b><span>没有足够的指数样本时，交割价从哪里来？</span></a><a href="../07_settlement/04_lock.html"><b>C7.4</b><span>两台结算进程同时报价，怎样避免一半人按 25000、另一半按 24900？</span></a><a href="../05_mark/08_gap.html"><b>C5.8</b><span>断流一分钟后再读，为什么窗口还说自己健康？</span></a><a href="../09_design/04_fault.html"><b>C9.4</b><span>把标记断流、仓位越线与换机改价放进同一张验收表，怎样写？</span></a></nav><h2 id="sources">源码核对</h2><details class="proof"><summary>发往账本的完整参数<small>delivery_ledger/src/expiry.rs 389–403</small></summary><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/delivery_ledger/src/expiry.rs#L389-L403" data-path="delivery_ledger/src/expiry.rs" data-hash="#L389-L403">发往账本的完整参数</a><small>delivery_ledger/src/expiry.rs 389–403</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>386</i><span class="rs-text">        <span class="rs-comment">// 6. Fetch the settlement price/window (mark primary, static fallback).</span></span></span>
+<span class="line"><i>387</i><span class="rs-text">        <span class="rs-keyword">let</span> terms = <span class="rs-keyword">self</span>.resolve_terms(&amp;spec, now_ms).<span class="rs-keyword">await</span>?;</span></span>
+<span class="line"><i>388</i><span class="rs-text">        stats.settlement_price = <span class="rs-keyword">Some</span>(terms.price);</span></span>
+<span class="line marked"><i>389</i><span class="rs-text">        <span class="rs-keyword">let</span> outcome = <span class="rs-keyword">self</span></span></span>
+<span class="line marked"><i>390</i><span class="rs-text">            .client</span></span>
+<span class="line marked"><i>391</i><span class="rs-text">            .settle_delivery_batch(</span></span>
+<span class="line marked"><i>392</i><span class="rs-text">                <span class="rs-keyword">self</span>.config.contract,</span></span>
+<span class="line marked"><i>393</i><span class="rs-text">                terms.epoch,</span></span>
+<span class="line marked"><i>394</i><span class="rs-text">                terms.price,</span></span>
+<span class="line marked"><i>395</i><span class="rs-text">                terms.settlement_ts,</span></span>
+<span class="line marked"><i>396</i><span class="rs-text">                terms.window_start_ms,</span></span>
+<span class="line marked"><i>397</i><span class="rs-text">                terms.window_end_ms,</span></span>
+<span class="line marked"><i>398</i><span class="rs-text">                terms.sample_count,</span></span>
+<span class="line marked"><i>399</i><span class="rs-text">                clip_evidence(&amp;terms.evidence),</span></span>
+<span class="line marked"><i>400</i><span class="rs-text">                <span class="rs-keyword">self</span>.config.max_positions,</span></span>
+<span class="line marked"><i>401</i><span class="rs-text">            )</span></span>
+<span class="line marked"><i>402</i><span class="rs-text">            .<span class="rs-keyword">await</span>?</span></span>
+<span class="line marked"><i>403</i><span class="rs-text">            .outcome;</span></span>
+<span class="line"><i>404</i><span class="rs-text">        <span class="rs-keyword">match</span> outcome {</span></span>
+<span class="line"><i>405</i><span class="rs-text">            DeliveryOutcome::Settlement {</span></span>
+<span class="line"><i>406</i><span class="rs-text">                done, remaining, ..</span></span></code></pre></div></details><details class="proof"><summary>样本下限、价格冲突和首份记录<small>docs/tutorial/tests/delivery_examples.rs 269–302</small></summary><div class="codebox"><div><div class="code-meta"><a class="source-link" href="../../tests/delivery_examples.rs#L269-L302" data-path="docs/tutorial/tests/delivery_examples.rs" data-hash="#L269-L302">样本下限、价格冲突和首份记录</a><small>docs/tutorial/tests/delivery_examples.rs 269–302</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>266</i><span class="rs-text">}</span></span>
+<span class="line"><i>267</i><span class="rs-text"></span></span>
+<span class="line"><i>268</i><span class="rs-text">#[test]</span></span>
+<span class="line marked"><i>269</i><span class="rs-text"><span class="rs-keyword">fn</span> two_pages_keep_the_price_and_settle_each_user_once() {</span></span>
+<span class="line marked"><i>270</i><span class="rs-text">    <span class="rs-keyword">let</span> <span class="rs-keyword">mut</span> s = positions(<span class="rs-literal">&quot;0.05&quot;</span>);</span></span>
+<span class="line marked"><i>271</i><span class="rs-text">    lock(&amp;<span class="rs-keyword">mut</span> s);</span></span>
+<span class="line marked"><i>272</i><span class="rs-text">    assert!(!s.apply(&amp;settle(<span class="rs-literal">&quot;25000&quot;</span>, 2)).is_ok());</span></span>
+<span class="line marked"><i>273</i><span class="rs-text">    assert!(s.settlement_view(61).is_none());</span></span>
+<span class="line marked"><i>274</i><span class="rs-text">    assert!(matches!(</span></span>
+<span class="line marked"><i>275</i><span class="rs-text">        ok(&amp;<span class="rs-keyword">mut</span> s, settle(<span class="rs-literal">&quot;25000&quot;</span>, 3)),</span></span>
+<span class="line marked"><i>276</i><span class="rs-text">        DeliveryOutcome::Settlement {</span></span>
+<span class="line marked"><i>277</i><span class="rs-text">            remaining: 1,</span></span>
+<span class="line marked"><i>278</i><span class="rs-text">            done: <span class="rs-keyword">false</span>,</span></span>
+<span class="line marked"><i>279</i><span class="rs-text">            ..</span></span>
+<span class="line marked"><i>280</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>281</i><span class="rs-text">    ));</span></span>
+<span class="line marked"><i>282</i><span class="rs-text">    assert_eq!(s.account_view(7, 1).available, f(<span class="rs-literal">&quot;0.059955&quot;</span>));</span></span>
+<span class="line marked"><i>283</i><span class="rs-text">    assert_eq!(s.account_view(8, 1).held, f(<span class="rs-literal">&quot;0.01&quot;</span>));</span></span>
+<span class="line marked"><i>284</i><span class="rs-text">    assert!(!s.apply(&amp;settle(<span class="rs-literal">&quot;25500&quot;</span>, 4)).is_ok());</span></span>
+<span class="line marked"><i>285</i><span class="rs-text">    assert!(matches!(</span></span>
+<span class="line marked"><i>286</i><span class="rs-text">        ok(&amp;<span class="rs-keyword">mut</span> s, settle(<span class="rs-literal">&quot;25000&quot;</span>, 4)),</span></span>
+<span class="line marked"><i>287</i><span class="rs-text">        DeliveryOutcome::Settlement { done: <span class="rs-keyword">true</span>, .. }</span></span>
+<span class="line marked"><i>288</i><span class="rs-text">    ));</span></span>
+<span class="line marked"><i>289</i><span class="rs-text">    assert!(matches!(</span></span>
+<span class="line marked"><i>290</i><span class="rs-text">        ok(&amp;<span class="rs-keyword">mut</span> s, settle(<span class="rs-literal">&quot;25000&quot;</span>, 3)),</span></span>
+<span class="line marked"><i>291</i><span class="rs-text">        DeliveryOutcome::Settlement {</span></span>
+<span class="line marked"><i>292</i><span class="rs-text">            done: <span class="rs-keyword">true</span>,</span></span>
+<span class="line marked"><i>293</i><span class="rs-text">            settled: 0,</span></span>
+<span class="line marked"><i>294</i><span class="rs-text">            ..</span></span>
+<span class="line marked"><i>295</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>296</i><span class="rs-text">    ));</span></span>
+<span class="line marked"><i>297</i><span class="rs-text">    assert_eq!(s.settlement_view(61).unwrap().sample_count, 3);</span></span>
+<span class="line marked"><i>298</i><span class="rs-text">    assert_eq!(s.account_view(8, 1).available, f(<span class="rs-literal">&quot;0.039955&quot;</span>));</span></span>
+<span class="line marked"><i>299</i><span class="rs-text">    <span class="rs-keyword">for</span> id <span class="rs-keyword">in</span> [7, 8] {</span></span>
+<span class="line marked"><i>300</i><span class="rs-text">        assert_eq!(s.account_view(id, 1).held, Fixed::ZERO);</span></span>
+<span class="line marked"><i>301</i><span class="rs-text">    }</span></span>
+<span class="line marked"><i>302</i><span class="rs-text">    assert_eq!(s.settlement_records_view(61, 10).len(), 2);</span></span>
+<span class="line"><i>303</i><span class="rs-text">    s.validate().unwrap();</span></span>
+<span class="line"><i>304</i><span class="rs-text">}</span></span>
+<span class="line"><i>305</i><span class="rs-text"></span></span></code></pre></div></details><button class="complete" aria-pressed="false" type="button">标记学完</button></article></div></main><nav class="bottom" aria-label="前后课程"><div class="wrap"><a class="previous" href="23_halt.html"><small>← 上一课</small>R5.23　停盘十五秒后机器重启，为什么又开始普通撤单？</a><a class="forward" href="25_pages.html"><small>下一课 →</small>R5.25　第一次收据已经出了，进程没收到回包，重试会拿到第几页？</a></div></nav><footer><div class="wrap"><span>Matchengine Raft　/　494d439　·　教学演算</span><a href="#top">回到顶部 ↑</a></div></footer><dialog id="drawer" aria-label="搜索课程"><div class="drawer-head"><div><h2>全部课程</h2><small id="progress">共 400 课</small></div><button type="button" id="close" aria-label="关闭目录">×</button></div><div class="drawer-modes"><button type="button" id="by-course" aria-pressed="true">搜课程</button><button type="button" id="by-term" aria-pressed="false">查术语</button><a href="../../glossary.html">词典</a><a href="../../replay.html">逐笔调试</a></div><input type="search" id="search" placeholder="搜索课名、术语、函数或编号" aria-label="搜索课名、术语、函数或编号"><div id="results"></div></dialog><script src="../../assets/catalog.js"></script><script src="../../assets/terms.js"></script><script src="../../assets/models.js"></script><script src="../../assets/desks.js"></script><script src="../../assets/labs.js"></script><script src="../../assets/studio.js"></script><script src="../../assets/scenes.js"></script><script src="../../assets/options.js"></script><script src="../../assets/delivery.js"></script><script src="../../assets/expiry-scenes.js"></script><script src="../../assets/reader.js"></script><script src="../../assets/learn.js"></script></body></html>

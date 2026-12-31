@@ -1,4 +1,4 @@
-// Reuse the exact dependency graph and lockfile of perp_ledger (including the spot ledger and engine).
+// Use each product's own dependency graph. The default perp build includes the spot ledger and engine.
 // Build tests outside Cargo's source tree. Only the temporary directory created here is removed.
 import {spawnSync} from 'node:child_process'
 import {mkdtempSync,rmSync} from 'node:fs'
@@ -22,9 +22,12 @@ function run(bin,args,json=false){
 }
 const libs=new Map()
 const worker=process.argv.includes('--worker')
-const required=['matchengine_perp_ledger','matchengine_ledger','matchengine_raft','futures','openraft','tokio']
+const extra=['options','delivery'].filter(key=>process.argv.includes('--'+key))
+if(extra.length>1||(extra.length&&worker))throw Error('每次选择一个服务或 --worker')
+const product=extra[0]||'perp'
+const required=extra.length?['matchengine_'+product+'_ledger','matchengine_raft']:['matchengine_perp_ledger','matchengine_ledger','matchengine_raft','futures','openraft','tokio']
 if(worker)required.push('serde_json')
-const result=run('cargo',['build','--lib',...(worker?['--bin','perp-funding']:[]),'--locked','--manifest-path','perp_ledger/Cargo.toml','--message-format=json'],true)
+const result=run('cargo',['build','--lib',...(worker?['--bin','perp-funding']:[]),'--locked','--manifest-path',product+'_ledger/Cargo.toml','--message-format=json'],true)
 for(const line of result.split('\n').filter(Boolean)){
   const o=JSON.parse(line),path=o.filenames?.find(f=>f.endsWith('.rlib'))
   if(worker&&o.target?.name==='perp-funding'&&o.executable) env.COURSE_WORKER=o.executable
@@ -36,7 +39,7 @@ const args=['--edition=2024','--test',...(worker?['--cfg','course_worker']:[]),'
 const tmp=mkdtempSync(join(tmpdir(),'matching-course-'))
 env.COURSE_TMPDIR=tmp
 try{
-  for(const name of ['engine','spot','perp']){
+  for(const name of extra.length?extra:['engine','spot','perp']){
     const binary=join(tmp,name+(process.platform==='win32'?'.exe':''))
     run('rustc',[...args,join(here,name+'_examples.rs'),'-o',binary])
     run(binary,['--nocapture'])

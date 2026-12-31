@@ -1,0 +1,280 @@
+<!doctype html>
+<!-- 由 build.mjs 从同名讲义生成。请编辑 Markdown。 -->
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>划入走到一半，哪份记录可以证明用户的钱真的到账了？ · 交易系统课</title><link rel="stylesheet" href="../../assets/learn.css"><noscript><style>#menu,.complete,.jump-scene,.player,.meter,.term-filter,.path-tools,.path-stage,.path-dots,.policy-work,.policy-footer,.review-tools,#review-note,.check-question>button,a[href="#draft"],.lab-ui{display:none!important}.hero .wrap{grid-template-columns:1fr}.no-script{font-size:15px;line-height:1.7;padding-block:12px}.no-script a{text-decoration:underline}</style></noscript></head>
+<body data-root="../../" data-id="R5.6"><a class="skip" href="#main">跳至正文</a><header class="top"><div class="wrap"><a class="brand" href="../../learning_roadmap.html"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M2 4H18V9H2ZM10 12H26V17H10ZM2 20H18V25H2Z" fill="currentColor"/></svg>交易系统课</a><nav class="sections" aria-label="本页导航"><a href="#main">导读</a><a href="#lab">实验</a><a href="#tour-controls">逐步走读</a><a href="#quiz">练习</a><a href="#sources">源码</a></nav><a class="md" aria-label="查看本页 Markdown 讲义" href="06_bridge.md">MD</a><button type="button" id="menu" aria-haspopup="dialog"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 5h16M2 10h16M2 15h16" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>目录</button></div><div id="read"></div></header>
+<noscript><p class="no-script wrap">当前可阅读讲义、步骤表和源码。播放动画和交互实验需要启用 JavaScript。<a href="../../learning_roadmap.html#route">查找课程</a>　<a href="../../design/workbook.md">纸笔设计手册</a></p></noscript><section class="hero" id="top"><div class="wrap"><div class="intro"><a class="eyebrow" href="../../learning_roadmap.html#R5">源码　/　交割合约源码</a><h1>划入走到一半，哪份记录可以证明用户的钱真的到账了？</h1><p>先分清三件事。划转流程目前做到哪一步，交割用户实际有多少抵押，最近一份托管观测有没有覆盖负债。三者的更新时点可以不同。这一讲用两位各存入 0.05 BTC 的用户，在真实账本里分别验证这三个问题。</p><div class="module-pips" aria-label="模块内课程"><span>R5.6</span><a href="01_listing.html" aria-label="R5.1 当季合约改名时，怎样防止旧配置把停盘的合约重新开市？" title="当季合约改名时，怎样防止旧配置把停盘的合约重新开市？"></a><a href="02_precise.html" aria-label="R5.2 一张六万美元的委托，哪两行让总冻结多了一聪？" title="一张六万美元的委托，哪两行让总冻结多了一聪？"></a><a href="03_difference.html" aria-label="R5.3 倒数公式写进 Rust 后，为什么先做的是一次减法？" title="倒数公式写进 Rust 后，为什么先做的是一次减法？"></a><a href="04_harmonic.html" aria-label="R5.4 一笔成交既能平旧仓又能开新仓，均价函数怎样知道该不该运行？" title="一笔成交既能平旧仓又能开新仓，均价函数怎样知道该不该运行？"></a><a href="05_tiers.html" aria-label="R5.5 同一份档位表，初始和维持为何挑出不同的回退值？" title="同一份档位表，初始和维持为何挑出不同的回退值？"></a><a href="06_bridge.html" aria-label="R5.6 划入走到一半，哪份记录可以证明用户的钱真的到账了？" title="划入走到一半，哪份记录可以证明用户的钱真的到账了？" aria-current="page"></a><a href="07_gateway.html" aria-label="R5.7 同样报 21001，为什么有时被价格步长拦住，有时能过价格带？" title="同样报 21001，为什么有时被价格步长拦住，有时能过价格带？"></a><a href="08_intent.html" aria-label="R5.8 重试怎样穿过只减仓门槛，为什么仍然不能用同一个键改价？" title="重试怎样穿过只减仓门槛，为什么仍然不能用同一个键改价？"></a><a href="09_batch.html" aria-label="R5.9 批量下单第一项已经返回待提交，为什么之后根本找不到订单？" title="批量下单第一项已经返回待提交，为什么之后根本找不到订单？"></a><a href="10_dispatch.html" aria-label="R5.10 提交任务被领走却没回执，怎样核对下一次发送还是同一笔？" title="提交任务被领走却没回执，怎样核对下一次发送还是同一笔？"></a><a href="11_amend.html" aria-label="R5.11 改单金额减少，为什么只记待退，确认送达后还要等一个事件？" title="改单金额减少，为什么只记待退，确认送达后还要等一个事件？"></a><a href="12_cancel.html" aria-label="R5.12 账本还显示原价 100，为什么撤单发向了 101？" title="账本还显示原价 100，为什么撤单发向了 101？"></a><a href="13_projection.html" aria-label="R5.13 整页含两笔成交，如何证明第二笔出错时第一笔还没有落账？" title="整页含两笔成交，如何证明第二笔出错时第一笔还没有落账？"></a><a href="14_holds.html" aria-label="R5.14 从十张买入回执往下读，实际持仓押金少于目标时写进了哪个值？" title="从十张买入回执往下读，实际持仓押金少于目标时写进了哪个值？"></a><a href="15_condition.html" aria-label="R5.15 一张卖出止损如何复用原冻结，又避免触发时把多仓卖反？" title="一张卖出止损如何复用原冻结，又避免触发时把多仓卖反？"></a><a href="16_publish.html" aria-label="R5.16 实盘取价失败后，谁把旧指数留在页面上，又是谁让它退出采样？" title="实盘取价失败后，谁把旧指数留在页面上，又是谁让它退出采样？"></a><a href="17_window.html" aria-label="R5.17 同一个视图，为什么 healthy 为真而 qualifies 为假？" title="同一个视图，为什么 healthy 为真而 qualifies 为假？"></a><a href="18_checkpoint.html" aria-label="R5.18 为什么刚写入一个标记检查点，就多出一条撤单待办？" title="为什么刚写入一个标记检查点，就多出一条撤单待办？"></a><a href="19_risk.html" aria-label="R5.19 强平线、破产线和健康度，分别在哪一层算？" title="强平线、破产线和健康度，分别在哪一层算？"></a><a href="20_size.html" aria-label="R5.20 十张仓位算出要平四张，为什么真正提交的只剩两张？" title="十张仓位算出要平四张，为什么真正提交的只剩两张？"></a><a href="21_auction.html" aria-label="R5.21 破产价 16666.67、对手限价 16667、强平限价 15960，哪个进了撮合？" title="破产价 16666.67、对手限价 16667、强平限价 15960，哪个进了撮合？"></a><a href="22_delta.html" aria-label="R5.22 真实损失和被处置用户的扣款不一样，差的币由谁出？" title="真实损失和被处置用户的扣款不一样，差的币由谁出？"></a><a href="23_halt.html" aria-label="R5.23 停盘十五秒后机器重启，为什么又开始普通撤单？" title="停盘十五秒后机器重启，为什么又开始普通撤单？"></a><a href="24_lock.html" aria-label="R5.24 第一份价格怎样成为所有结算进程都必须沿用的条款？" title="第一份价格怎样成为所有结算进程都必须沿用的条款？"></a><a href="25_pages.html" aria-label="R5.25 第一次收据已经出了，进程没收到回包，重试会拿到第几页？" title="第一次收据已经出了，进程没收到回包，重试会拿到第几页？"></a><a href="26_receipt.html" aria-label="R5.26 怎样用三行断言证明收据里的 153125 聪？" title="怎样用三行断言证明收据里的 153125 聪？"></a><a href="27_close.html" aria-label="R5.27 正常结算和管理关闭，谁允许跳过摘牌等待？" title="正常结算和管理关闭，谁允许跳过摘牌等待？"></a><a href="28_boundary.html" aria-label="R5.28 同一笔买单最后都读到 42，为什么一次买了四张，一次只有两张？" title="同一笔买单最后都读到 42，为什么一次买了四张，一次只有两张？"></a><a href="29_ingest.html" aria-label="R5.29 读到一页无法入账的事件，哪几种失败还能等？" title="读到一页无法入账的事件，哪几种失败还能等？"></a><a href="30_cost.html" aria-label="R5.30 还有两个并发单位，为什么请求第六十五行就被拒绝？" title="还有两个并发单位，为什么请求第六十五行就被拒绝？"></a><a href="31_read.html" aria-label="R5.31 为什么写入成功后还要带着一个数字去查余额？" title="为什么写入成功后还要带着一个数字去查余额？"></a><a href="32_snapshot.html" aria-label="R5.32 如果第一批交割后停机，快照怎样让第二批接上去？" title="如果第一批交割后停机，快照怎样让第二批接上去？"></a></div></div><section class="player" data-scene="sourceTrail" data-frames="[[&quot;走读位置&quot;,&quot;转账号&quot;,&quot;负债 BTC&quot;,&quot;检查结果&quot;,&quot;读图&quot;],[&quot;先建立基准&quot;,&quot;无&quot;,&quot;0.1&quot;,&quot;未观测&quot;,&quot;两笔委托已经预留资金，可用加冻结仍为 0.1。&quot;],[&quot;建立划转&quot;,&quot;6101&quot;,&quot;0.1&quot;,&quot;待处理&quot;,&quot;登记想再转入 0.01，没有立即增加余额。&quot;],[&quot;选方向对应路径&quot;,&quot;6101&quot;,&quot;0.1&quot;,&quot;不能跳步&quot;,&quot;划入和划出先扣的一侧不同。&quot;],[&quot;提交下一步&quot;,&quot;6101&quot;,&quot;0.1&quot;,&quot;来源已处理&quot;,&quot;从待处理直接跳完成会被拒绝。&quot;],[&quot;找真正入账点&quot;,&quot;6101&quot;,&quot;0.1&quot;,&quot;尚未调用&quot;,&quot;本实验刻意停在入账之前。&quot;],[&quot;写入支持观测&quot;,&quot;6101&quot;,&quot;0.1&quot;,&quot;不足&quot;,&quot;新观测只有 0.099 BTC 现货托管。&quot;]]" aria-label="分步动画"><div class="stage"></div><div class="caption" aria-live="polite"></div><div class="controls"><button type="button" class="play">播放</button><button type="button" class="back" aria-label="上一步">←</button><span class="dots"></span><button type="button" class="next" aria-label="下一步">→</button><select class="speed" aria-label="动画速度"><option value="0.7">0.7×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></div></section></div></section>
+<main id="main"><div class="reading wrap"><aside><a class="backlink" href="../../learning_roadmap.html#R5">交割合约源码</a><nav aria-label="章节定位"><a href="#topic-1">分开看流程、余额与托管</a><a href="#topic-2">逐步走读 · 分开看流程、余额与托管</a><a href="#topic-3">自己验证</a><a href="#quiz">自检与设计练习</a><a href="#sources">源码核对</a></nav><div class="meter"><span>课程进度</span><span class="progress-text"></span><progress aria-label="全课程已学完课数" max="400" value="0"></progress></div></aside><article><h2 id="topic-1">分开看流程、余额与托管</h2><button class="jump-scene" type="button">回到页首逐步播放 ↑</button><div class="table"><table><thead><tr><th scope="col">走读位置</th><th scope="col">转账号</th><th scope="col">负债 BTC</th><th scope="col">检查结果</th><th scope="col">读图</th></tr></thead><tbody><tr><td data-label="走读位置">先建立基准</td><td data-label="转账号">无</td><td data-label="负债 BTC">0.1</td><td data-label="检查结果">未观测</td><td data-label="读图">两笔委托已经预留资金，可用加冻结仍为 0.1。</td></tr><tr><td data-label="走读位置">建立划转</td><td data-label="转账号">6101</td><td data-label="负债 BTC">0.1</td><td data-label="检查结果">待处理</td><td data-label="读图">登记想再转入 0.01，没有立即增加余额。</td></tr><tr><td data-label="走读位置">选方向对应路径</td><td data-label="转账号">6101</td><td data-label="负债 BTC">0.1</td><td data-label="检查结果">不能跳步</td><td data-label="读图">划入和划出先扣的一侧不同。</td></tr><tr><td data-label="走读位置">提交下一步</td><td data-label="转账号">6101</td><td data-label="负债 BTC">0.1</td><td data-label="检查结果">来源已处理</td><td data-label="读图">从待处理直接跳完成会被拒绝。</td></tr><tr><td data-label="走读位置">找真正入账点</td><td data-label="转账号">6101</td><td data-label="负债 BTC">0.1</td><td data-label="检查结果">尚未调用</td><td data-label="读图">本实验刻意停在入账之前。</td></tr><tr><td data-label="走读位置">写入支持观测</td><td data-label="转账号">6101</td><td data-label="负债 BTC">0.1</td><td data-label="检查结果">不足</td><td data-label="读图">新观测只有 0.099 BTC 现货托管。</td></tr></tbody></table></div><section class="lab" id="lab" data-lab="coinBacking"><div class="lab-intro"><strong>动手试一试</strong>　调整用户冻结，保持总负债不变，改变托管额，再切到缺失观测。思考如果值班系统只有一个绿色图标，会漏掉哪个状态。</div><div class="lab-ui"></div></section><h2 id="topic-2">逐步走读 · 分开看流程、余额与托管</h2><div id="tour-controls"></div><section class="tour-step" id="stop-1"><h3><span>01</span> 先建立基准</h3><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/delivery_ledger/src/state.rs#L1631-L1649" data-path="delivery_ledger/src/state.rs" data-hash="#L1631-L1649">先建立基准</a><small>delivery_ledger/src/state.rs 1631–1649</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>1628</i><span class="rs-text"></span></span>
+<span class="line"><i>1629</i><span class="rs-text">    <span class="rs-comment">/// Total user collateral that the spot escrow must back. User holds and</span></span></span>
+<span class="line"><i>1630</i><span class="rs-text">    <span class="rs-comment">/// position margin are both part of the same liability.</span></span></span>
+<span class="line marked"><i>1631</i><span class="rs-text">    <span class="rs-keyword">pub</span> <span class="rs-keyword">fn</span> bridge_liability(&amp;<span class="rs-keyword">self</span>, asset: AssetId) -&gt; Fixed {</span></span>
+<span class="line marked"><i>1632</i><span class="rs-text">        <span class="rs-keyword">self</span>.accounts</span></span>
+<span class="line marked"><i>1633</i><span class="rs-text">            .iter()</span></span>
+<span class="line marked"><i>1634</i><span class="rs-text">            .filter(|(key, _)| key.asset == asset &amp;&amp; matches!(key.owner, AccountOwner::User(_)))</span></span>
+<span class="line marked"><i>1635</i><span class="rs-text">            .map(|(_, buckets)| buckets.available + buckets.held)</span></span>
+<span class="line marked"><i>1636</i><span class="rs-text">            .fold(Fixed::ZERO, |total, value| total + value)</span></span>
+<span class="line marked"><i>1637</i><span class="rs-text">    }</span></span>
+<span class="line marked"><i>1638</i><span class="rs-text"></span></span>
+<span class="line marked"><i>1639</i><span class="rs-text">    <span class="rs-keyword">pub</span> <span class="rs-keyword">fn</span> bridge_backing(&amp;<span class="rs-keyword">self</span>, asset: AssetId) -&gt; Option&lt;BridgeBacking&gt; {</span></span>
+<span class="line marked"><i>1640</i><span class="rs-text">        <span class="rs-keyword">self</span>.bridge_backing.get(&amp;asset).cloned()</span></span>
+<span class="line marked"><i>1641</i><span class="rs-text">    }</span></span>
+<span class="line marked"><i>1642</i><span class="rs-text"></span></span>
+<span class="line marked"><i>1643</i><span class="rs-text">    <span class="rs-comment">/// Missing backing data is treated as healthy so a pure delivery-ledger test or</span></span></span>
+<span class="line marked"><i>1644</i><span class="rs-text">    <span class="rs-comment">/// a not-yet-reconciled unit can trade; an explicit under-backed observation</span></span></span>
+<span class="line marked"><i>1645</i><span class="rs-text">    <span class="rs-comment">/// blocks new risk.</span></span></span>
+<span class="line marked"><i>1646</i><span class="rs-text">    <span class="rs-keyword">pub</span> <span class="rs-keyword">fn</span> bridge_backed(&amp;<span class="rs-keyword">self</span>, asset: AssetId) -&gt; bool {</span></span>
+<span class="line marked"><i>1647</i><span class="rs-text">        <span class="rs-keyword">self</span>.bridge_backing</span></span>
+<span class="line marked"><i>1648</i><span class="rs-text">            .get(&amp;asset)</span></span>
+<span class="line marked"><i>1649</i><span class="rs-text">            .is_none_or(|backing| backing.backed)</span></span>
+<span class="line"><i>1650</i><span class="rs-text">    }</span></span>
+<span class="line"><i>1651</i><span class="rs-text"></span></span>
+<span class="line"><i>1652</i><span class="rs-text">    <span class="rs-keyword">pub</span> <span class="rs-keyword">fn</span> order(&amp;<span class="rs-keyword">self</span>, order_id: OrderId) -&gt; Option&lt;OrderIntent&gt; {</span></span></code></pre></div><p>bridge_liability 筛选同一资产与用户类型，累加两个余额分量。另一个查询可以直接取观测记录。布尔查询用 is_none_or，缺记录时也返回可通过，不能把这个值单独解释为完成对账。</p></section><section class="tour-step" id="stop-2"><h3><span>02</span> 建立划转</h3><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/delivery_ledger/src/state.rs#L2876-L2905" data-path="delivery_ledger/src/state.rs" data-hash="#L2876-L2905">建立划转</a><small>delivery_ledger/src/state.rs 2876–2905</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>2873</i><span class="rs-text">        now_ms: u64,</span></span>
+<span class="line"><i>2874</i><span class="rs-text">        seq: u64,</span></span>
+<span class="line"><i>2875</i><span class="rs-text">    ) -&gt; Result&lt;DeliveryOutcome, DeliveryErrorCode&gt; {</span></span>
+<span class="line marked"><i>2876</i><span class="rs-text">        <span class="rs-keyword">if</span> amount &lt;= Fixed::ZERO || transfer_id &amp; BRIDGE_REF_NAMESPACE != 0 {</span></span>
+<span class="line marked"><i>2877</i><span class="rs-text">            <span class="rs-keyword">return</span> <span class="rs-keyword">Err</span>(DeliveryErrorCode::InvalidOrder);</span></span>
+<span class="line marked"><i>2878</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>2879</i><span class="rs-text">        <span class="rs-keyword">if</span> <span class="rs-keyword">let</span> <span class="rs-keyword">Some</span>(existing) = <span class="rs-keyword">self</span>.bridge_transfers.get(&amp;transfer_id) {</span></span>
+<span class="line marked"><i>2880</i><span class="rs-text">            <span class="rs-keyword">if</span> existing.user != user</span></span>
+<span class="line marked"><i>2881</i><span class="rs-text">                || existing.asset != asset</span></span>
+<span class="line marked"><i>2882</i><span class="rs-text">                || existing.amount != amount</span></span>
+<span class="line marked"><i>2883</i><span class="rs-text">                || existing.direction != direction</span></span>
+<span class="line marked"><i>2884</i><span class="rs-text">            {</span></span>
+<span class="line marked"><i>2885</i><span class="rs-text">                <span class="rs-keyword">return</span> <span class="rs-keyword">Err</span>(DeliveryErrorCode::TransferConflict);</span></span>
+<span class="line marked"><i>2886</i><span class="rs-text">            }</span></span>
+<span class="line marked"><i>2887</i><span class="rs-text">            <span class="rs-keyword">return</span> <span class="rs-keyword">Ok</span>(DeliveryOutcome::BridgeTransfer {</span></span>
+<span class="line marked"><i>2888</i><span class="rs-text">                transfer_id,</span></span>
+<span class="line marked"><i>2889</i><span class="rs-text">                direction: existing.direction,</span></span>
+<span class="line marked"><i>2890</i><span class="rs-text">                state: existing.state,</span></span>
+<span class="line marked"><i>2891</i><span class="rs-text">            });</span></span>
+<span class="line marked"><i>2892</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>2893</i><span class="rs-text">        <span class="rs-keyword">let</span> transfer = BridgeTransfer {</span></span>
+<span class="line marked"><i>2894</i><span class="rs-text">            transfer_id,</span></span>
+<span class="line marked"><i>2895</i><span class="rs-text">            user,</span></span>
+<span class="line marked"><i>2896</i><span class="rs-text">            asset,</span></span>
+<span class="line marked"><i>2897</i><span class="rs-text">            amount,</span></span>
+<span class="line marked"><i>2898</i><span class="rs-text">            direction,</span></span>
+<span class="line marked"><i>2899</i><span class="rs-text">            state: BridgeState::Pending,</span></span>
+<span class="line marked"><i>2900</i><span class="rs-text">            reason: String::new(),</span></span>
+<span class="line marked"><i>2901</i><span class="rs-text">            created_ms: now_ms,</span></span>
+<span class="line marked"><i>2902</i><span class="rs-text">            updated_ms: now_ms,</span></span>
+<span class="line marked"><i>2903</i><span class="rs-text">            updated_seq: seq,</span></span>
+<span class="line marked"><i>2904</i><span class="rs-text">        };</span></span>
+<span class="line marked"><i>2905</i><span class="rs-text">        <span class="rs-keyword">self</span>.bridge_pending.insert((now_ms, transfer_id));</span></span>
+<span class="line"><i>2906</i><span class="rs-text">        <span class="rs-keyword">self</span>.user_bridge_transfers</span></span>
+<span class="line"><i>2907</i><span class="rs-text">            .entry(user)</span></span>
+<span class="line"><i>2908</i><span class="rs-text">            .or_default()</span></span></code></pre></div><p>先检查保留编号范围，再比较既有记录的用户、资产、金额与方向。随课测试先重复相同请求，再把金额改成 0.02。前一种可以取回状态，后一种发生冲突。插入待处理索引还没有到账。</p></section><section class="tour-step" id="stop-3"><h3><span>03</span> 选方向对应路径</h3><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/delivery_ledger/src/types.rs#L960-L980" data-path="delivery_ledger/src/types.rs" data-hash="#L960-L980">选方向对应路径</a><small>delivery_ledger/src/types.rs 960–980</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>957</i><span class="rs-text">    }</span></span>
+<span class="line"><i>958</i><span class="rs-text">}</span></span>
+<span class="line"><i>959</i><span class="rs-text"></span></span>
+<span class="line marked"><i>960</i><span class="rs-text"><span class="rs-comment">/// The next legal state for a transfer. The order is direction-specific:</span></span></span>
+<span class="line marked"><i>961</i><span class="rs-text"><span class="rs-comment">/// deposits move spot first and credit delivery last; withdrawals debit delivery first</span></span></span>
+<span class="line marked"><i>962</i><span class="rs-text"><span class="rs-comment">/// and move spot last.</span></span></span>
+<span class="line marked"><i>963</i><span class="rs-text"><span class="rs-keyword">pub</span> <span class="rs-keyword">const</span> <span class="rs-keyword">fn</span> bridge_next(direction: BridgeDirection, state: BridgeState) -&gt; Option&lt;BridgeState&gt; {</span></span>
+<span class="line marked"><i>964</i><span class="rs-text">    <span class="rs-keyword">match</span> (direction, state) {</span></span>
+<span class="line marked"><i>965</i><span class="rs-text">        (BridgeDirection::Deposit, BridgeState::Pending) =&gt; <span class="rs-keyword">Some</span>(BridgeState::SpotSourceApplied),</span></span>
+<span class="line marked"><i>966</i><span class="rs-text">        (BridgeDirection::Deposit, BridgeState::SpotSourceApplied) =&gt; {</span></span>
+<span class="line marked"><i>967</i><span class="rs-text">            <span class="rs-keyword">Some</span>(BridgeState::SpotDestinationApplied)</span></span>
+<span class="line marked"><i>968</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>969</i><span class="rs-text">        (BridgeDirection::Deposit, BridgeState::SpotDestinationApplied) =&gt; {</span></span>
+<span class="line marked"><i>970</i><span class="rs-text">            <span class="rs-keyword">Some</span>(BridgeState::Complete)</span></span>
+<span class="line marked"><i>971</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>972</i><span class="rs-text">        (BridgeDirection::Withdraw, BridgeState::Pending) =&gt; <span class="rs-keyword">Some</span>(BridgeState::DeliveryApplied),</span></span>
+<span class="line marked"><i>973</i><span class="rs-text">        (BridgeDirection::Withdraw, BridgeState::DeliveryApplied) =&gt; {</span></span>
+<span class="line marked"><i>974</i><span class="rs-text">            <span class="rs-keyword">Some</span>(BridgeState::SpotSourceApplied)</span></span>
+<span class="line marked"><i>975</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>976</i><span class="rs-text">        (BridgeDirection::Withdraw, BridgeState::SpotSourceApplied) =&gt; {</span></span>
+<span class="line marked"><i>977</i><span class="rs-text">            <span class="rs-keyword">Some</span>(BridgeState::SpotDestinationApplied)</span></span>
+<span class="line marked"><i>978</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>979</i><span class="rs-text">        (BridgeDirection::Withdraw, BridgeState::SpotDestinationApplied) =&gt; {</span></span>
+<span class="line marked"><i>980</i><span class="rs-text">            <span class="rs-keyword">Some</span>(BridgeState::Complete)</span></span>
+<span class="line"><i>981</i><span class="rs-text">        }</span></span>
+<span class="line"><i>982</i><span class="rs-text">        _ =&gt; <span class="rs-keyword">None</span>,</span></span>
+<span class="line"><i>983</i><span class="rs-text">    }</span></span></code></pre></div><p>Deposit 的第一步是现货来源已处理，然后才是现货目的处理。Withdraw 首先扣交割抵押。按方向拆分可以解释故障发生在托管前后时，谁还握有这笔资产。</p></section><section class="tour-step" id="stop-4"><h3><span>04</span> 提交下一步</h3><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/delivery_ledger/src/state.rs#L2925-L2957" data-path="delivery_ledger/src/state.rs" data-hash="#L2925-L2957">提交下一步</a><small>delivery_ledger/src/state.rs 2925–2957</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>2922</i><span class="rs-text">        now_ms: u64,</span></span>
+<span class="line"><i>2923</i><span class="rs-text">        seq: u64,</span></span>
+<span class="line"><i>2924</i><span class="rs-text">    ) -&gt; Result&lt;DeliveryOutcome, DeliveryErrorCode&gt; {</span></span>
+<span class="line marked"><i>2925</i><span class="rs-text">        <span class="rs-keyword">let</span> transfer = <span class="rs-keyword">self</span></span></span>
+<span class="line marked"><i>2926</i><span class="rs-text">            .bridge_transfers</span></span>
+<span class="line marked"><i>2927</i><span class="rs-text">            .get(&amp;transfer_id)</span></span>
+<span class="line marked"><i>2928</i><span class="rs-text">            .ok_or(DeliveryErrorCode::UnknownBridgeTransfer)?;</span></span>
+<span class="line marked"><i>2929</i><span class="rs-text">        <span class="rs-keyword">if</span> transfer.state == to {</span></span>
+<span class="line marked"><i>2930</i><span class="rs-text">            <span class="rs-keyword">return</span> <span class="rs-keyword">Ok</span>(DeliveryOutcome::BridgeTransfer {</span></span>
+<span class="line marked"><i>2931</i><span class="rs-text">                transfer_id,</span></span>
+<span class="line marked"><i>2932</i><span class="rs-text">                direction: transfer.direction,</span></span>
+<span class="line marked"><i>2933</i><span class="rs-text">                state: transfer.state,</span></span>
+<span class="line marked"><i>2934</i><span class="rs-text">            });</span></span>
+<span class="line marked"><i>2935</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>2936</i><span class="rs-text">        <span class="rs-keyword">if</span> bridge_next(transfer.direction, transfer.state) != <span class="rs-keyword">Some</span>(to) {</span></span>
+<span class="line marked"><i>2937</i><span class="rs-text">            <span class="rs-keyword">return</span> <span class="rs-keyword">Err</span>(DeliveryErrorCode::InvalidBridgeTransition);</span></span>
+<span class="line marked"><i>2938</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>2939</i><span class="rs-text">        <span class="rs-keyword">let</span> (created_ms, direction, terminal) = {</span></span>
+<span class="line marked"><i>2940</i><span class="rs-text">            <span class="rs-keyword">let</span> transfer = <span class="rs-keyword">self</span></span></span>
+<span class="line marked"><i>2941</i><span class="rs-text">                .bridge_transfers</span></span>
+<span class="line marked"><i>2942</i><span class="rs-text">                .get_mut(&amp;transfer_id)</span></span>
+<span class="line marked"><i>2943</i><span class="rs-text">                .ok_or(DeliveryErrorCode::UnknownBridgeTransfer)?;</span></span>
+<span class="line marked"><i>2944</i><span class="rs-text">            transfer.state = to;</span></span>
+<span class="line marked"><i>2945</i><span class="rs-text">            transfer.updated_ms = now_ms;</span></span>
+<span class="line marked"><i>2946</i><span class="rs-text">            transfer.updated_seq = seq;</span></span>
+<span class="line marked"><i>2947</i><span class="rs-text">            (transfer.created_ms, transfer.direction, to.is_terminal())</span></span>
+<span class="line marked"><i>2948</i><span class="rs-text">        };</span></span>
+<span class="line marked"><i>2949</i><span class="rs-text">        <span class="rs-keyword">if</span> terminal {</span></span>
+<span class="line marked"><i>2950</i><span class="rs-text">            <span class="rs-keyword">self</span>.bridge_pending.remove(&amp;(created_ms, transfer_id));</span></span>
+<span class="line marked"><i>2951</i><span class="rs-text">            <span class="rs-keyword">self</span>.record_terminal_bridge_transfer(transfer_id);</span></span>
+<span class="line marked"><i>2952</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>2953</i><span class="rs-text">        <span class="rs-keyword">Ok</span>(DeliveryOutcome::BridgeTransfer {</span></span>
+<span class="line marked"><i>2954</i><span class="rs-text">            transfer_id,</span></span>
+<span class="line marked"><i>2955</i><span class="rs-text">            direction,</span></span>
+<span class="line marked"><i>2956</i><span class="rs-text">            state: to,</span></span>
+<span class="line marked"><i>2957</i><span class="rs-text">        })</span></span>
+<span class="line"><i>2958</i><span class="rs-text">    }</span></span>
+<span class="line"><i>2959</i><span class="rs-text"></span></span>
+<span class="line"><i>2960</i><span class="rs-text">    <span class="rs-keyword">fn</span> fail_bridge_transfer(</span></span></code></pre></div><p>命令重复当前状态时能取到原结果，其他变化需要与 bridge_next 给出的唯一下一状态相等。检查更新时间与待处理索引的删除时机。代码在推进流程，不能把这个赋值当成另一笔余额增加。</p></section><section class="tour-step" id="stop-5"><h3><span>05</span> 找真正入账点</h3><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/delivery_ledger/src/state.rs#L2833-L2859" data-path="delivery_ledger/src/state.rs" data-hash="#L2833-L2859">找真正入账点</a><small>delivery_ledger/src/state.rs 2833–2859</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>2830</i><span class="rs-text">            amount,</span></span>
+<span class="line"><i>2831</i><span class="rs-text">            credit,</span></span>
+<span class="line"><i>2832</i><span class="rs-text">        };</span></span>
+<span class="line marked"><i>2833</i><span class="rs-text">        <span class="rs-keyword">if</span> <span class="rs-keyword">let</span> <span class="rs-keyword">Some</span>(existing) = <span class="rs-keyword">self</span>.seen_transfers.get(&amp;transfer_id) {</span></span>
+<span class="line marked"><i>2834</i><span class="rs-text">            <span class="rs-keyword">if</span> *existing != record {</span></span>
+<span class="line marked"><i>2835</i><span class="rs-text">                <span class="rs-keyword">return</span> <span class="rs-keyword">Err</span>(DeliveryErrorCode::TransferConflict);</span></span>
+<span class="line marked"><i>2836</i><span class="rs-text">            }</span></span>
+<span class="line marked"><i>2837</i><span class="rs-text">            <span class="rs-keyword">let</span> view = <span class="rs-keyword">self</span>.account_view(user, asset);</span></span>
+<span class="line marked"><i>2838</i><span class="rs-text">            <span class="rs-keyword">return</span> <span class="rs-keyword">Ok</span>(DeliveryOutcome::Applied {</span></span>
+<span class="line marked"><i>2839</i><span class="rs-text">                available: view.available,</span></span>
+<span class="line marked"><i>2840</i><span class="rs-text">                held: view.held,</span></span>
+<span class="line marked"><i>2841</i><span class="rs-text">            });</span></span>
+<span class="line marked"><i>2842</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>2843</i><span class="rs-text">        <span class="rs-keyword">if</span> amount &lt;= Fixed::ZERO {</span></span>
+<span class="line marked"><i>2844</i><span class="rs-text">            <span class="rs-keyword">return</span> <span class="rs-keyword">Err</span>(DeliveryErrorCode::InvalidOrder);</span></span>
+<span class="line marked"><i>2845</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>2846</i><span class="rs-text"></span></span>
+<span class="line marked"><i>2847</i><span class="rs-text">        <span class="rs-keyword">if</span> credit {</span></span>
+<span class="line marked"><i>2848</i><span class="rs-text">            <span class="rs-keyword">self</span>.external(asset).available -= amount;</span></span>
+<span class="line marked"><i>2849</i><span class="rs-text">            <span class="rs-keyword">self</span>.user_available(user, asset).available += amount;</span></span>
+<span class="line marked"><i>2850</i><span class="rs-text">        } <span class="rs-keyword">else</span> {</span></span>
+<span class="line marked"><i>2851</i><span class="rs-text">            <span class="rs-keyword">if</span> <span class="rs-keyword">self</span>.available(user, asset) &lt; amount {</span></span>
+<span class="line marked"><i>2852</i><span class="rs-text">                <span class="rs-keyword">return</span> <span class="rs-keyword">Err</span>(DeliveryErrorCode::InsufficientCollateral);</span></span>
+<span class="line marked"><i>2853</i><span class="rs-text">            }</span></span>
+<span class="line marked"><i>2854</i><span class="rs-text">            <span class="rs-keyword">self</span>.user_available(user, asset).available -= amount;</span></span>
+<span class="line marked"><i>2855</i><span class="rs-text">            <span class="rs-keyword">self</span>.external(asset).available += amount;</span></span>
+<span class="line marked"><i>2856</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>2857</i><span class="rs-text">        <span class="rs-keyword">self</span>.seen_transfers.insert(transfer_id, record);</span></span>
+<span class="line marked"><i>2858</i><span class="rs-text">        <span class="rs-keyword">let</span> view = <span class="rs-keyword">self</span>.account_view(user, asset);</span></span>
+<span class="line marked"><i>2859</i><span class="rs-text">        <span class="rs-keyword">Ok</span>(DeliveryOutcome::Applied {</span></span>
+<span class="line"><i>2860</i><span class="rs-text">            available: view.available,</span></span>
+<span class="line"><i>2861</i><span class="rs-text">            held: view.held,</span></span>
+<span class="line"><i>2862</i><span class="rs-text">        })</span></span></code></pre></div><p>转账经济记录由这里维护。它比较方向和金额，入账增加用户可用并减少外部边界，出账先检查足额。把状态推进与执行经济转移分开观察，可以解释哪些还在途中。</p></section><section class="tour-step" id="stop-6"><h3><span>06</span> 写入支持观测</h3><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/delivery_ledger/src/state.rs#L3008-L3025" data-path="delivery_ledger/src/state.rs" data-hash="#L3008-L3025">写入支持观测</a><small>delivery_ledger/src/state.rs 3008–3025</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>3005</i><span class="rs-text">        now_ms: u64,</span></span>
+<span class="line"><i>3006</i><span class="rs-text">        seq: u64,</span></span>
+<span class="line"><i>3007</i><span class="rs-text">    ) -&gt; Result&lt;DeliveryOutcome, DeliveryErrorCode&gt; {</span></span>
+<span class="line marked"><i>3008</i><span class="rs-text">        <span class="rs-keyword">if</span> spot_escrow &lt; Fixed::ZERO || liability &lt; Fixed::ZERO || reason.len() &gt; MAX_DECISION_TEXT</span></span>
+<span class="line marked"><i>3009</i><span class="rs-text">        {</span></span>
+<span class="line marked"><i>3010</i><span class="rs-text">            <span class="rs-keyword">return</span> <span class="rs-keyword">Err</span>(DeliveryErrorCode::InvalidOrder);</span></span>
+<span class="line marked"><i>3011</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>3012</i><span class="rs-text">        <span class="rs-keyword">let</span> backed = spot_escrow &gt;= liability;</span></span>
+<span class="line marked"><i>3013</i><span class="rs-text">        <span class="rs-keyword">self</span>.bridge_backing.insert(</span></span>
+<span class="line marked"><i>3014</i><span class="rs-text">            asset,</span></span>
+<span class="line marked"><i>3015</i><span class="rs-text">            BridgeBacking {</span></span>
+<span class="line marked"><i>3016</i><span class="rs-text">                asset,</span></span>
+<span class="line marked"><i>3017</i><span class="rs-text">                spot_escrow,</span></span>
+<span class="line marked"><i>3018</i><span class="rs-text">                liability,</span></span>
+<span class="line marked"><i>3019</i><span class="rs-text">                backed,</span></span>
+<span class="line marked"><i>3020</i><span class="rs-text">                reason: reason.to_string(),</span></span>
+<span class="line marked"><i>3021</i><span class="rs-text">                updated_ms: now_ms,</span></span>
+<span class="line marked"><i>3022</i><span class="rs-text">                updated_seq: seq,</span></span>
+<span class="line marked"><i>3023</i><span class="rs-text">            },</span></span>
+<span class="line marked"><i>3024</i><span class="rs-text">        );</span></span>
+<span class="line marked"><i>3025</i><span class="rs-text">        <span class="rs-keyword">Ok</span>(DeliveryOutcome::BridgeBacking { asset, backed })</span></span>
+<span class="line"><i>3026</i><span class="rs-text">    }</span></span>
+<span class="line"><i>3027</i><span class="rs-text"></span></span>
+<span class="line"><i>3028</i><span class="rs-text">    <span class="rs-comment">/// Minimum base-coin hold for a new order: initial margin (zero for</span></span></span></code></pre></div><p>比较使用调用方提交的两份金额，保存原因、时间和账本序号。缺口 0.001 阻断普通新增风险。恢复观测等于 0.1 时再次可过。这个动作不会替用户转入尚未完成的 0.01。</p></section><h2 id="topic-3">自己验证</h2><p>在仓库根目录执行 <code>node docs/tutorial/tests/rust-examples.mjs --delivery</code>，查看 bridge_conflict_and_backing_are_two_independent_checks。实验模拟账本命令，不连接真实现货服务。</p><h2 id="quiz">自检与设计练习</h2><details class="quiz"><summary>同号重试和直接跳到最后一步为何结果不同？</summary><div class="answer"><p>前者在问同一件事目前的结果，后者申请一次不符合方向状态图的变化。</p></div></details><details class="quiz"><summary>用户有可用余额，能开放全部普通委托吗？</summary><div class="answer"><p>还需检查合约、目标和已记录的支持情况。即使布尔检查允许，也要单列尚无托管数据的告警。</p></div></details><nav class="related" aria-label="关联课程"><strong>回到原理与设计</strong><a href="../03_margin/01_escrow.html"><b>C3.1</b><span>交割账户有 0.05 枚，为什么现货托管也会看到 0.05 枚？</span></a><a href="../01_contract/07_compare.html"><b>C1.7</b><span>同样点「买入」，现货、永续、期权和交割分别多出什么？</span></a><a href="../09_design/02_messages.html"><b>C9.2</b><span>让两条网络连接各断一次，谁能证明八张已经成交？</span></a></nav><h2 id="sources">源码核对</h2><details class="proof"><summary>本地划转与支持测试<small>docs/tutorial/tests/delivery_examples.rs 398–435</small></summary><div class="codebox"><div><div class="code-meta"><a class="source-link" href="../../tests/delivery_examples.rs#L398-L435" data-path="docs/tutorial/tests/delivery_examples.rs" data-hash="#L398-L435">本地划转与支持测试</a><small>docs/tutorial/tests/delivery_examples.rs 398–435</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>395</i><span class="rs-text">}</span></span>
+<span class="line"><i>396</i><span class="rs-text"></span></span>
+<span class="line"><i>397</i><span class="rs-text">#[test]</span></span>
+<span class="line marked"><i>398</i><span class="rs-text"><span class="rs-keyword">fn</span> bridge_conflict_and_backing_are_two_independent_checks() {</span></span>
+<span class="line marked"><i>399</i><span class="rs-text">    <span class="rs-keyword">let</span> <span class="rs-keyword">mut</span> s = paired(<span class="rs-literal">&quot;0.05&quot;</span>);</span></span>
+<span class="line marked"><i>400</i><span class="rs-text">    assert!(s.bridge_backed(1));</span></span>
+<span class="line marked"><i>401</i><span class="rs-text">    assert!(s.bridge_backing(1).is_none());</span></span>
+<span class="line marked"><i>402</i><span class="rs-text">    assert_eq!(s.bridge_liability(1), f(<span class="rs-literal">&quot;0.1&quot;</span>));</span></span>
+<span class="line marked"><i>403</i><span class="rs-text">    <span class="rs-keyword">let</span> begin = |amount| DeliveryCommand::BeginBridgeTransfer {</span></span>
+<span class="line marked"><i>404</i><span class="rs-text">        transfer_id: 6101,</span></span>
+<span class="line marked"><i>405</i><span class="rs-text">        user: 7,</span></span>
+<span class="line marked"><i>406</i><span class="rs-text">        asset: 1,</span></span>
+<span class="line marked"><i>407</i><span class="rs-text">        amount,</span></span>
+<span class="line marked"><i>408</i><span class="rs-text">        direction: BridgeDirection::Deposit,</span></span>
+<span class="line marked"><i>409</i><span class="rs-text">        now_ms: 1000,</span></span>
+<span class="line marked"><i>410</i><span class="rs-text">    };</span></span>
+<span class="line marked"><i>411</i><span class="rs-text">    ok(&amp;<span class="rs-keyword">mut</span> s, begin(f(<span class="rs-literal">&quot;0.01&quot;</span>)));</span></span>
+<span class="line marked"><i>412</i><span class="rs-text">    ok(&amp;<span class="rs-keyword">mut</span> s, begin(f(<span class="rs-literal">&quot;0.01&quot;</span>)));</span></span>
+<span class="line marked"><i>413</i><span class="rs-text">    assert!(!s.apply(&amp;begin(f(<span class="rs-literal">&quot;0.02&quot;</span>))).is_ok());</span></span>
+<span class="line marked"><i>414</i><span class="rs-text">    <span class="rs-keyword">let</span> advance = |to| DeliveryCommand::AdvanceBridgeTransfer {</span></span>
+<span class="line marked"><i>415</i><span class="rs-text">        transfer_id: 6101,</span></span>
+<span class="line marked"><i>416</i><span class="rs-text">        to,</span></span>
+<span class="line marked"><i>417</i><span class="rs-text">        now_ms: 1001,</span></span>
+<span class="line marked"><i>418</i><span class="rs-text">    };</span></span>
+<span class="line marked"><i>419</i><span class="rs-text">    assert!(!s.apply(&amp;advance(BridgeState::Complete)).is_ok());</span></span>
+<span class="line marked"><i>420</i><span class="rs-text">    ok(&amp;<span class="rs-keyword">mut</span> s, advance(BridgeState::SpotSourceApplied));</span></span>
+<span class="line marked"><i>421</i><span class="rs-text">    ok(&amp;<span class="rs-keyword">mut</span> s, advance(BridgeState::SpotSourceApplied));</span></span>
+<span class="line marked"><i>422</i><span class="rs-text">    assert_eq!(s.bridge_liability(1), f(<span class="rs-literal">&quot;0.1&quot;</span>));</span></span>
+<span class="line marked"><i>423</i><span class="rs-text">    <span class="rs-keyword">let</span> backing = |spot_escrow| DeliveryCommand::SetBridgeBacking {</span></span>
+<span class="line marked"><i>424</i><span class="rs-text">        asset: 1,</span></span>
+<span class="line marked"><i>425</i><span class="rs-text">        spot_escrow,</span></span>
+<span class="line marked"><i>426</i><span class="rs-text">        liability: f(<span class="rs-literal">&quot;0.1&quot;</span>),</span></span>
+<span class="line marked"><i>427</i><span class="rs-text">        reason: <span class="rs-literal">&quot;fixture&quot;</span>.to_owned(),</span></span>
+<span class="line marked"><i>428</i><span class="rs-text">        now_ms: 1002,</span></span>
+<span class="line marked"><i>429</i><span class="rs-text">    };</span></span>
+<span class="line marked"><i>430</i><span class="rs-text">    ok(&amp;<span class="rs-keyword">mut</span> s, backing(f(<span class="rs-literal">&quot;0.099&quot;</span>)));</span></span>
+<span class="line marked"><i>431</i><span class="rs-text">    assert!(!s.bridge_backed(1));</span></span>
+<span class="line marked"><i>432</i><span class="rs-text">    ok(&amp;<span class="rs-keyword">mut</span> s, backing(f(<span class="rs-literal">&quot;0.1&quot;</span>)));</span></span>
+<span class="line marked"><i>433</i><span class="rs-text">    assert!(s.bridge_backed(1));</span></span>
+<span class="line marked"><i>434</i><span class="rs-text">    s.validate().unwrap();</span></span>
+<span class="line marked"><i>435</i><span class="rs-text">}</span></span>
+<span class="line"><i>436</i><span class="rs-text"></span></span>
+<span class="line"><i>437</i><span class="rs-text">#[test]</span></span>
+<span class="line"><i>438</i><span class="rs-text"><span class="rs-keyword">fn</span> auction_checks_the_request_and_creates_an_ioc_before_any_fill() {</span></span></code></pre></div></details><details class="proof"><summary>工作进程适配的资金和状态接口<small>delivery_ledger/src/bridge.rs 190–226</small></summary><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/delivery_ledger/src/bridge.rs#L190-L226" data-path="delivery_ledger/src/bridge.rs" data-hash="#L190-L226">工作进程适配的资金和状态接口</a><small>delivery_ledger/src/bridge.rs 190–226</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>187</i><span class="rs-text">        DeliveryLedgerClient::bridge_transfers(<span class="rs-keyword">self</span>, state, limit).<span class="rs-keyword">await</span></span></span>
+<span class="line"><i>188</i><span class="rs-text">    }</span></span>
+<span class="line"><i>189</i><span class="rs-text"></span></span>
+<span class="line marked"><i>190</i><span class="rs-text">    <span class="rs-keyword">async</span> <span class="rs-keyword">fn</span> credit_collateral(</span></span>
+<span class="line marked"><i>191</i><span class="rs-text">        &amp;<span class="rs-keyword">self</span>,</span></span>
+<span class="line marked"><i>192</i><span class="rs-text">        transfer_id: u128,</span></span>
+<span class="line marked"><i>193</i><span class="rs-text">        user: u64,</span></span>
+<span class="line marked"><i>194</i><span class="rs-text">        asset: u32,</span></span>
+<span class="line marked"><i>195</i><span class="rs-text">        amount: Self::Amount,</span></span>
+<span class="line marked"><i>196</i><span class="rs-text">    ) -&gt; Result&lt;matchengine_ledger_kit::bridge::CollateralOutcome, Self::Error&gt; {</span></span>
+<span class="line marked"><i>197</i><span class="rs-text">        <span class="rs-keyword">let</span> response =</span></span>
+<span class="line marked"><i>198</i><span class="rs-text">            DeliveryLedgerClient::credit_collateral(<span class="rs-keyword">self</span>, transfer_id, user, asset, amount).<span class="rs-keyword">await</span>?;</span></span>
+<span class="line marked"><i>199</i><span class="rs-text">        <span class="rs-keyword">Ok</span>(map_collateral_outcome(response.outcome))</span></span>
+<span class="line marked"><i>200</i><span class="rs-text">    }</span></span>
+<span class="line marked"><i>201</i><span class="rs-text"></span></span>
+<span class="line marked"><i>202</i><span class="rs-text">    <span class="rs-keyword">async</span> <span class="rs-keyword">fn</span> debit_collateral(</span></span>
+<span class="line marked"><i>203</i><span class="rs-text">        &amp;<span class="rs-keyword">self</span>,</span></span>
+<span class="line marked"><i>204</i><span class="rs-text">        transfer_id: u128,</span></span>
+<span class="line marked"><i>205</i><span class="rs-text">        user: u64,</span></span>
+<span class="line marked"><i>206</i><span class="rs-text">        asset: u32,</span></span>
+<span class="line marked"><i>207</i><span class="rs-text">        amount: Self::Amount,</span></span>
+<span class="line marked"><i>208</i><span class="rs-text">    ) -&gt; Result&lt;matchengine_ledger_kit::bridge::CollateralOutcome, Self::Error&gt; {</span></span>
+<span class="line marked"><i>209</i><span class="rs-text">        <span class="rs-keyword">let</span> response =</span></span>
+<span class="line marked"><i>210</i><span class="rs-text">            DeliveryLedgerClient::debit_collateral(<span class="rs-keyword">self</span>, transfer_id, user, asset, amount).<span class="rs-keyword">await</span>?;</span></span>
+<span class="line marked"><i>211</i><span class="rs-text">        <span class="rs-keyword">Ok</span>(map_collateral_outcome(response.outcome))</span></span>
+<span class="line marked"><i>212</i><span class="rs-text">    }</span></span>
+<span class="line marked"><i>213</i><span class="rs-text"></span></span>
+<span class="line marked"><i>214</i><span class="rs-text">    <span class="rs-keyword">async</span> <span class="rs-keyword">fn</span> advance_bridge_transfer(</span></span>
+<span class="line marked"><i>215</i><span class="rs-text">        &amp;<span class="rs-keyword">self</span>,</span></span>
+<span class="line marked"><i>216</i><span class="rs-text">        transfer_id: u128,</span></span>
+<span class="line marked"><i>217</i><span class="rs-text">        to: Self::State,</span></span>
+<span class="line marked"><i>218</i><span class="rs-text">        now_ms: u64,</span></span>
+<span class="line marked"><i>219</i><span class="rs-text">    ) -&gt; Result&lt;AdvanceOutcome&lt;Self::State&gt;, Self::Error&gt; {</span></span>
+<span class="line marked"><i>220</i><span class="rs-text">        <span class="rs-keyword">let</span> response =</span></span>
+<span class="line marked"><i>221</i><span class="rs-text">            DeliveryLedgerClient::advance_bridge_transfer(<span class="rs-keyword">self</span>, transfer_id, to, now_ms).<span class="rs-keyword">await</span>?;</span></span>
+<span class="line marked"><i>222</i><span class="rs-text">        <span class="rs-keyword">Ok</span>(<span class="rs-keyword">match</span> response.outcome {</span></span>
+<span class="line marked"><i>223</i><span class="rs-text">            DeliveryOutcome::BridgeTransfer { state, .. } =&gt; AdvanceOutcome::Advanced { state },</span></span>
+<span class="line marked"><i>224</i><span class="rs-text">            DeliveryOutcome::Rejected { code } =&gt; AdvanceOutcome::Rejected {</span></span>
+<span class="line marked"><i>225</i><span class="rs-text">                code: code.as_str().to_string(),</span></span>
+<span class="line marked"><i>226</i><span class="rs-text">            },</span></span>
+<span class="line"><i>227</i><span class="rs-text">            other =&gt; AdvanceOutcome::Unexpected {</span></span>
+<span class="line"><i>228</i><span class="rs-text">                debug: format!(<span class="rs-literal">&quot;{other:?}&quot;</span>),</span></span>
+<span class="line"><i>229</i><span class="rs-text">            },</span></span></code></pre></div></details><details class="proof"><summary>普通意向读取支持状态<small>delivery_ledger/src/state.rs 3130–3135</small></summary><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/delivery_ledger/src/state.rs#L3130-L3135" data-path="delivery_ledger/src/state.rs" data-hash="#L3130-L3135">普通意向读取支持状态</a><small>delivery_ledger/src/state.rs 3130–3135</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>3127</i><span class="rs-text">        <span class="rs-keyword">if</span> !status_allows {</span></span>
+<span class="line"><i>3128</i><span class="rs-text">            <span class="rs-keyword">return</span> <span class="rs-keyword">Err</span>(DeliveryErrorCode::ContractNotTrading);</span></span>
+<span class="line"><i>3129</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>3130</i><span class="rs-text">        <span class="rs-keyword">if</span> <span class="rs-keyword">self</span>.target_closed(spec.target) &amp;&amp; !reduce_only {</span></span>
+<span class="line marked"><i>3131</i><span class="rs-text">            <span class="rs-keyword">return</span> <span class="rs-keyword">Err</span>(DeliveryErrorCode::TargetClosed);</span></span>
+<span class="line marked"><i>3132</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>3133</i><span class="rs-text">        <span class="rs-keyword">if</span> !reduce_only &amp;&amp; !<span class="rs-keyword">self</span>.bridge_backed(spec.base_asset) {</span></span>
+<span class="line marked"><i>3134</i><span class="rs-text">            <span class="rs-keyword">return</span> <span class="rs-keyword">Err</span>(DeliveryErrorCode::BridgeNotBacked);</span></span>
+<span class="line marked"><i>3135</i><span class="rs-text">        }</span></span>
+<span class="line"><i>3136</i><span class="rs-text">        <span class="rs-keyword">if</span> <span class="rs-keyword">self</span>.orders.contains_key(&amp;order_id) {</span></span>
+<span class="line"><i>3137</i><span class="rs-text">            <span class="rs-keyword">return</span> <span class="rs-keyword">Err</span>(DeliveryErrorCode::InvalidOrder);</span></span>
+<span class="line"><i>3138</i><span class="rs-text">        }</span></span></code></pre></div></details><button class="complete" aria-pressed="false" type="button">标记学完</button></article></div></main><nav class="bottom" aria-label="前后课程"><div class="wrap"><a class="previous" href="05_tiers.html"><small>← 上一课</small>R5.5　同一份档位表，初始和维持为何挑出不同的回退值？</a><a class="forward" href="07_gateway.html"><small>下一课 →</small>R5.7　同样报 21001，为什么有时被价格步长拦住，有时能过价格带？</a></div></nav><footer><div class="wrap"><span>Matchengine Raft　/　494d439　·　教学演算</span><a href="#top">回到顶部 ↑</a></div></footer><dialog id="drawer" aria-label="搜索课程"><div class="drawer-head"><div><h2>全部课程</h2><small id="progress">共 400 课</small></div><button type="button" id="close" aria-label="关闭目录">×</button></div><div class="drawer-modes"><button type="button" id="by-course" aria-pressed="true">搜课程</button><button type="button" id="by-term" aria-pressed="false">查术语</button><a href="../../glossary.html">词典</a><a href="../../replay.html">逐笔调试</a></div><input type="search" id="search" placeholder="搜索课名、术语、函数或编号" aria-label="搜索课名、术语、函数或编号"><div id="results"></div></dialog><script src="../../assets/catalog.js"></script><script src="../../assets/terms.js"></script><script src="../../assets/models.js"></script><script src="../../assets/desks.js"></script><script src="../../assets/labs.js"></script><script src="../../assets/studio.js"></script><script src="../../assets/scenes.js"></script><script src="../../assets/options.js"></script><script src="../../assets/delivery.js"></script><script src="../../assets/expiry-scenes.js"></script><script src="../../assets/reader.js"></script><script src="../../assets/learn.js"></script></body></html>

@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 702" width="760" height="702" role="img" aria-labelledby="title desc" font-family="Inter, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
-<title id="title">要证明一个结论，先找谁真的改了状态</title><desc id="desc">从 order_system 进入，分别查看 ledger、perp_ledger 和 match_engine 中的受理、投递、撮合与消费。用状态机和故障测试核对最终余额与仓位。</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 822" width="760" height="822" role="img" aria-labelledby="title desc" font-family="Inter, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+<title id="title">要证明一个结论，先找谁真的改了状态</title><desc id="desc">从 order_system 追到各自产品的账本，再到 match_engine 看撮合与成交。到期期权查 options_ledger，交割合约查 delivery_ledger。用收据和测试核对每位用户。</desc>
 <defs><marker id="head0" markerWidth="5" markerHeight="5" refX="4.5" refY="2.5" orient="auto"><path d="M0 0L5 2.5L0 5Z" fill="#096744"/></marker><marker id="head1" markerWidth="5" markerHeight="5" refX="4.5" refY="2.5" orient="auto"><path d="M0 0L5 2.5L0 5Z" fill="#903914"/></marker></defs>
-<rect x="1" y="1" width="758" height="700" fill="#f5faf7" stroke="#cbdcd3" stroke-width="1.6" rx="17"/>
+<rect x="1" y="1" width="758" height="820" fill="#f5faf7" stroke="#cbdcd3" stroke-width="1.6" rx="17"/>
 <rect x="29" y="26" width="9" height="24" fill="#096744" stroke="#096744" stroke-width="1.6" rx="2"/>
 <text x="50" y="47" text-anchor="start" font-size="18" font-weight="650" fill="#096744">源码　/　按问题找入口</text>
 <text x="728" y="47" text-anchor="end" font-size="15" font-weight="650" fill="#096744" font-family="ui-monospace,monospace">MATCHENGINE RAFT</text>
@@ -10,11 +10,11 @@
 <rect x="28" y="165" width="704" height="90" fill="#d5e7ff" stroke="#142b24" stroke-width="1.6" rx="10"/>
 <text x="48" y="199" text-anchor="start" font-size="20" font-weight="700" fill="#142b24">01　入口接到了什么？</text>
 <text x="710" y="199" text-anchor="end" font-size="18" font-weight="600" fill="#096744">order_system</text>
-<text x="48" y="233" text-anchor="start" font-size="18" font-weight="550" fill="#42594f">现货查 api.rs 与 state.rs，永续还看 perp_flow.rs。</text>
+<text x="48" y="233" text-anchor="start" font-size="18" font-weight="550" fill="#42594f">查 api.rs 和各产品入口，例如 options_flow.rs、delivery_flow.rs。</text>
 <path d="M380 256v23" fill="none" stroke-linejoin="round" stroke-width="2.6" stroke="#096744" marker-end="url(#head0)" />
 <rect x="28" y="283" width="704" height="90" fill="#bff4d9" stroke="#142b24" stroke-width="1.6" rx="10"/>
 <text x="48" y="317" text-anchor="start" font-size="20" font-weight="700" fill="#142b24">02　谁登记资金与待办？</text>
-<text x="710" y="317" text-anchor="end" font-size="18" font-weight="600" fill="#096744">ledger 或 perp_ledger</text>
+<text x="710" y="317" text-anchor="end" font-size="18" font-weight="600" fill="#096744">各产品账本，如 ledger、perp_ledger</text>
 <text x="48" y="351" text-anchor="start" font-size="18" font-weight="550" fill="#42594f">看 state.rs 的准入和预留，再到 dispatch.rs 找真正的投递。</text>
 <path d="M380 374v23" fill="none" stroke-linejoin="round" stroke-width="2.6" stroke="#096744" marker-end="url(#head0)" />
 <rect x="28" y="401" width="704" height="90" fill="#ffe297" stroke="#142b24" stroke-width="1.6" rx="10"/>
@@ -24,8 +24,13 @@
 <path d="M380 492v23" fill="none" stroke-linejoin="round" stroke-width="2.6" stroke="#096744" marker-end="url(#head0)" />
 <rect x="28" y="519" width="704" height="90" fill="#bff4d9" stroke="#142b24" stroke-width="1.6" rx="10"/>
 <text x="48" y="553" text-anchor="start" font-size="20" font-weight="700" fill="#142b24">04　谁把成交记回去？</text>
-<text x="710" y="553" text-anchor="end" font-size="18" font-weight="600" fill="#096744">ledger 或 perp_ledger</text>
+<text x="710" y="553" text-anchor="end" font-size="18" font-weight="600" fill="#096744">各自账本的成交消费程序</text>
 <text x="48" y="587" text-anchor="start" font-size="18" font-weight="550" fill="#42594f">从 ingest.rs 跟进 state.rs，核对绑定、费用、余额或净仓。</text>
-<path d="M28 643L732 643" fill="none" stroke-width="1.6" stroke="#cbdcd3"/>
-<text x="32" y="679" text-anchor="start" font-size="17" font-weight="550" fill="#42594f">最后找测试里的初态、操作与断言。换一个边界输入，再看结论是否仍然成立。</text>
+<path d="M380 610v23" fill="none" stroke-linejoin="round" stroke-width="2.6" stroke="#096744" marker-end="url(#head0)" />
+<rect x="28" y="637" width="704" height="90" fill="#d5e7ff" stroke="#142b24" stroke-width="1.6" rx="10"/>
+<text x="48" y="671" text-anchor="start" font-size="20" font-weight="700" fill="#142b24">05　谁结清到期仓位？</text>
+<text x="710" y="671" text-anchor="end" font-size="18" font-weight="600" fill="#096744">options_ledger、delivery_ledger</text>
+<text x="48" y="705" text-anchor="start" font-size="18" font-weight="550" fill="#42594f">查 expiry.rs 如何选价格，再查 state.rs 如何锁价、分批结算和写收据。</text>
+<path d="M28 763L732 763" fill="none" stroke-width="1.6" stroke="#cbdcd3"/>
+<text x="32" y="799" text-anchor="start" font-size="17" font-weight="550" fill="#42594f">最后找测试里的初态、操作与断言。换一个边界输入，再看结论是否仍然成立。</text>
 </svg>

@@ -25,7 +25,9 @@ function sheet(key,h,topic,heading,desc,content){
   text(50,47,topic,18,green,650)
   text(728,47,'MATCHENGINE RAFT',15,green,650,'end',true)
   text(28,91,heading,29,ink,720)
-  content({text,center,rule,rect,tile,footer,arrow})
+  const path=(points,color=green,width=4)=>output.push('<polyline points="'+points.map(([x,y])=>x.toFixed(2)+','+y.toFixed(2)).join(' ')+'" fill="none" stroke="'+color+'" stroke-linecap="round" stroke-width="'+width+'" stroke-linejoin="round"/>')
+  const point=(x,y,color=green)=>output.push('<circle cx="'+x+'" cy="'+y+'" r="6.5" stroke="'+color+'" stroke-width="3" fill="white"/>')
+  content({text,center,rule,rect,tile,footer,arrow,path,point})
   const defs=[green,rust].map((color,i)=>'<marker id="head'+i+'" markerWidth="5" markerHeight="5" refX="4.5" refY="2.5" orient="auto"><path d="M0 0L5 2.5L0 5Z" fill="'+color+'"/></marker>').join('')
   const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 '+h+'" width="760" height="'+h+'" role="img" aria-labelledby="title desc" font-family="Inter, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif">\n<title id="title">'+esc(heading)+'</title><desc id="desc">'+esc(desc)+'</desc>\n<defs>'+defs+'</defs>\n'+output.join('\n')+'\n</svg>\n'
   maps[key]={svg,heading,desc,h}
@@ -151,14 +153,15 @@ sheet('risk-split',602,'永续　/　强平与保险','110 的真实亏损，最
     text(728,511,'1000 − 90 = 910',22,green,680,'end',true)
     footer('本例无其他费用，保险足够。先前支付的 20 是资金费，不能重复算进平仓损失。')
   })
-sheet('rust-trail',702,'源码　/　按问题找入口','要证明一个结论，先找谁真的改了状态',
-  '从 order_system 进入，分别查看 ledger、perp_ledger 和 match_engine 中的受理、投递、撮合与消费。用状态机和故障测试核对最终余额与仓位。',({text,center,rule,rect,tile,footer,arrow})=>{
+sheet('rust-trail',822,'源码　/　按问题找入口','要证明一个结论，先找谁真的改了状态',
+  '从 order_system 追到各自产品的账本，再到 match_engine 看撮合与成交。到期期权查 options_ledger，交割合约查 delivery_ledger。用收据和测试核对每位用户。',({text,center,rule,rect,tile,footer,arrow})=>{
     text(28,131,'下方文件均从各自的 src/ 开始找。次序是阅读建议，网络往返已省略。',18,grey)
     const lines=[
-      ['01　入口接到了什么？','order_system','现货查 api.rs 与 state.rs，永续还看 perp_flow.rs。',sky],
-      ['02　谁登记资金与待办？','ledger 或 perp_ledger','看 state.rs 的准入和预留，再到 dispatch.rs 找真正的投递。',mint],
+      ['01　入口接到了什么？','order_system','查 api.rs 和各产品入口，例如 options_flow.rs、delivery_flow.rs。',sky],
+      ['02　谁登记资金与待办？','各产品账本，如 ledger、perp_ledger','看 state.rs 的准入和预留，再到 dispatch.rs 找真正的投递。',mint],
       ['03　谁决定成交顺序？','match_engine','从 store/state_machine/apply.rs 追到 order_book/book.rs。',lemon],
-      ['04　谁把成交记回去？','ledger 或 perp_ledger','从 ingest.rs 跟进 state.rs，核对绑定、费用、余额或净仓。',mint]
+      ['04　谁把成交记回去？','各自账本的成交消费程序','从 ingest.rs 跟进 state.rs，核对绑定、费用、余额或净仓。',mint],
+      ['05　谁结清到期仓位？','options_ledger、delivery_ledger','查 expiry.rs 如何选价格，再查 state.rs 如何锁价、分批结算和写收据。',sky]
     ]
     for(const [i,[title,crate,hint,color]] of lines.entries()){
       const y=165+i*118
@@ -166,8 +169,242 @@ sheet('rust-trail',702,'源码　/　按问题找入口','要证明一个结论�
       text(48,y+34,title,20,ink,700)
       text(710,y+34,crate,18,green,600,'end')
       text(48,y+68,hint,18,grey,550)
-      if(i<3)arrow('M380 '+(y+91)+'v23')
+      if(i<lines.length-1)arrow('M380 '+(y+91)+'v23')
     }
     footer('最后找测试里的初态、操作与断言。换一个边界输入，再看结论是否仍然成立。')
+  })
+sheet('option-payoff',618,'期权　/　到期时的两种金额','到期收了钱，为什么还可能亏损？',
+  '行权价 100 的看涨买方已花 400。到期标的 102 时收到 200，仍亏 200。到 104 才保本，到 110 净赚 600。',({text,center,rule,rect,footer,path,point})=>{
+    const x=s=>90+(s-90)*31,y=v=>374-v*.215
+    text(28,130,'看涨一张　·　100 份　·　每份成本 4 美元　·　无其他费用',18,grey)
+    for(const v of [-400,0,400,1000]){
+      text(75,y(v)+6,v,17,grey,520,'end',true)
+      rule(x(90),y(v),x(110),y(v),v?line:ink,!!v)
+    }
+    for(const s of [90,100,104,110]){
+      rule(x(s),y(1000),x(s),y(-400),line,true)
+      center(x(s),493,s,18,s===104?green:grey,670,true)
+    }
+    path([[90,374],[400,374],[710,159]],rust)
+    path([[90,460],[400,460],[710,245]])
+    for(const s of [100,102,104,110]){
+      const pay=100*(s-100)
+      point(x(s),y(pay),rust)
+      point(x(s),y(pay-400))
+    }
+    text(102,200,'橙线　到期到账',20,rust,700)
+    text(102,233,'绿线　扣掉 400 后的净损益',20,green,700)
+    text(102,284,'纵轴为每张美元金额',17,grey)
+    text(102,313,'横轴为每份标的结算价',17,grey)
+    text(539,410,'保本点',18,green,670)
+    text(615,258,'+600',18,green,670,'start',true)
+    rect(28,510,704,38,mint,mint,5)
+    center(380,536,'102 时，两条线一正一负　　　到账 200　　　净亏 200',18,ink,640)
+    footer('折点 100 取决于合约。绿线过零的位置还取决于你花了多少钱。')
+  })
+sheet('option-price',630,'期权　/　模型估值','把一张看涨分成两列现值',
+  '标的 100，行权价 100。把一年后行权的支出折现，再分别乘权重。63.6831 减 53.2325 约为每份 10.4506。',({text,center,tile,rect,arrow,footer})=>{
+    text(28,130,'还剩一年　·　利率 5%　·　年化波动率 20%　·　无分红',18,grey)
+    tile(28,158,310,'标的每份 100','无需扣分红',sky)
+    tile(422,158,310,'行权价 100','折回今天约 95.1229',lemon)
+    arrow('M183 252V326')
+    arrow('M577 252V326',true)
+    text(196,295,'× 0.63683',18,green,670,'start',true)
+    text(591,295,'× 0.55962',18,rust,670,'start',true)
+    tile(28,331,310,'约 63.6831','带权的标的价值',sky)
+    tile(422,331,310,'约 53.2325','带权的行权支出',lemon)
+    center(380,393,'−',38,ink,700)
+    center(380,455,'两列相减，再乘每张份数',18,grey)
+    rect(28,475,704,70,mint,green)
+    center(380,519,'每份约 10.4506　×　100 份　≈　每张 1045.06 美元',22,green,700)
+    footer('权重由不同的模型输入组合给出。图中只展示近似值，计算时保留完整精度。')
+  })
+sheet('option-grid',626,'期权　/　压力损失','把二十次重新定价放在同一张表里',
+  '标的五档、年化波动率两档、时间两档。看涨空仓回购最贵的情景为今天标的 120、年化波动率 30%，每张多付约 1747.50。',({text,center,rect,footer})=>{
+    text(28,132,'按今天每份约 7.9656 为基准。每张 100 份，格内为新增回购成本，单位美元。',17,grey)
+    const cols=[80,90,100,110,120]
+    const table=[
+      ['20%　今天',0,0,0,632.64,1418.17],
+      ['20%　明天',0,0,0,631.63,1417.38],
+      ['30%　今天',0,0,395.80,1017.54,1747.50],
+      ['30%　明天',0,0,394.17,1015.93,1746.02]
+    ]
+    const x=i=>160+i*116
+    text(32,186,'波动与时点',17,grey,600)
+    cols.forEach((v,i)=>center(x(i)+54,186,v,20,green,680,true))
+    table.forEach(([label,...row],i)=>{
+      const y=205+i*70
+      text(32,y+36,label,17,ink,600)
+      row.forEach((v,j)=>{
+        const win=v===1747.5
+        rect(x(j),y,108,58,win?lemon:v>1000?'#c6e7d4':v?'#e0f1e8':paper,win?rust:line,8)
+        center(x(j)+54,y+36,v?v.toFixed(2):'0',18,win?rust:v?ink:grey,win?760:555,true)
+      })
+    })
+    text(30,516,'每格先算新价减原价。买回更便宜时，新增损失填零。',18,grey)
+    text(30,547,'取最大的格子，随后还要和比例、杠杆等要求比较。',18,rust,670)
+    footer('零利率、无分红、行权价 100，今天还剩一年。有限情景无法覆盖所有未来。')
+  })
+sheet('option-margin',645,'期权　/　卖方抵押','同一个卖方，为什么有两个门槛？',
+  '每张名义一万美元，压力 1747.50。初始列加入杠杆项 2000，取大乘 1.1 得 2200。维持列取大乘 0.8 得 1398。',({text,center,rect,arrow,footer})=>{
+    text(28,130,'本题每张名义 10000 美元，获准五倍，所有候选先换成每张美元金额。',17,grey)
+    for(const [i,[title,a,b,c,m,v,reason]] of [
+      ['开仓前　初始要求','1747.50','1000','2000','2000 × 1.1','2200','最高的是杠杆项'],
+      ['持仓中　维持要求','1747.50','800','不参与','1747.50 × 0.8','1398','最高的是压力项']
+    ].entries()){
+      const x=28+i*366
+      rect(x,159,338,270,paper,line)
+      center(x+169,200,title,22,ink,690)
+      ;[a,b,c].forEach((n,j)=>{
+        const y=219+j*50,best=i?j===0:j===2
+        if(best)rect(x+14,y,310,43,lemon,lemon,6)
+        text(x+28,y+29,['压力','比例','杠杆'][j],18)
+        text(x+310,y+29,n,20,best?rust:grey,best?710:540,'end')
+      })
+      center(x+169,402,reason,17,rust)
+      arrow('M'+(x+169)+' 431v32')
+      rect(x,468,338,94,mint,green)
+      center(x+169,502,m,19,green,605,true)
+      center(x+169,541,'向上取整　'+v,23,ink,720)
+    }
+    footer('下单时按初始门槛算能否新开。在途委托、实际抵押与持仓维持要求分别记录。')
+  })
+sheet('option-deficit',647,'期权　/　到期缺口','同一轮结算，为什么少 20 又少 30？',
+  '卖方应付差额 1000 和费用 10。卖方能付 900，保险出 80。清算净少 20，另有未收费用 10，收据欠缺共 30。',({text,center,tile,arrow,rect,rule,footer})=>{
+    text(28,132,'每份差额 10，一张 100 份，买卖双方各按差额的 1% 付费。',18,grey)
+    tile(28,168,180,'卖方','付出 900',lemon)
+    tile(287,168,186,'保险','拨出 80',sky)
+    tile(552,168,180,'买方','净收 990',mint)
+    arrow('M118 262V313H280')
+    arrow('M380 262V284')
+    rect(286,289,188,88,paper,ink)
+    center(380,323,'清算账户',20)
+    center(380,355,'净变动 −20',19,rust)
+    arrow('M476 312H642V266')
+    text(496,299,'毛额 1000',17,green)
+    text(492,352,'买方另外付费 10',17,grey)
+    rule(28,402,732,402)
+    text(28,439,'差额尚未覆盖',20)
+    text(728,439,'1000 − 900 − 80 = 20',21,rust,640,'end',true)
+    text(28,485,'卖方费用未收',20)
+    text(728,485,'10 − 0 = 10',21,rust,640,'end',true)
+    rect(28,511,704,55,lemon,lemon,6)
+    text(47,546,'卖方收据缺口',20,ink,660)
+    text(710,546,'20 + 10 = 30',23,ink,680,'end',true)
+    footer('买方已支付的 10 进入费用账户。收据中的卖方应计费用尚未变成实际收入。')
+  })
+sheet('delivery-inverse',606,'交割　/　反向合约','一千美元，为什么能换出两种币量？',
+  '十张各一百美元，入场价两万时折成 0.05 BTC，交割价两万五时折成 0.04 BTC。多头毛利 0.01 BTC，空头对应减少。',({text,center,rect,rule,footer})=>{
+    text(28,131,'十张　×　每张面值 100 美元　＝　总面值 1000 美元',19,grey)
+    for(const [i,[title,price,bars,count]] of [['入场',20000,10,'0.05 BTC'],['交割',25000,8,'0.04 BTC']].entries()){
+      const y=178+i*133
+      text(28,y,title,21,ink,680)
+      text(119,y,'1000 ÷ '+price,19,grey,560,'start',true)
+      text(727,y,count,22,green,690,'end',true)
+      for(let j=0;j<10;j++)rect(28+j*71,y+18,62,57,j<bars?(i?sky:mint):paper,j<bars?ink:rust,7)
+      if(i){
+        rule(598,y+47,727,y+47,rust,true)
+        center(660,y+103,'相差两格',17,rust,670)
+      }
+    }
+    text(30,415,'每格 0.005 BTC',17,grey)
+    rect(28,448,336,72,mint,green)
+    rect(396,448,336,72,lemon,rust)
+    center(196,493,'多头　+0.01 BTC',23,green,685)
+    center(564,493,'空头　−0.01 BTC',23,rust,685)
+    footer('只计算合约毛损益，未计交易费、交割费与中途处置。两次换算都用同一面值。')
+  })
+sheet('delivery-collateral',640,'交割　/　履约抵押','同一千美元，实际成交价从两万降到一万九',
+  '订单预留 1002500 聪，成交费 2632 聪，剩余 999868 聪。补入可用四万聪后仍比保证金目标少 12764 聪。',({text,center,rect,rule,arrow,footer})=>{
+    text(28,134,'按五倍杠杆、五个基点估算。以下金额以聪为单位。',18,grey)
+    const rows=[
+      ['按限价预留','1,002,500','含原费用预留 2,500',sky],
+      ['实际收取成交费','− 2,632','按 19000 重新算费',lemon],
+      ['冻结转为持仓抵押','999,868','订单余款已用完',paper],
+      ['可用补入','+ 40,000','能补的只有四万',mint],
+      ['实际持仓抵押','1,039,868','核对持仓里实押的币',mint]
+    ]
+    rows.forEach(([label,n,hint,color],i)=>{
+      const y=160+i*69
+      text(33,y+33,label,18,ink,620)
+      rect(250,y,205,48,color,line,7)
+      text(437,y+33,n,21,ink,665,'end',true)
+      if(i<4)arrow('M352 '+(y+49)+'v17')
+      text(486,y+33,hint,17,grey)
+    })
+    rule(28,507,732,507)
+    text(30,550,'对照进位后的目标',20,rust,680)
+    text(729,550,'1,052,632 − 1,039,868 = 12,764',21,rust,670,'end',true)
+    footer('成交并未因为补不齐而消失。要用实际抵押继续检查风险，并保留补款凭据。')
+  })
+sheet('delivery-lines',640,'交割　/　多头风险','权益碰到维持线时，账户还有多少钱？',
+  '十张多仓入场两万，抵押 0.01 BTC，维持率 1%。跌至约 16833.33 时权益等于维持要求，再跌至约 16666.67 时权益为零。',({text,center,rule,rect,path,point,footer})=>{
+    const x=p=>87+(p-16400)/700*619,y=v=>452-(v+.001)*100000
+    const equity=p=>.06-1000/p,need=p=>10/p
+    const first=1010/.06,last=1000/.06
+    text(28,131,'十张多仓，面值合计 1000 美元，逐仓抵押 0.01 BTC，维持率 1%，零扣减。',17,grey)
+    text(89,175,'纵轴　BTC',16,grey)
+    text(346,175,'绿线　权益',17,green,700)
+    text(530,175,'橙线　维持要求',17,rust,700)
+    for(const v of [-.001,0,.001]){
+      rule(87,y(v),706,y(v),v?line:ink,!!v)
+      text(79,y(v)+5,v,15,grey,590,'end',true)
+    }
+    for(const [v,s] of [[16400,'16400'],[last,'16666.67'],[first,'16833.33'],[17100,'17100']]){
+      rule(x(v),180,x(v),453,line,true)
+      center(x(v),478,s,16,grey,540,true)
+    }
+    for(const [f,color] of [[need,rust],[equity,green]])path(Array.from({length:141},(_,i)=>[x(16400+5*i),y(f(16400+5*i))]),color)
+    point(x(first),y(need(first)),rust)
+    point(x(last),y(0))
+    text(238,268,'② 权益为零',17,green,670,'middle')
+    rule(248,280,x(last)-4,y(0)-10,green)
+    text(500,331,'① 风险触线',17,rust,680)
+    rule(491,324,x(first)+5,y(need(first))+8,rust)
+    rect(28,503,704,52,lemon,lemon)
+    center(380,536,'价格从右向左走。碰到橙线时还剩约 0.00059406 BTC。',18,ink,650)
+    footer('横轴为标记价格。参考线用来判断风险，真实退出仍受订单簿和限价约束。')
+  })
+sheet('delivery-balance',631,'交割　/　收据对账','交割以后，把两个人和费用放在一起',
+  '每人原有 0.05 BTC。十张一千美元面值从两万到两万五，多头剩 0.059955，空头剩 0.039955，费用累计 0.00009，总量仍为 0.1 BTC。',({text,center,rect,rule,footer})=>{
+    text(28,133,'金额为 BTC。把抵押留在每个人自己的合计栏里，释放时就不用再加一次。',17,grey)
+    const rows=[
+      ['入金','0.050000','0.050000','0'],
+      ['开仓扣费','−0.000025','−0.000025','+0.000050'],
+      ['交割毛损益','+0.010000','−0.010000','0'],
+      ['交割扣费','−0.000020','−0.000020','+0.000040'],
+      ['最终余额','0.059955','0.039955','0.000090']
+    ]
+    const cols=[268,457,639]
+    text(38,188,'步骤',19,grey,620)
+    cols.forEach((x,i)=>center(x,188,['甲 · 多头','乙 · 空头','费用账户'][i],19,green,680))
+    rows.forEach(([name,...data],i)=>{
+      const y=208+i*57
+      if(i===4)rect(28,y,704,53,mint,mint,7)
+      else rule(28,y,732,y)
+      text(39,y+35,name,18,ink,i===4?700:565)
+      cols.forEach((x,j)=>center(x,y+35,data[j],19,i===4?ink:data[j].startsWith('−')?rust:green,620,true))
+    })
+    center(380,541,'0.059955 + 0.039955 + 0.000090 = 0.100000 BTC',20,ink,700,true)
+    footer('成交和交割费率均为五个基点。开仓时按 0.05 算费，交割时按 0.04 算费。')
+  })
+sheet('delivery-progress',645,'交割　/　恢复与过账','都写着 42，为什么少了两张？',
+  '同一买方在事件 40 和 41 各买两张。过早声明已到 42 会漏过 41。逐笔确认到 41 再推进 42，才能看到四张的仓位。',({text,center,tile,arrow,footer})=>{
+    text(28,130,'共用同一组成交，分别从空白状态运行。事件 42 对该买方没有影响。',18,grey)
+    const cols=[28,285,542]
+    cols.forEach((x,j)=>center(x+95,183,['发事件 40','发事件 41','确认页末 42'][j],19,grey))
+    const trials=[
+      [['累计两张','提前声明 42'],['仍两张','41 被跳过'],['仓位两张','位置 42']],
+      [['累计两张','只确认 40'],['累计四张','再确认 41'],['仓位四张','位置 42']]
+    ]
+    trials.forEach((steps,i)=>{
+      const y=251+i*191
+      text(28,y-21,i?'对照组　只声明已经确认的范围':'错误组　第一步就带着整页末尾',20,i?green:rust,680)
+      steps.forEach(([name,hint],j)=>{
+        tile(cols[j],y,190,name,hint,i?mint:lemon)
+        if(j)arrow('M'+(cols[j-1]+191)+' '+(y+46)+'h62',!i)
+      })
+    })
+    footer('进度只能说明调用方给了什么承诺。核对事件 41 的凭据和累计成交才能识别漏记。')
   })
 export {maps}

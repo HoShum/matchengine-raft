@@ -10,8 +10,8 @@ import { routes,actors } from '../routes.mjs'
 const parse=(s)=>JSON.parse(gunzipSync(Buffer.from(s,'base64')))
 test('offline chapters, fonts, license texts, snippets and all linked Rust files are self-contained',()=>{
   const {archive,sources,data}=materials()
-  assert.equal(sources,70)
-  assert.equal(Object.keys(data.paths).length,206)
+  assert.equal(sources,109)
+  assert.equal(Object.keys(data.paths).length,408)
   assert.equal(new Set(archive).size,archive.length)
   assert.ok(archive.every(name=>!name.startsWith('/')&&!name.split('/').some(k=>k.startsWith('.'))))
   const html=standalone(data)
@@ -42,10 +42,10 @@ test('offline chapters, fonts, license texts, snippets and all linked Rust files
   assert.throws(()=>writeBundle('bad.md'),/html/)
 })
 
-test('all eight route diagrams use distinct roles, directed steps, concrete evidence and a valid lesson',()=>{
+test('all sixteen route diagrams use distinct roles, directed steps, concrete evidence and a valid lesson',()=>{
   const ids=new Set(collect().map(l=>l.id))
-  assert.equal(routes.length,8)
-  assert.equal(routes.reduce((n,r)=>n+r.steps.length,0),83)
+  assert.equal(routes.length,16)
+  assert.equal(routes.reduce((n,r)=>n+r.steps.length,0),163)
   assert.equal(new Set(routes.map(r=>r.key)).size,routes.length)
   for(const {spots,steps} of routes){
     const used=spots.filter(s=>s!=='-')

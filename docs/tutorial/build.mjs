@@ -8,6 +8,9 @@ import './assets/studio.js'
 import './assets/policies.js'
 import './assets/models.js'
 import './assets/desks.js'
+import './assets/options.js'
+import './assets/delivery.js'
+import './assets/recovery.js'
 import { maps } from './maps.mjs'
 import { actors, routes } from './routes.mjs'
 import { questions } from './review.mjs'
@@ -33,7 +36,7 @@ export function evidence(url, file) {
   safe(m, '源码引用缺少行号 '+url)
   const abs = resolve(root, dirname(file), m[1])
   const path = relative(repo, abs).split(sep).join('/')
-  safe(/^docs\/tutorial\/tests\/(?:engine|spot|perp|worker)_examples\.rs$/.test(path)||/^(?:match_engine|ledger|perp_ledger|order_system|shared|market_data_system)\/[\w./-]+\.rs$/.test(path),'源码路径错误 '+path)
+  safe(/^docs\/tutorial\/tests\/(?:engine|spot|perp|worker|options|delivery)_examples\.rs$/.test(path)||/^(?:match_engine|ledger|perp_ledger|options_ledger|delivery_ledger|order_system|shared|market_data_system)\/[\w./-]+\.rs$/.test(path),'源码路径错误 '+path)
   if (!rust.has(abs)) rust.set(abs,load(abs).split('\n'))
   const lines=rust.get(abs)
   const from=Number(m[2]), to=Number(m[3] || from)
@@ -56,6 +59,7 @@ export function inline(str,file) {
   }).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/\x60([^\x60]+?)\x60/g,'<code>$1</code>')
 }
 const chunks = s => clean(s).split(/\n\n+/)
+export const labArticles=()=>['replay.md','expiry.md'].map(file=>({dir:'',file,page:html(file),source:load(file)}))
 export function collect() {
   const lessons=[]
   for (const [id,dir,module,goal] of modules) {
@@ -164,12 +168,52 @@ function shell({title,page,id,nav,hero,main,foot='',n=0,scripts=[]}) {
    '<section class="hero" id="top"><div class="wrap">'+hero+'</div></section>\n<main id="main">'+main+'</main>'+foot+
    '<footer><div class="wrap"><span>Matchengine Raft　/　'+revision.slice(0,7)+'　·　教学演算</span><a href="#top">回到顶部 ↑</a></div></footer>'+
    '<dialog id="drawer" aria-label="搜索课程"><div class="drawer-head"><div><h2>全部课程</h2><small id="progress">共 '+n+' 课</small></div><button type="button" id="close" aria-label="关闭目录">×</button></div><div class="drawer-modes"><button type="button" id="by-course" aria-pressed="true">搜课程</button><button type="button" id="by-term" aria-pressed="false">查术语</button><a href="'+prefix+'glossary.html">词典</a><a href="'+prefix+'replay.html">逐笔调试</a></div><input type="search" id="search" placeholder="搜索课名、术语、函数或编号" aria-label="搜索课名、术语、函数或编号"><div id="results"></div></dialog>'+
-   '<script src="'+at+'catalog.js"></script><script src="'+at+'terms.js"></script><script src="'+at+'models.js"></script><script src="'+at+'desks.js"></script><script src="'+at+'labs.js"></script><script src="'+at+'studio.js"></script><script src="'+at+'scenes.js"></script><script src="'+at+'reader.js"></script><script src="'+at+'learn.js"></script>'+scripts.map(name=>'<script src="'+at+name+'.js"></script>').join('')+'</body></html>\n'
+   '<script src="'+at+'catalog.js"></script><script src="'+at+'terms.js"></script><script src="'+at+'models.js"></script><script src="'+at+'desks.js"></script><script src="'+at+'labs.js"></script><script src="'+at+'studio.js"></script><script src="'+at+'scenes.js"></script>'+(/^(O|C|R[45]\.)/.test(id)?'<script src="'+at+'options.js"></script><script src="'+at+'delivery.js"></script><script src="'+at+'expiry-scenes.js"></script>':'')+'<script src="'+at+'reader.js"></script><script src="'+at+'learn.js"></script>'+scripts.map(name=>'<script src="'+at+name+'.js"></script>').join('')+'</body></html>\n'
 }
 function player(scene,data) {
   return '<section class="player" data-scene="'+scene+'" data-frames="'+escape(JSON.stringify(data))+'" aria-label="分步动画"><div class="stage"></div><div class="caption" aria-live="polite"></div><div class="controls"><button type="button" class="play">播放</button><button type="button" class="back" aria-label="上一步">←</button><span class="dots"></span><button type="button" class="next" aria-label="下一步">→</button><select class="speed" aria-label="动画速度"><option value="0.7">0.7×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></div></section>'
 }
-function renderLesson(l,lessons,i) {
+// Only offer a simulation where its inputs match the current reading task.
+function practiceLinks(id,lessons){
+  const tools=[]
+  const add=(title,link)=>tools.push({title,link})
+  if(/^(O1\.|C1\.|C2\.[1234]$|O8\.5$|C7\.6$)/.test(id))add('同步拖动期权与交割的损益曲线','expiry.html')
+  for(const c of RecoveryLab.cases)if(c.links.includes(id))add('故障演练 · '+c.title,'recovery.html#fault-'+c.key)
+  for(const r of routes.slice(8))if(r.steps.some(s=>s.ref===id))add('消息动画 · '+r.title,'architecture.html#path-'+r.key)
+  if(id==='O9.5'||id==='C9.5'){
+    const start=lessons.find(l=>l.id===(id==='O9.5'?'R4.1':'R5.1'))
+    add('完成设计后，从本服务源码第一课读起',start.page)
+  }
+  return tools
+}
+
+const productPaths={
+  O:['O1.1','O9.1','R4.1','price','premium','buyback','option-end'],
+  C:['C1.1','C9.1','R5.1','delivery','auction','settle','posting']
+}
+function courseShortcuts(track,lessons){
+  const keys=productPaths[track]
+  if(!keys)return ''
+  const labels=['从第一课开始','写一份独立方案','按顺序读源码']
+  const items=keys.slice(0,3).map((id,i)=>'<a href="'+lessons.find(l=>l.id===id).page+'">'+labels[i]+'　'+id+' →</a>')
+  return '<nav class="product-shortcuts" aria-label="'+tracks[track][1]+'学习入口">'+items.join('')+'</nav>'
+}
+function serviceIntro(service,entries){
+  const track=service==='options'?'O':service==='delivery'?'C':''
+  if(!track)return ''
+  const [first,project,walk,...keys]=productPaths[track]
+  const [lesson,design,source]=[first,project,walk].map(id=>entries.find(l=>l.id===id))
+  const link=(l,title)=>'['+title+']('+pathTo(service+'/README.md',l.file)+')'
+  const scenes=keys.map(key=>'['+routes.find(r=>r.key===key).title+'](../architecture.html#path-'+key+')')
+  const n=entries.indexOf(design),k=entries.indexOf(source)
+  return '\n'+tracks[track][2]+'本服务共 '+entries.length+' 课。先学 '+n+' 课原理，交付 '+(k-n)+' 份设计练习，最后用 '+(entries.length-k)+' 课走读真实实现。\n\n'+
+    '1. '+link(lesson,'从第一课开始')+'。先读单位，播放每一帧，再改条件重算。\n'+
+    '2. '+link(design,'独立设计一套服务')+'。可以在课页填写、保存、导出，或在[纸笔设计手册](workbook.md)上作答。\n'+
+    '3. '+link(source,'进入本服务的源码走读')+'。如果没有读过 Rust，可以先看[走读准备](../source/README.md)。\n\n'+
+    '**串起服务**　'+scenes.join(' · ')+'\n\n[到期曲线对比](../expiry.html) · [两本账的故障演练](../recovery.html) · [模块测验](../review.html#check-'+track+'1)\n'
+}
+
+export function renderLesson(l,lessons,i) {
   const {content,nav,scene,sceneData,lab,tourCount}=bodyHTML(l)
   safe(scene && sceneData,'课程缺少场景 '+l.file)
   const href=dest=>pathTo(l.page,dest)
@@ -179,12 +223,14 @@ function renderLesson(l,lessons,i) {
   const modLink=href(home)+'#'+l.id.split('.')[0]
   const hero='<div class="intro"><a class="eyebrow" href="'+modLink+'">'+tracks[group][1]+'　/　'+l.module+'</a><h1>'+escape(l.title)+'</h1><p>'+inline(l.lead,l.file)+'</p><div class="module-pips" aria-label="模块内课程"><span>'+l.id+'</span>'+here.map(a=>'<a href="'+href(a.page)+'" aria-label="'+escape(a.id+' '+a.title)+'" title="'+escape(a.title)+'"'+(a===l?' aria-current="page"':'')+'></a>').join('')+'</div></div>'+player(scene,sceneData)
   const aside='<aside><a class="backlink" href="'+modLink+'">'+escape(l.module)+'</a><nav aria-label="章节定位">'+nav.map(([id,title])=>'<a href="#'+id+'">'+escape(title)+'</a>').join('')+'</nav><div class="meter"><span>课程进度</span><span class="progress-text"></span><progress aria-label="全课程已学完课数" max="'+lessons.length+'" value="0"></progress></div></aside>'
-  const bridge='<nav class="related" aria-label="关联课程"><strong>'+(group==='R'?'回到原理与设计':'对应的源码走读')+'</strong>'+l.related.map(c=>'<a href="'+href(c.page)+'"><b>'+c.id+'</b><span>'+escape(c.title)+'</span></a>').join('')+'</nav>'
+  const extras=practiceLinks(l.id,lessons)
+  const tools=!extras.length?'':'<nav class="related practice" aria-label="延伸实验"><strong>把这一课放回整笔交易</strong>'+extras.map(t=>'<a href="'+href(t.link)+'"><span>'+escape(t.title)+' →</span></a>').join('')+'</nav>'
+  const bridge=tools+'<nav class="related" aria-label="关联课程"><strong>'+(group==='R'?'回到原理与设计':'对应的源码走读')+'</strong>'+l.related.map(c=>'<a href="'+href(c.page)+'"><b>'+c.id+'</b><span>'+escape(c.title)+'</span></a>').join('')+'</nav>'
   const check=here.at(-1)===l?'<div class="check-end"><strong>本模块学完了</strong><a href="'+href('review.html')+'#check-'+l.id.split('.')[0]+'">换个条件再做三题 →</a></div>':''
   const main='<div class="reading wrap">'+aside+'<article>'+content.replace('<h2 id="sources">',bridge+'<h2 id="sources">')+check+'<button class="complete" aria-pressed="false" type="button">标记学完</button></article></div>'
   const step=(obj,text,dir)=>'<a class="'+dir+'" href="'+href(obj?.page||home)+'"><small>'+text+'</small>'+(obj?obj.id+'　'+escape(obj.title):'返回学习路线')+'</a>'
   const foot='<nav class="bottom" aria-label="前后课程"><div class="wrap">'+step(prev,'← 上一课','previous')+step(next,'下一课 →','forward')+'</div></nav>'
-  return shell({...l,hero,main,foot,n:lessons.length,nav:[[group==='R'?'导读':group==='D'?'任务':'原理','#main'],...(group==='D'?[['写方案','#draft']]:[]),...(lab?[['实验','#lab']]:[]),...(tourCount?[['逐步走读','#tour-controls']]:[]),['练习','#quiz'],['源码','#sources']]})
+  return shell({...l,hero,main,foot,n:lessons.length,nav:[[group==='R'?'导读':globalThis.DesignStudio.bookFor(l.id)?'任务':'原理','#main'],...(globalThis.DesignStudio.bookFor(l.id)?[['写方案','#draft']]:[]),...(lab?[['实验','#lab']]:[]),...(tourCount?[['逐步走读','#tour-controls']]:[]),['练习','#quiz'],['源码','#sources']]})
 }
 
 function acceptancePage(lessons){
@@ -261,7 +307,7 @@ function routePage(lessons){
     '<div class="path-stage"><div class="path-map"><div class="actor-board" role="group" aria-label="服务节点"></div><div class="map-legend"><span>当前发送方</span><span>接收方</span><span>中断或等待</span></div></div>'+
     '<div class="path-panel"><div class="path-task" aria-live="polite"></div><section class="who" hidden></section></div></div>'+
     '<div class="path-dots" aria-label="跳到指定步骤"></div><p class="learner-note">'+note+'</p>'+
-    '<article class="route-transcript" id="transcript"><h2>逐步对照</h2><p>展开场景，点任一条消息可以回到图中相应步骤。想逐笔算钱，请到<a href="replay.html">调试台</a>。</p>'+list+'</article></div>'
+    '<article class="route-transcript" id="transcript"><h2>逐步对照</h2><p>点任一条消息回到图上。也可以<a href="replay.html">逐笔推演现货和永续</a>，或<a href="recovery.html">排查期权和交割的异常</a>。</p>'+list+'</article></div>'
   const page=shell({title,page:'architecture.html',id:'architecture',hero,main,nav:[['看图','#network'],['逐步对照','#transcript'],['逐笔调试','replay.html'],['全部课程',home+'#route']],n:lessons.length,scripts:['network']})
   return {page,md:md.trimEnd()+'\n'}
 }
@@ -339,6 +385,54 @@ function replayPage(lessons,file) {
   return shell({title,page,id:'replay',hero,main,nav,n:lessons.length,scripts:['replay','replay-ui']})
 }
 
+function payoffPage(lessons) {
+  const file='expiry.md',page=html(file),titleID='expiry'
+  const [heading,,lead,...body]=chunks(load(file))
+  const title=heading.slice(2)
+  const hero='<div><a class="eyebrow" href="'+home+'#track-O">期权与交割　/　到期对照台</a><h1>'+escape(title)+'</h1></div><p>'+inline(lead,file)+'</p>'
+  const main='<section class="wrap" id="expiry" aria-label="到期损益对照"></section><article class="overview" id="manual">'+bodyHTML({body,file}).content+'</article>'
+  const nav=[['对比损益','#expiry'],['纸笔推导','#manual'],['源码','#sources'],['故障演练','recovery.html'],['全部课程',home+'#route']]
+  return shell({title,page,id:titleID,hero,main,nav,n:lessons.length,scripts:['options','delivery','expiry']})
+}
+
+function recoveryPage(lessons) {
+  const page='recovery.html',title='同一个意外，两本账怎样恢复？'
+  const lead='并排看期权与交割合约的真实业务规则。播放到故障处会停下来，先选处理办法，再核对变化的数字。选错可以重试。'
+  const note='每组从独立初态开始。两侧各用自己的单位、合约和账户。亮起的格子表示本步发生变化。步骤拆开了命令内部计算，部分中间量只能在源码里看到。'
+  const hero='<div><a class="eyebrow" href="'+home+'#track-C">期权与交割　/　故障演练</a><h1>'+title+'</h1></div><p>'+lead+'</p>'
+  const nav=[['开始演练','#recovery'],['纸笔复盘','#ledger-notes'],['对比损益','expiry.html'],['全部课程',home+'#route']]
+  let md='# '+title+'\n\n[课程首页](learning_roadmap.md) · [打开故障演练](recovery.html) · [到期损益对照](expiry.md)\n\n'+lead+'\n\n'+note+'\n'
+  let transcript=''
+  for(const [i,{key,title,lead,links,fields,steps}] of RecoveryLab.cases.entries()){
+    const heading=pad(i+1)+'　'+title
+    const ref=links.map(id=>{
+      const l=lessons.find(x=>x.id===id)
+      safe(l,'故障演练关联课程不存在 '+id)
+      return '['+l.id+' '+l.title+']('+l.file+')'
+    }).join(' · ')
+    let content=''
+    md+='\n## '+heading+'\n\n'+lead+'\n'
+    for(const [j,{name,option,coin,note,decision}] of steps.entries()){
+      const heading=pad(j+1)+'　'+name
+      const line=(group,list,start)=>'**'+group+'**　'+list.map((n,i)=>fields[start+i]+' '+n).join('　·　')
+      const rows=[line('期权',option,0),line('交割',coin,3),note]
+      content+='<h3>'+escape(heading)+'</h3>'+rows.map(s=>'<p>'+inline(s,'recovery.md')+'</p>').join('')
+      md+='\n### '+heading+'\n\n'+rows.join('\n\n')+'\n'
+      if(!decision)continue
+      const {answers,prompt,correct}=decision
+      const choose=answers.map(([name],i)=>'ABC'[i]+'　'+name)
+      const explain=answers.map(([,note],i)=>'ABC'[i]+(i===correct?' 正确':'')+'　'+note)
+      content+='<h4>'+escape(prompt)+'</h4><ul>'+choose.map(s=>'<li>'+escape(s)+'</li>').join('')+'</ul><details class="quiz"><summary>查看每个选项的后果</summary>'+explain.map(s=>'<p>'+escape(s)+'</p>').join('')+'</details>'
+      md+='\n**'+prompt+'**\n\n- '+choose.join('\n- ')+'\n\n<details>\n<summary>查看每个选项的后果</summary>\n\n'+explain.join('\n\n')+'\n\n</details>\n'
+    }
+    md+='\n'+ref+'\n'
+    transcript+='<details id="fault-'+key+'"><summary>'+escape(heading)+'</summary><p>'+escape(lead)+'</p>'+content+'<p>'+inline(ref,'recovery.md')+'</p></details>'
+  }
+  const main='<section id="recovery" class="wrap" aria-label="双账本故障演练"></section><article class="overview route-transcript" id="ledger-notes"><h2>纸笔复盘</h2><p>'+note+'</p>'+transcript+'</article>'
+  return {md,page:shell({title,page,id:'recovery',hero,main,nav,n:lessons.length,scripts:['recovery']})}
+}
+
+
 function roadmap(lessons,file) {
   const [heading,lead,...body]=chunks(load(file))
   const title=heading.slice(2)
@@ -355,7 +449,7 @@ function roadmap(lessons,file) {
   let md='## 学习路线\n\n共 '+lessons.length+' 课，按下列顺序从原理走到设计和源码。每课配有同名 HTML 交互版。\n'
   for(const [key,[name, ,summary]] of Object.entries(tracks)){
     if(!lessons.some(l=>l.group===key))continue
-    route+='<section id="track-'+key+'" class="track"><div><h2>'+name+'</h2><p>'+summary+'</p></div><div>'
+    route+='<section id="track-'+key+'" class="track"><div><h2>'+name+'</h2><p>'+summary+'</p>'+courseShortcuts(key,lessons)+'</div><div>'
     md+='\n### '+name+'\n\n'+summary+'\n'
     for(const [id,dir,module,goal] of modules.filter(m=>m[0][0]===key)) {
       const children=lessons.filter(l=>l.dir===dir)
@@ -366,8 +460,8 @@ function roadmap(lessons,file) {
     route+='</div></section>'
   }
   route+='</div></section>'
-  const main='<nav class="guides wrap" aria-label="学习工具"><a href="architecture.html"><strong>服务关系图</strong><small>追踪八条消息路径 →</small></a><a href="replay.html"><strong>逐笔调试台</strong><small>改订单，看两种结算 →</small></a><a href="glossary.html"><strong>术语词典</strong><small>按中英文查 '+terms.length+' 个词 →</small></a><a href="review.html"><strong>模块测验</strong><small>独立完成 '+questions.length+' 道题 →</small></a></nav><article class="overview">'+content+'</article>'+route
-  const nav=[['先试一笔','#lab'],['撮合','#track-E'],['现货','#track-S'],['永续','#track-P'],['设计','#track-D'],['走读','#track-R']].filter(([,url])=>url==='#lab'||lessons.some(l=>l.group===url.slice(-1)))
+  const main='<nav class="guides wrap" aria-label="学习工具"><a href="architecture.html"><strong>服务关系图</strong><small>追踪 '+routes.length+' 条消息路径 →</small></a><a href="replay.html"><strong>逐笔调试台</strong><small>改订单，看现货和永续 →</small></a><a href="expiry.html"><strong>到期对照台</strong><small>拖动两条损益曲线 →</small></a><a href="recovery.html"><strong>故障演练</strong><small>排查两本账的差异 →</small></a><a href="glossary.html"><strong>术语词典</strong><small>按中英文查 '+terms.length+' 个词 →</small></a><a href="review.html"><strong>模块测验</strong><small>独立完成 '+questions.length+' 道题 →</small></a></nav><article class="overview">'+content+'</article>'+route
+  const nav=[['先试一笔','#lab'],['撮合','#track-E'],['现货','#track-S'],['永续','#track-P'],['期权','#track-O'],['交割','#track-C'],['设计','#track-D'],['走读','#track-R']].filter(([,url])=>url==='#lab'||lessons.some(l=>l.group===url.slice(-1)))
   return [shell({title,page:home,id:'home',nav,hero,main,n:lessons.length,scripts:['review','policies','record']}),clean(load(file))+auto+'\n\n'+md]
 }
 
@@ -397,7 +491,12 @@ export function build(check=false) {
   save('assets/terms.js',termsJS)
   save(home,road)
   save('replay.html',replayPage(lessons,'replay.md'))
+  save('expiry.html',payoffPage(lessons))
+  const recovery=recoveryPage(lessons)
+  save('recovery.html',recovery.page)
+  save('recovery.md',recovery.md)
   save('learning_roadmap.md',md)
+  for(const book of globalThis.DesignStudio.allBooks)save(book.link+'/workbook.md',globalThis.DesignStudio.extraMD(book,null,true))
   if(lessons.some(l=>l.group==='D'))save('design/workbook.md',globalThis.DesignStudio.exportMD(null,true))
   const cat=[]
   for (const [i,l] of lessons.entries()){
@@ -406,7 +505,8 @@ export function build(check=false) {
     const bridge=(l.group==='R'?'回到原理与设计':'对应的源码走读')+'　'+l.related.map(c=>'['+c.id+' '+c.title+']('+pathTo(l.file,c.file)+')').join(' · ')
     const endGroup=!b||b.dir!==l.dir
     const check=endGroup?'[完成本模块三道测验]('+pathTo(l.file,'review.html')+'#check-'+l.id.split('.')[0]+')\n\n':''
-    save(l.file,l.source+auto+'\n\n'+check+bridge+'\n\n---\n\n'+link('上一课',a)+' · '+link('下一课',b)+'\n')
+    const practice=practiceLinks(l.id,lessons).map(t=>'['+t.title+']('+pathTo(l.file,t.link)+')').join(' · ')
+    save(l.file,l.source+auto+'\n\n'+check+(practice?practice+'\n\n':'')+bridge+'\n\n---\n\n'+link('上一课',a)+' · '+link('下一课',b)+'\n')
     save(l.page,renderLesson(l,lessons,i))
     const terms=l.body.filter(s=>!s.startsWith('<!--')).join(' ').replace(/\]\([^)]*\)/g,']').replace(/[^\p{L}\p{N}._-]+/gu,' ')
     const symbols=new Set()
@@ -420,14 +520,15 @@ export function build(check=false) {
     cat.push({id:l.id,title:l.title,page:l.page,module:l.module,group:tracks[l.group][1],terms:terms+' '+[...symbols].join(' ')})
   }
   save('assets/catalog.js','// 课程检索索引，由 build.mjs 生成。\nwindow.courseCatalog = '+JSON.stringify(cat,null,1)+'\n')
-  for(const service of ['match_engine','spot','perp','design','source']){
+  for(const service of ['match_engine','spot','perp','options','delivery','design','source']){
     const entries=lessons.filter(l=>service==='source'?l.group==='R':l.dir.startsWith(service+'/'))
     if(!entries.length)continue
-    let s='# '+({match_engine:'撮合引擎',spot:'现货服务',perp:'永续服务',design:'毕业设计',source:'Rust 源码走读'})[service]+'\n\n[全课程路线](../learning_roadmap.md) · [交互首页](../index.html)\n'
-    const diagram={match_engine:'queue-flow',spot:'spot-legs',perp:'perp-wallet',source:'rust-trail'}[service]
+    let s='# '+({match_engine:'撮合引擎',spot:'现货服务',perp:'永续服务',options:'期权服务',delivery:'交割合约服务',design:'毕业设计',source:'Rust 源码走读'})[service]+'\n\n[全课程路线](../learning_roadmap.md) · [交互首页](../index.html)\n'
+    s+=serviceIntro(service,entries)
+    const diagram={match_engine:'queue-flow',spot:'spot-legs',perp:'perp-wallet',options:'option-payoff',delivery:'delivery-inverse',source:'rust-trail'}[service]
     if(diagram)s+='\n'+figureMD(diagram,'../')+'\n'
     if(service==='design')s+='\n[方案验收台](acceptance.html) · [30 个验收案例](acceptance.md) · [空白设计手册](workbook.md)\n'
-    if(service==='source')s+='\n完成原理和毕业设计后进入。本模块共 '+entries.length+' 课。先读测试与状态变化，随后查看高亮 Rust。各服务的走读课与原理课放在同一个服务目录。\n'
+    if(service==='source')s+='\n完成原理和毕业设计后进入。本模块共 '+entries.length+' 课。先读测试与状态变化，随后查看高亮 Rust。各服务的走读课与原理课放在同一个服务目录。\n\n已经完成某门设计，可以直接进入 [R4 期权](../options/90_source/01_contract.md) 或 [R5 交割合约](../delivery/90_source/01_listing.md)。想比较回报失败后的处理，从[同一故障的两本账](../recovery.html#fault-unbound)出发，再回到两条写入路径。\n'
     let last=''
     for(const l of entries){
       if(last!==l.module){

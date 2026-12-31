@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 647" width="760" height="647" role="img" aria-labelledby="title desc" font-family="Inter, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+<title id="title">同一轮结算，为什么少 20 又少 30？</title><desc id="desc">卖方应付差额 1000 和费用 10。卖方能付 900，保险出 80。清算净少 20，另有未收费用 10，收据欠缺共 30。</desc>
+<defs><marker id="head0" markerWidth="5" markerHeight="5" refX="4.5" refY="2.5" orient="auto"><path d="M0 0L5 2.5L0 5Z" fill="#096744"/></marker><marker id="head1" markerWidth="5" markerHeight="5" refX="4.5" refY="2.5" orient="auto"><path d="M0 0L5 2.5L0 5Z" fill="#903914"/></marker></defs>
+<rect x="1" y="1" width="758" height="645" fill="#f5faf7" stroke="#cbdcd3" stroke-width="1.6" rx="17"/>
+<rect x="29" y="26" width="9" height="24" fill="#096744" stroke="#096744" stroke-width="1.6" rx="2"/>
+<text x="50" y="47" text-anchor="start" font-size="18" font-weight="650" fill="#096744">期权　/　到期缺口</text>
+<text x="728" y="47" text-anchor="end" font-size="15" font-weight="650" fill="#096744" font-family="ui-monospace,monospace">MATCHENGINE RAFT</text>
+<text x="28" y="91" text-anchor="start" font-size="29" font-weight="720" fill="#142b24">同一轮结算，为什么少 20 又少 30？</text>
+<text x="28" y="132" text-anchor="start" font-size="18" font-weight="500" fill="#42594f">每份差额 10，一张 100 份，买卖双方各按差额的 1% 付费。</text>
+<rect x="28" y="168" width="180" height="92" fill="#ffe297" stroke="#142b24" stroke-width="1.6" rx="11"/>
+<text x="118" y="205" text-anchor="middle" font-size="22" font-weight="680" fill="#142b24">卖方</text>
+<text x="118" y="238" text-anchor="middle" font-size="17" font-weight="550" fill="#42594f">付出 900</text>
+<rect x="287" y="168" width="186" height="92" fill="#d5e7ff" stroke="#142b24" stroke-width="1.6" rx="11"/>
+<text x="380" y="205" text-anchor="middle" font-size="22" font-weight="680" fill="#142b24">保险</text>
+<text x="380" y="238" text-anchor="middle" font-size="17" font-weight="550" fill="#42594f">拨出 80</text>
+<rect x="552" y="168" width="180" height="92" fill="#bff4d9" stroke="#142b24" stroke-width="1.6" rx="11"/>
+<text x="642" y="205" text-anchor="middle" font-size="22" font-weight="680" fill="#142b24">买方</text>
+<text x="642" y="238" text-anchor="middle" font-size="17" font-weight="550" fill="#42594f">净收 990</text>
+<path d="M118 262V313H280" fill="none" stroke-linejoin="round" stroke-width="2.6" stroke="#096744" marker-end="url(#head0)" />
+<path d="M380 262V284" fill="none" stroke-linejoin="round" stroke-width="2.6" stroke="#096744" marker-end="url(#head0)" />
+<rect x="286" y="289" width="188" height="88" fill="#ffffff" stroke="#142b24" stroke-width="1.6" rx="11"/>
+<text x="380" y="323" text-anchor="middle" font-size="20" font-weight="600" fill="#142b24">清算账户</text>
+<text x="380" y="355" text-anchor="middle" font-size="19" font-weight="600" fill="#903914">净变动 −20</text>
+<path d="M476 312H642V266" fill="none" stroke-linejoin="round" stroke-width="2.6" stroke="#096744" marker-end="url(#head0)" />
+<text x="496" y="299" text-anchor="start" font-size="17" font-weight="500" fill="#096744">毛额 1000</text>
+<text x="492" y="352" text-anchor="start" font-size="17" font-weight="500" fill="#42594f">买方另外付费 10</text>
+<path d="M28 402L732 402" fill="none" stroke-width="1.6" stroke="#cbdcd3"/>
+<text x="28" y="439" text-anchor="start" font-size="20" font-weight="500" fill="#142b24">差额尚未覆盖</text>
+<text x="728" y="439" text-anchor="end" font-size="21" font-weight="640" fill="#903914" font-family="ui-monospace,monospace">1000 − 900 − 80 = 20</text>
+<text x="28" y="485" text-anchor="start" font-size="20" font-weight="500" fill="#142b24">卖方费用未收</text>
+<text x="728" y="485" text-anchor="end" font-size="21" font-weight="640" fill="#903914" font-family="ui-monospace,monospace">10 − 0 = 10</text>
+<rect x="28" y="511" width="704" height="55" fill="#ffe297" stroke="#ffe297" stroke-width="1.6" rx="6"/>
+<text x="47" y="546" text-anchor="start" font-size="20" font-weight="660" fill="#142b24">卖方收据缺口</text>
+<text x="710" y="546" text-anchor="end" font-size="23" font-weight="680" fill="#142b24" font-family="ui-monospace,monospace">20 + 10 = 30</text>
+<path d="M28 588L732 588" fill="none" stroke-width="1.6" stroke="#cbdcd3"/>
+<text x="32" y="624" text-anchor="start" font-size="17" font-weight="550" fill="#42594f">买方已支付的 10 进入费用账户。收据中的卖方应计费用尚未变成实际收入。</text>
+</svg>

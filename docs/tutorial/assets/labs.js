@@ -10,8 +10,11 @@ window.mountLab = function mountLab(el,models) {
   const values={}
   ui.innerHTML='<div class="lab-header"><h3>'+esc(def.title)+'</h3><button class="reset" type="button">还原</button></div><div class="fields"></div><div class="result" aria-live="polite"></div>'
   const fields=ui.querySelector('.fields'),output=ui.querySelector('.result')
+  const illustrate=globalThis.LessonScenes?.labIllustrations?.[el.dataset.lab]?.(fields)
   function render(){
-    const {metrics,note,columns,rows,bars}=def.run(values)
+    const result=def.run(values)
+    illustrate?.(values,result)
+    const {metrics,note,columns,rows,bars}=result
     output.innerHTML='<div class="numbers">'+Object.entries(metrics).map(([name,val])=>'<div>'+esc(name)+'<strong>'+esc(val)+'</strong></div>').join('')+'</div>'+
       (bars.length?'<div class="bars">'+bars.map(([label,x,max])=>'<div><span>'+esc(label)+'</span><i><b class="'+(x<0?'neg':'')+'" style="--size:'+Math.min(1,Math.abs(x)/(max||1))+'"></b></i><strong>'+esc(x)+'</strong></div>').join('')+'</div>':'')+
       (columns.length?'<div class="table"><table><thead><tr>'+columns.map(s=>'<th scope="col">'+esc(s)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map((s,i)=>'<td data-label="'+esc(columns[i])+'">'+esc(s)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>':'')+
@@ -39,12 +42,43 @@ window.mountLab = function mountLab(el,models) {
           field.lastChild.append(btn)
         }
       }else{
-        field.innerHTML='<label><span class="flabel">'+esc(f.label)+' <output>'+esc(f.value)+'</output></span><input type="range" name="'+f.name+'" min="'+f.min+'" max="'+f.max+'" step="'+f.step+'" value="'+f.value+'"></label>'
-        const input=field.querySelector('input')
-        input.oninput=()=>{
-          values[f.name]=input.valueAsNumber
-          field.querySelector('output').value=input.value
+        const id='lab-'+el.dataset.lab+'-'+f.name
+        const bounds='min="'+f.min+'" max="'+f.max+'" step="'+f.step+'" value="'+f.value+'"'
+        // Keep the last valid result while a learner types, including intermediate
+        // negatives or decimals. The range input uses the same grid as the editor.
+        field.innerHTML='<div class="flabel precise"><label for="'+id+'">'+esc(f.label)+'</label>'+
+          '<input id="'+id+'" aria-describedby="'+id+'-hint" type="number" required '+bounds+'></div>'+
+          '<input aria-label="'+esc(f.label)+' · 滑块" type="range" name="'+f.name+'" '+bounds+'>'+
+          '<small id="'+id+'-hint" class="input-hint" aria-live="polite"></small>'
+        const slider=field.querySelector('[type=range]'),editor=field.querySelector('[type=number]')
+        const hint=field.querySelector('.input-hint')
+        const sync=()=>{
+          editor.value=slider.value
+          editor.removeAttribute('aria-invalid')
+          hint.textContent=''
+        }
+        slider.oninput=()=>{
+          values[f.name]=slider.valueAsNumber
+          sync()
           render()
+        }
+        editor.oninput=()=>{
+          if(!editor.validity.valid||!Number.isFinite(editor.valueAsNumber)){
+            editor.setAttribute('aria-invalid','true')
+            hint.textContent='请输入 '+f.min+' 至 '+f.max+'，步长 '+f.step+'。当前仍按 '+slider.value+' 计算。'
+            return
+          }
+          editor.removeAttribute('aria-invalid')
+          hint.textContent=''
+          slider.value=editor.value
+          values[f.name]=slider.valueAsNumber
+          render()
+        }
+        editor.onkeydown=e=>{
+          if(e.key==='Escape'){
+            e.stopPropagation()
+            sync()
+          }
         }
       }
       fields.append(field)

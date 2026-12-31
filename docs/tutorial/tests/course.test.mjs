@@ -2,13 +2,14 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync,existsSync,readdirSync } from 'node:fs'
 import { basename, dirname, join, relative, resolve } from 'node:path'
-import { build, root, collect, tableRows, evidence, inline, escape, rustLine } from '../build.mjs'
+import { build, root, collect, labArticles, tableRows, evidence, inline, escape, rustLine } from '../build.mjs'
 import { modules, revision } from '../course.mjs'
 import { maps } from '../maps.mjs'
 import { terms } from '../terms.mjs'
 import { walkCommands, verifyCommand } from './commands.mjs'
 import '../assets/replay.js'
 import '../assets/scenes.js'
+import '../assets/expiry-scenes.js'
 const repo=resolve(root,'../..')
 const get=file=>readFileSync(resolve(root,file),'utf8')
 const lessons=collect()
@@ -16,14 +17,16 @@ const decode=s=>s.replace(/<[^>]+>/g,'').replaceAll('&quot;','"').replaceAll('&l
 const files=dir=>readdirSync(resolve(root,dir),{withFileTypes:true}).flatMap(d=>d.isDirectory()&&!d.name.startsWith('.')&&d.name!=='node_modules'?files(join(dir,d.name)):d.isFile()&&/\.(md|html)$/.test(d.name)?[join(dir,d.name)]:[])
 
 test('all build artifacts are current and every chapter is in both directions of the reading route',()=>{
-  assert.deepEqual(build(true),{lessons:200,changed:0})
-  assert.equal(lessons.length,200)
+  assert.deepEqual(build(true),{lessons:400,changed:0})
+  assert.equal(lessons.length,400)
   assert.equal(new Set(lessons.map(l=>l.title)).size,lessons.length)
-  assert.equal(modules.length,23)
+  assert.equal(modules.length,43)
   assert.equal(new Set(modules.map(m=>m[1])).size,modules.length)
   const md=get('learning_roadmap.md'),html=get('learning_roadmap.html')
   assert.equal(lessons.filter(l=>'FESP'.includes(l.group)).length,125)
-  assert.equal(lessons.filter(l=>l.group==='R').length,65)
+  assert.equal(lessons.filter(l=>l.group==='O').length,70)
+  assert.equal(lessons.filter(l=>l.group==='C').length,66)
+  assert.equal(lessons.filter(l=>l.group==='R').length,129)
   assert.equal(lessons.filter(l=>l.group==='D').length,10)
   const cat=JSON.parse(get('assets/catalog.js').split('window.courseCatalog = ')[1])
   assert.equal(cat.length,lessons.length)
@@ -69,16 +72,16 @@ test('every lesson has an animation, laboratory, explained questions and primary
     questions+=q
     stops+=n
   }
-  assert.equal(LessonScenes.groups.size,191)
-  assert.equal(stops,380)
-  assert.equal(frames,901)
-  assert.equal(questions,400)
+  assert.equal(LessonScenes.groups.size,391)
+  assert.equal(stops,810)
+  assert.equal(frames,2020)
+  assert.equal(questions,800)
   for(const key of [...Object.keys(TradingDesks),...Object.keys(TradingModels),'defense'])assert.ok(used.has(key),key)
   for(const id of LessonScenes.groups.keys())assert.ok(lessons.some(l=>l.id===id),id)
 })
 
 test('standalone and embedded diagrams share the same alternatives, geometry and citations',()=>{
-  assert.equal(Object.keys(maps).length,6)
+  assert.equal(Object.keys(maps).length,16)
   const docs=['learning_roadmap.md',...lessons.map(l=>l.file)].map(f=>[f,get(f)])
   let count=0
   for(const [key,{svg,desc,heading,h}] of Object.entries(maps)){
@@ -97,7 +100,7 @@ test('standalone and embedded diagrams share the same alternatives, geometry and
       count++
     }
   }
-  assert.equal(count,7)
+  assert.equal(count,17)
 })
 
 test('the offline glossary has unique words and every reference opens the right lesson',()=>{
@@ -127,7 +130,7 @@ test('all relative HTML and Markdown targets exist, including dynamic anchors',(
       if(!existsSync(resolve(root,target))){errors.push(file+' missing '+target);continue}
       if(!anchor||!target.endsWith('.html'))continue
       if(pages.get(target)?.includes('id="'+anchor+'"'))continue
-      if(anchor==='draft'&&target.startsWith('design/'))continue
+      if(anchor==='draft'&&['design/','options/09_design/','delivery/09_design/'].some(d=>target.startsWith(d)))continue
       if(target==='replay.html'&&anchor.startsWith('case-')&&Object.hasOwn(TicketReplay.presets,anchor.slice(5)))continue
       errors.push(file+' broken anchor '+ref)
     }
@@ -138,7 +141,7 @@ test('all relative HTML and Markdown targets exist, including dynamic anchors',(
 test('highlighting never changes a character, prefix space, or line number in a cited Rust range',()=>{
   const sources=new Map()
   let ranges=0
-  for(const l of [...lessons,{file:'replay.md',source:get('replay.md')}]){
+  for(const l of [...lessons,...labArticles()]){
     for(const [,ref] of l.source.matchAll(/\]\(([^)]+\.rs#L[^)]+)\)/g)){
       const e=evidence(ref,l.file)
       if(!sources.has(e.path))sources.set(e.path,readFileSync(resolve(repo,e.path),'utf8').split('\n'))
@@ -153,8 +156,8 @@ test('highlighting never changes a character, prefix space, or line number in a 
       ranges++
     }
   }
-  assert.ok(ranges>=1000)
-  assert.ok(sources.size>=40)
+  assert.ok(ranges>=2191)
+  assert.ok(sources.size>=109)
   assert.match(rustLine('let n = x < 2; // "<i>"',7,true,true),/id="L7".*&lt; 2.*&lt;i&gt;/)
   assert.equal(escape('a<&">'),'a&lt;&amp;&quot;&gt;')
   assert.throws(()=>evidence('a.rs','a.md'),/行号/)
@@ -166,7 +169,7 @@ test('highlighting never changes a character, prefix space, or line number in a 
 
 test('walkthrough commands are specific and the Rust runner rejects a successful empty filter',()=>{
   const cases=walkCommands(lessons)
-  assert.equal(cases.size,86)
+  assert.equal(cases.size,179)
   const command=cases.keys().next().value,filter=command.split(' ').at(-1)
   assert.throws(()=>verifyCommand(command,'test result: ok. 0 passed'),/没有运行/)
   assert.throws(()=>verifyCommand(command,'test other ... ok\ntest result: ok. 1 passed'),/没有运行/)

@@ -1,0 +1,305 @@
+<!doctype html>
+<!-- 由 build.mjs 从同名讲义生成。请编辑 Markdown。 -->
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>提交任务被领走却没回执，怎样核对下一次发送还是同一笔？ · 交易系统课</title><link rel="stylesheet" href="../../assets/learn.css"><noscript><style>#menu,.complete,.jump-scene,.player,.meter,.term-filter,.path-tools,.path-stage,.path-dots,.policy-work,.policy-footer,.review-tools,#review-note,.check-question>button,a[href="#draft"],.lab-ui{display:none!important}.hero .wrap{grid-template-columns:1fr}.no-script{font-size:15px;line-height:1.7;padding-block:12px}.no-script a{text-decoration:underline}</style></noscript></head>
+<body data-root="../../" data-id="R5.10"><a class="skip" href="#main">跳至正文</a><header class="top"><div class="wrap"><a class="brand" href="../../learning_roadmap.html"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M2 4H18V9H2ZM10 12H26V17H10ZM2 20H18V25H2Z" fill="currentColor"/></svg>交易系统课</a><nav class="sections" aria-label="本页导航"><a href="#main">导读</a><a href="#lab">实验</a><a href="#tour-controls">逐步走读</a><a href="#quiz">练习</a><a href="#sources">源码</a></nav><a class="md" aria-label="查看本页 Markdown 讲义" href="10_dispatch.md">MD</a><button type="button" id="menu" aria-haspopup="dialog"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 5h16M2 10h16M2 15h16" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>目录</button></div><div id="read"></div></header>
+<noscript><p class="no-script wrap">当前可阅读讲义、步骤表和源码。播放动画和交互实验需要启用 JavaScript。<a href="../../learning_roadmap.html#route">查找课程</a>　<a href="../../design/workbook.md">纸笔设计手册</a></p></noscript><section class="hero" id="top"><div class="wrap"><div class="intro"><a class="eyebrow" href="../../learning_roadmap.html#R5">源码　/　交割合约源码</a><h1>提交任务被领走却没回执，怎样核对下一次发送还是同一笔？</h1><p>设账本订单号 301，投递人甲的处理期限到第 200 毫秒，写入引擎后连接中断。先检查任务如何被接手，再把两次生成的请求并排比较。重点关注客户标识、用户身份和费率，最后看哪一步真正终止任务。</p><div class="module-pips" aria-label="模块内课程"><span>R5.10</span><a href="01_listing.html" aria-label="R5.1 当季合约改名时，怎样防止旧配置把停盘的合约重新开市？" title="当季合约改名时，怎样防止旧配置把停盘的合约重新开市？"></a><a href="02_precise.html" aria-label="R5.2 一张六万美元的委托，哪两行让总冻结多了一聪？" title="一张六万美元的委托，哪两行让总冻结多了一聪？"></a><a href="03_difference.html" aria-label="R5.3 倒数公式写进 Rust 后，为什么先做的是一次减法？" title="倒数公式写进 Rust 后，为什么先做的是一次减法？"></a><a href="04_harmonic.html" aria-label="R5.4 一笔成交既能平旧仓又能开新仓，均价函数怎样知道该不该运行？" title="一笔成交既能平旧仓又能开新仓，均价函数怎样知道该不该运行？"></a><a href="05_tiers.html" aria-label="R5.5 同一份档位表，初始和维持为何挑出不同的回退值？" title="同一份档位表，初始和维持为何挑出不同的回退值？"></a><a href="06_bridge.html" aria-label="R5.6 划入走到一半，哪份记录可以证明用户的钱真的到账了？" title="划入走到一半，哪份记录可以证明用户的钱真的到账了？"></a><a href="07_gateway.html" aria-label="R5.7 同样报 21001，为什么有时被价格步长拦住，有时能过价格带？" title="同样报 21001，为什么有时被价格步长拦住，有时能过价格带？"></a><a href="08_intent.html" aria-label="R5.8 重试怎样穿过只减仓门槛，为什么仍然不能用同一个键改价？" title="重试怎样穿过只减仓门槛，为什么仍然不能用同一个键改价？"></a><a href="09_batch.html" aria-label="R5.9 批量下单第一项已经返回待提交，为什么之后根本找不到订单？" title="批量下单第一项已经返回待提交，为什么之后根本找不到订单？"></a><a href="10_dispatch.html" aria-label="R5.10 提交任务被领走却没回执，怎样核对下一次发送还是同一笔？" title="提交任务被领走却没回执，怎样核对下一次发送还是同一笔？" aria-current="page"></a><a href="11_amend.html" aria-label="R5.11 改单金额减少，为什么只记待退，确认送达后还要等一个事件？" title="改单金额减少，为什么只记待退，确认送达后还要等一个事件？"></a><a href="12_cancel.html" aria-label="R5.12 账本还显示原价 100，为什么撤单发向了 101？" title="账本还显示原价 100，为什么撤单发向了 101？"></a><a href="13_projection.html" aria-label="R5.13 整页含两笔成交，如何证明第二笔出错时第一笔还没有落账？" title="整页含两笔成交，如何证明第二笔出错时第一笔还没有落账？"></a><a href="14_holds.html" aria-label="R5.14 从十张买入回执往下读，实际持仓押金少于目标时写进了哪个值？" title="从十张买入回执往下读，实际持仓押金少于目标时写进了哪个值？"></a><a href="15_condition.html" aria-label="R5.15 一张卖出止损如何复用原冻结，又避免触发时把多仓卖反？" title="一张卖出止损如何复用原冻结，又避免触发时把多仓卖反？"></a><a href="16_publish.html" aria-label="R5.16 实盘取价失败后，谁把旧指数留在页面上，又是谁让它退出采样？" title="实盘取价失败后，谁把旧指数留在页面上，又是谁让它退出采样？"></a><a href="17_window.html" aria-label="R5.17 同一个视图，为什么 healthy 为真而 qualifies 为假？" title="同一个视图，为什么 healthy 为真而 qualifies 为假？"></a><a href="18_checkpoint.html" aria-label="R5.18 为什么刚写入一个标记检查点，就多出一条撤单待办？" title="为什么刚写入一个标记检查点，就多出一条撤单待办？"></a><a href="19_risk.html" aria-label="R5.19 强平线、破产线和健康度，分别在哪一层算？" title="强平线、破产线和健康度，分别在哪一层算？"></a><a href="20_size.html" aria-label="R5.20 十张仓位算出要平四张，为什么真正提交的只剩两张？" title="十张仓位算出要平四张，为什么真正提交的只剩两张？"></a><a href="21_auction.html" aria-label="R5.21 破产价 16666.67、对手限价 16667、强平限价 15960，哪个进了撮合？" title="破产价 16666.67、对手限价 16667、强平限价 15960，哪个进了撮合？"></a><a href="22_delta.html" aria-label="R5.22 真实损失和被处置用户的扣款不一样，差的币由谁出？" title="真实损失和被处置用户的扣款不一样，差的币由谁出？"></a><a href="23_halt.html" aria-label="R5.23 停盘十五秒后机器重启，为什么又开始普通撤单？" title="停盘十五秒后机器重启，为什么又开始普通撤单？"></a><a href="24_lock.html" aria-label="R5.24 第一份价格怎样成为所有结算进程都必须沿用的条款？" title="第一份价格怎样成为所有结算进程都必须沿用的条款？"></a><a href="25_pages.html" aria-label="R5.25 第一次收据已经出了，进程没收到回包，重试会拿到第几页？" title="第一次收据已经出了，进程没收到回包，重试会拿到第几页？"></a><a href="26_receipt.html" aria-label="R5.26 怎样用三行断言证明收据里的 153125 聪？" title="怎样用三行断言证明收据里的 153125 聪？"></a><a href="27_close.html" aria-label="R5.27 正常结算和管理关闭，谁允许跳过摘牌等待？" title="正常结算和管理关闭，谁允许跳过摘牌等待？"></a><a href="28_boundary.html" aria-label="R5.28 同一笔买单最后都读到 42，为什么一次买了四张，一次只有两张？" title="同一笔买单最后都读到 42，为什么一次买了四张，一次只有两张？"></a><a href="29_ingest.html" aria-label="R5.29 读到一页无法入账的事件，哪几种失败还能等？" title="读到一页无法入账的事件，哪几种失败还能等？"></a><a href="30_cost.html" aria-label="R5.30 还有两个并发单位，为什么请求第六十五行就被拒绝？" title="还有两个并发单位，为什么请求第六十五行就被拒绝？"></a><a href="31_read.html" aria-label="R5.31 为什么写入成功后还要带着一个数字去查余额？" title="为什么写入成功后还要带着一个数字去查余额？"></a><a href="32_snapshot.html" aria-label="R5.32 如果第一批交割后停机，快照怎样让第二批接上去？" title="如果第一批交割后停机，快照怎样让第二批接上去？"></a></div></div><section class="player" data-scene="sourceTrail" data-frames="[[&quot;走读位置&quot;,&quot;租约持有者&quot;,&quot;任务状态&quot;,&quot;序号&quot;,&quot;读图&quot;],[&quot;等到工作&quot;,&quot;无&quot;,&quot;待领取&quot;,&quot;空&quot;,&quot;唤醒只是提示，还要走领取请求。&quot;],[&quot;取一段处理权&quot;,&quot;甲&quot;,&quot;待处理&quot;,&quot;空&quot;,&quot;期限到 200，同一个人可以续。&quot;],[&quot;复查意向&quot;,&quot;甲&quot;,&quot;已准备&quot;,&quot;空&quot;,&quot;过时任务可能已经不需要再次执行。&quot;],[&quot;固定提交身份&quot;,&quot;甲&quot;,&quot;发送中&quot;,&quot;空&quot;,&quot;两次发送均从订单 301 构造客户键。&quot;],[&quot;处理写入失败&quot;,&quot;乙&quot;,&quot;可重试&quot;,&quot;空&quot;,&quot;第一次写可能已经到达，乙沿原键尝试。&quot;],[&quot;持久绑定&quot;,&quot;结束&quot;,&quot;提交已完成&quot;,&quot;77&quot;,&quot;记录目标与序号，清掉本次提交任务。&quot;]]" aria-label="分步动画"><div class="stage"></div><div class="caption" aria-live="polite"></div><div class="controls"><button type="button" class="play">播放</button><button type="button" class="back" aria-label="上一步">←</button><span class="dots"></span><button type="button" class="next" aria-label="下一步">→</button><select class="speed" aria-label="动画速度"><option value="0.7">0.7×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></div></section></div></section>
+<main id="main"><div class="reading wrap"><aside><a class="backlink" href="../../learning_roadmap.html#R5">交割合约源码</a><nav aria-label="章节定位"><a href="#topic-1">从等待、领取到绑定</a><a href="#topic-2">逐步走读 · 从等待、领取到绑定</a><a href="#topic-3">自己验证</a><a href="#quiz">自检与设计练习</a><a href="#sources">源码核对</a></nav><div class="meter"><span>课程进度</span><span class="progress-text"></span><progress aria-label="全课程已学完课数" max="400" value="0"></progress></div></aside><article><h2 id="topic-1">从等待、领取到绑定</h2><button class="jump-scene" type="button">回到页首逐步播放 ↑</button><div class="table"><table><thead><tr><th scope="col">走读位置</th><th scope="col">租约持有者</th><th scope="col">任务状态</th><th scope="col">序号</th><th scope="col">读图</th></tr></thead><tbody><tr><td data-label="走读位置">等到工作</td><td data-label="租约持有者">无</td><td data-label="任务状态">待领取</td><td data-label="序号">空</td><td data-label="读图">唤醒只是提示，还要走领取请求。</td></tr><tr><td data-label="走读位置">取一段处理权</td><td data-label="租约持有者">甲</td><td data-label="任务状态">待处理</td><td data-label="序号">空</td><td data-label="读图">期限到 200，同一个人可以续。</td></tr><tr><td data-label="走读位置">复查意向</td><td data-label="租约持有者">甲</td><td data-label="任务状态">已准备</td><td data-label="序号">空</td><td data-label="读图">过时任务可能已经不需要再次执行。</td></tr><tr><td data-label="走读位置">固定提交身份</td><td data-label="租约持有者">甲</td><td data-label="任务状态">发送中</td><td data-label="序号">空</td><td data-label="读图">两次发送均从订单 301 构造客户键。</td></tr><tr><td data-label="走读位置">处理写入失败</td><td data-label="租约持有者">乙</td><td data-label="任务状态">可重试</td><td data-label="序号">空</td><td data-label="读图">第一次写可能已经到达，乙沿原键尝试。</td></tr><tr><td data-label="走读位置">持久绑定</td><td data-label="租约持有者">结束</td><td data-label="任务状态">提交已完成</td><td data-label="序号">77</td><td data-label="读图">记录目标与序号，清掉本次提交任务。</td></tr></tbody></table></div><section class="lab" id="lab" data-lab="coinLease"><div class="lab-intro"><strong>动手试一试</strong>　令甲乙在第 199 和第 200 毫秒轮流申请。观察自己续期与其他人接手的区别。再将首次结果切成已绑定，核对能否再次领取。</div><div class="lab-ui"></div></section><h2 id="topic-2">逐步走读 · 从等待、领取到绑定</h2><div id="tour-controls"></div><section class="tour-step" id="stop-1"><h3><span>01</span> 等到工作</h3><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/delivery_ledger/src/dispatch.rs#L520-L557" data-path="delivery_ledger/src/dispatch.rs" data-hash="#L520-L557">等到工作</a><small>delivery_ledger/src/dispatch.rs 520–557</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>517</i><span class="rs-text">        &amp;<span class="rs-keyword">mut</span> <span class="rs-keyword">self</span>,</span></span>
+<span class="line"><i>518</i><span class="rs-text">        targets: &amp;[TargetId],</span></span>
+<span class="line"><i>519</i><span class="rs-text">    ) -&gt; Result&lt;Vec&lt;OutboxRecord&gt;, ClientError&gt; {</span></span>
+<span class="line marked"><i>520</i><span class="rs-text">        <span class="rs-keyword">if</span> !<span class="rs-keyword">self</span>.await_pending.is_zero() {</span></span>
+<span class="line marked"><i>521</i><span class="rs-text">            <span class="rs-keyword">let</span> wait_ms = <span class="rs-keyword">self</span>.await_pending.as_millis().min(5_000) as u64;</span></span>
+<span class="line marked"><i>522</i><span class="rs-text">            <span class="rs-keyword">self</span>.stats.await_waits += 1;</span></span>
+<span class="line marked"><i>523</i><span class="rs-text">            <span class="rs-keyword">match</span> <span class="rs-keyword">self</span></span></span>
+<span class="line marked"><i>524</i><span class="rs-text">                .ledger</span></span>
+<span class="line marked"><i>525</i><span class="rs-text">                .await_pending(</span></span>
+<span class="line marked"><i>526</i><span class="rs-text">                    <span class="rs-keyword">self</span>.worker,</span></span>
+<span class="line marked"><i>527</i><span class="rs-text">                    unix_ms(),</span></span>
+<span class="line marked"><i>528</i><span class="rs-text">                    wait_ms,</span></span>
+<span class="line marked"><i>529</i><span class="rs-text">                    <span class="rs-keyword">self</span>.page_limit as u32,</span></span>
+<span class="line marked"><i>530</i><span class="rs-text">                    targets,</span></span>
+<span class="line marked"><i>531</i><span class="rs-text">                )</span></span>
+<span class="line marked"><i>532</i><span class="rs-text">                .<span class="rs-keyword">await</span></span></span>
+<span class="line marked"><i>533</i><span class="rs-text">            {</span></span>
+<span class="line marked"><i>534</i><span class="rs-text">                <span class="rs-keyword">Ok</span>(records) <span class="rs-keyword">if</span> records.is_empty() =&gt; {</span></span>
+<span class="line marked"><i>535</i><span class="rs-text">                    <span class="rs-keyword">self</span>.stats.await_timeouts += 1;</span></span>
+<span class="line marked"><i>536</i><span class="rs-text">                    <span class="rs-keyword">return</span> <span class="rs-keyword">Ok</span>(Vec::new());</span></span>
+<span class="line marked"><i>537</i><span class="rs-text">                }</span></span>
+<span class="line marked"><i>538</i><span class="rs-text">                <span class="rs-keyword">Ok</span>(_) =&gt; <span class="rs-keyword">self</span>.stats.await_ready += 1,</span></span>
+<span class="line marked"><i>539</i><span class="rs-text">                <span class="rs-keyword">Err</span>(ClientError::Status(status)) <span class="rs-keyword">if</span> status.code() == tonic::Code::Unimplemented =&gt; {</span></span>
+<span class="line marked"><i>540</i><span class="rs-text">                    <span class="rs-keyword">self</span>.stats.await_errors += 1;</span></span>
+<span class="line marked"><i>541</i><span class="rs-text">                    <span class="rs-keyword">self</span>.await_pending = Duration::ZERO;</span></span>
+<span class="line marked"><i>542</i><span class="rs-text">                    warn!(<span class="rs-literal">&quot;delivery ledger has no AwaitPending RPC; falling back to idle polling&quot;</span>);</span></span>
+<span class="line marked"><i>543</i><span class="rs-text">                }</span></span>
+<span class="line marked"><i>544</i><span class="rs-text">                <span class="rs-keyword">Err</span>(error) =&gt; {</span></span>
+<span class="line marked"><i>545</i><span class="rs-text">                    <span class="rs-keyword">self</span>.stats.await_errors += 1;</span></span>
+<span class="line marked"><i>546</i><span class="rs-text">                    <span class="rs-keyword">return</span> <span class="rs-keyword">Err</span>(error);</span></span>
+<span class="line marked"><i>547</i><span class="rs-text">                }</span></span>
+<span class="line marked"><i>548</i><span class="rs-text">            }</span></span>
+<span class="line marked"><i>549</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>550</i><span class="rs-text">        <span class="rs-keyword">self</span>.ledger</span></span>
+<span class="line marked"><i>551</i><span class="rs-text">            .claim_outbox(</span></span>
+<span class="line marked"><i>552</i><span class="rs-text">                <span class="rs-keyword">self</span>.worker,</span></span>
+<span class="line marked"><i>553</i><span class="rs-text">                unix_ms(),</span></span>
+<span class="line marked"><i>554</i><span class="rs-text">                <span class="rs-keyword">self</span>.lease_ms,</span></span>
+<span class="line marked"><i>555</i><span class="rs-text">                <span class="rs-keyword">self</span>.page_limit as u32,</span></span>
+<span class="line marked"><i>556</i><span class="rs-text">                targets,</span></span>
+<span class="line marked"><i>557</i><span class="rs-text">            )</span></span>
+<span class="line"><i>558</i><span class="rs-text">            .<span class="rs-keyword">await</span></span></span>
+<span class="line"><i>559</i><span class="rs-text">    }</span></span>
+<span class="line"><i>560</i><span class="rs-text"></span></span></code></pre></div><p>配置了等待时长时，先等待可处理任务。旧服务没有等待接口时可以回到轮询。真正的 claim_outbox 还要携带进程身份、当前毫秒、租期、页大小和负责的目标范围，不能只凭唤醒返回就发送。</p></section><section class="tour-step" id="stop-2"><h3><span>02</span> 取一段处理权</h3><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/delivery_ledger/src/state.rs#L1766-L1806" data-path="delivery_ledger/src/state.rs" data-hash="#L1766-L1806">取一段处理权</a><small>delivery_ledger/src/state.rs 1766–1806</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>1763</i><span class="rs-text">            &amp;&amp; (targets.is_empty()</span></span>
+<span class="line"><i>1764</i><span class="rs-text">                || <span class="rs-keyword">self</span>.orders.get(&amp;record.order_id).is_some_and(|order| {</span></span>
+<span class="line"><i>1765</i><span class="rs-text">                    <span class="rs-keyword">self</span>.contracts</span></span>
+<span class="line marked"><i>1766</i><span class="rs-text">                        .get(&amp;order.contract)</span></span>
+<span class="line marked"><i>1767</i><span class="rs-text">                        .is_some_and(|spec| targets.contains(&amp;spec.target))</span></span>
+<span class="line marked"><i>1768</i><span class="rs-text">                }))</span></span>
+<span class="line marked"><i>1769</i><span class="rs-text">            &amp;&amp; <span class="rs-keyword">self</span></span></span>
+<span class="line marked"><i>1770</i><span class="rs-text">                .outbox_leases</span></span>
+<span class="line marked"><i>1771</i><span class="rs-text">                .get(&amp;(record.order_id, record.kind))</span></span>
+<span class="line marked"><i>1772</i><span class="rs-text">                .is_none_or(|lease| lease.owner == worker || lease.expires_at_ms &lt;= now_ms)</span></span>
+<span class="line marked"><i>1773</i><span class="rs-text">    }</span></span>
+<span class="line marked"><i>1774</i><span class="rs-text"></span></span>
+<span class="line marked"><i>1775</i><span class="rs-text">    <span class="rs-comment">/// Claims up to `limit` pending records for `worker`. A record is</span></span></span>
+<span class="line marked"><i>1776</i><span class="rs-text">    <span class="rs-comment">/// claimable when it has no lease, its lease belongs to the same worker</span></span></span>
+<span class="line marked"><i>1777</i><span class="rs-text">    <span class="rs-comment">/// (renewal), or its lease expired at `now_ms`. The returned `attempts`</span></span></span>
+<span class="line marked"><i>1778</i><span class="rs-text">    <span class="rs-comment">/// count is the value before this claim, so a first-ever claim reads as</span></span></span>
+<span class="line marked"><i>1779</i><span class="rs-text">    <span class="rs-comment">/// zero even though it is recorded.</span></span></span>
+<span class="line marked"><i>1780</i><span class="rs-text">    <span class="rs-keyword">pub</span> <span class="rs-keyword">fn</span> claim_outbox(</span></span>
+<span class="line marked"><i>1781</i><span class="rs-text">        &amp;<span class="rs-keyword">mut</span> <span class="rs-keyword">self</span>,</span></span>
+<span class="line marked"><i>1782</i><span class="rs-text">        worker: u64,</span></span>
+<span class="line marked"><i>1783</i><span class="rs-text">        now_ms: u64,</span></span>
+<span class="line marked"><i>1784</i><span class="rs-text">        lease_ms: u64,</span></span>
+<span class="line marked"><i>1785</i><span class="rs-text">        limit: usize,</span></span>
+<span class="line marked"><i>1786</i><span class="rs-text">        targets: &amp;[TargetId],</span></span>
+<span class="line marked"><i>1787</i><span class="rs-text">    ) -&gt; Vec&lt;OutboxRecord&gt; {</span></span>
+<span class="line marked"><i>1788</i><span class="rs-text">        <span class="rs-keyword">let</span> expires_at_ms = now_ms.saturating_add(lease_ms);</span></span>
+<span class="line marked"><i>1789</i><span class="rs-text">        <span class="rs-keyword">let</span> records = <span class="rs-keyword">self</span>.pending_outbox_page(<span class="rs-keyword">Some</span>((worker, now_ms)), limit, targets);</span></span>
+<span class="line marked"><i>1790</i><span class="rs-text">        <span class="rs-keyword">for</span> record <span class="rs-keyword">in</span> &amp;records {</span></span>
+<span class="line marked"><i>1791</i><span class="rs-text">            <span class="rs-keyword">self</span>.outbox_leases.insert(</span></span>
+<span class="line marked"><i>1792</i><span class="rs-text">                (record.order_id, record.kind),</span></span>
+<span class="line marked"><i>1793</i><span class="rs-text">                OutboxLease {</span></span>
+<span class="line marked"><i>1794</i><span class="rs-text">                    owner: worker,</span></span>
+<span class="line marked"><i>1795</i><span class="rs-text">                    expires_at_ms,</span></span>
+<span class="line marked"><i>1796</i><span class="rs-text">                },</span></span>
+<span class="line marked"><i>1797</i><span class="rs-text">            );</span></span>
+<span class="line marked"><i>1798</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>1799</i><span class="rs-text">        records</span></span>
+<span class="line marked"><i>1800</i><span class="rs-text">            .into_iter()</span></span>
+<span class="line marked"><i>1801</i><span class="rs-text">            .inspect(|record| {</span></span>
+<span class="line marked"><i>1802</i><span class="rs-text">                <span class="rs-keyword">if</span> <span class="rs-keyword">let</span> <span class="rs-keyword">Some</span>(stored) = <span class="rs-keyword">self</span>.outbox.get_mut(&amp;(record.order_id, record.kind)) {</span></span>
+<span class="line marked"><i>1803</i><span class="rs-text">                    stored.attempts = stored.attempts.saturating_add(1);</span></span>
+<span class="line marked"><i>1804</i><span class="rs-text">                }</span></span>
+<span class="line marked"><i>1805</i><span class="rs-text">            })</span></span>
+<span class="line marked"><i>1806</i><span class="rs-text">            .collect()</span></span>
+<span class="line"><i>1807</i><span class="rs-text">    }</span></span>
+<span class="line"><i>1808</i><span class="rs-text"></span></span>
+<span class="line"><i>1809</i><span class="rs-text">    <span class="rs-keyword">pub</span> <span class="rs-keyword">fn</span> outbox_lease(&amp;<span class="rs-keyword">self</span>, order_id: OrderId, kind: OutboxKind) -&gt; Option&lt;OutboxLease&gt; {</span></span></code></pre></div><p>判断可领时检查是否已有租约、是否本人以及过期是否包含相等。把更改放进账本，多个领取者就会在同一顺序上看到已用的处理权。租期只保护这段领取过程。</p></section><section class="tour-step" id="stop-3"><h3><span>03</span> 复查意向</h3><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/delivery_ledger/src/dispatch.rs#L561-L608" data-path="delivery_ledger/src/dispatch.rs" data-hash="#L561-L608">复查意向</a><small>delivery_ledger/src/dispatch.rs 561–608</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>558</i><span class="rs-text">            .<span class="rs-keyword">await</span></span></span>
+<span class="line"><i>559</i><span class="rs-text">    }</span></span>
+<span class="line"><i>560</i><span class="rs-text"></span></span>
+<span class="line marked"><i>561</i><span class="rs-text">    <span class="rs-keyword">fn</span> prepare(</span></span>
+<span class="line marked"><i>562</i><span class="rs-text">        &amp;<span class="rs-keyword">self</span>,</span></span>
+<span class="line marked"><i>563</i><span class="rs-text">        record: OutboxRecord,</span></span>
+<span class="line marked"><i>564</i><span class="rs-text">        view: Option&lt;OrderView&gt;,</span></span>
+<span class="line marked"><i>565</i><span class="rs-text">    ) -&gt; Result&lt;Option&lt;Prepared&gt;, DispatchError&gt; {</span></span>
+<span class="line marked"><i>566</i><span class="rs-text">        <span class="rs-keyword">let</span> <span class="rs-keyword">Some</span>(view) = view <span class="rs-keyword">else</span> {</span></span>
+<span class="line marked"><i>567</i><span class="rs-text">            <span class="rs-keyword">return</span> <span class="rs-keyword">Ok</span>(<span class="rs-keyword">None</span>);</span></span>
+<span class="line marked"><i>568</i><span class="rs-text">        };</span></span>
+<span class="line marked"><i>569</i><span class="rs-text">        <span class="rs-keyword">let</span> intent = view.order;</span></span>
+<span class="line marked"><i>570</i><span class="rs-text">        <span class="rs-keyword">match</span> record.kind {</span></span>
+<span class="line marked"><i>571</i><span class="rs-text">            OutboxKind::Submit =&gt; {</span></span>
+<span class="line marked"><i>572</i><span class="rs-text">                <span class="rs-keyword">if</span> intent.state != OrderState::PendingSubmit {</span></span>
+<span class="line marked"><i>573</i><span class="rs-text">                    <span class="rs-keyword">return</span> <span class="rs-keyword">Ok</span>(<span class="rs-keyword">None</span>);</span></span>
+<span class="line marked"><i>574</i><span class="rs-text">                }</span></span>
+<span class="line marked"><i>575</i><span class="rs-text">            }</span></span>
+<span class="line marked"><i>576</i><span class="rs-text">            OutboxKind::Cancel =&gt; {</span></span>
+<span class="line marked"><i>577</i><span class="rs-text">                <span class="rs-keyword">if</span> intent.state.is_terminal() || !intent.cancel_pending {</span></span>
+<span class="line marked"><i>578</i><span class="rs-text">                    <span class="rs-keyword">return</span> <span class="rs-keyword">Ok</span>(<span class="rs-keyword">None</span>);</span></span>
+<span class="line marked"><i>579</i><span class="rs-text">                }</span></span>
+<span class="line marked"><i>580</i><span class="rs-text">            }</span></span>
+<span class="line marked"><i>581</i><span class="rs-text">            OutboxKind::Amend =&gt; {</span></span>
+<span class="line marked"><i>582</i><span class="rs-text">                <span class="rs-keyword">if</span> intent.state.is_terminal()</span></span>
+<span class="line marked"><i>583</i><span class="rs-text">                    || intent.cancel_pending</span></span>
+<span class="line marked"><i>584</i><span class="rs-text">                    || intent.pending_amend.is_none()</span></span>
+<span class="line marked"><i>585</i><span class="rs-text">                {</span></span>
+<span class="line marked"><i>586</i><span class="rs-text">                    <span class="rs-keyword">return</span> <span class="rs-keyword">Ok</span>(<span class="rs-keyword">None</span>);</span></span>
+<span class="line marked"><i>587</i><span class="rs-text">                }</span></span>
+<span class="line marked"><i>588</i><span class="rs-text">            }</span></span>
+<span class="line marked"><i>589</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>590</i><span class="rs-text">        <span class="rs-keyword">let</span> target = <span class="rs-keyword">self</span></span></span>
+<span class="line marked"><i>591</i><span class="rs-text">            .contract_targets</span></span>
+<span class="line marked"><i>592</i><span class="rs-text">            .get(&amp;intent.contract)</span></span>
+<span class="line marked"><i>593</i><span class="rs-text">            .copied()</span></span>
+<span class="line marked"><i>594</i><span class="rs-text">            .ok_or_else(|| {</span></span>
+<span class="line marked"><i>595</i><span class="rs-text">                DispatchError::Config(format!(<span class="rs-literal">&quot;contract {} is not configured&quot;</span>, intent.contract))</span></span>
+<span class="line marked"><i>596</i><span class="rs-text">            })?;</span></span>
+<span class="line marked"><i>597</i><span class="rs-text">        <span class="rs-keyword">let</span> request = batch_request(&amp;intent, record.kind).ok_or_else(|| {</span></span>
+<span class="line marked"><i>598</i><span class="rs-text">            DispatchError::Config(format!(</span></span>
+<span class="line marked"><i>599</i><span class="rs-text">                <span class="rs-literal">&quot;record {} {:?} has no engine request&quot;</span>,</span></span>
+<span class="line marked"><i>600</i><span class="rs-text">                record.order_id, record.kind</span></span>
+<span class="line marked"><i>601</i><span class="rs-text">            ))</span></span>
+<span class="line marked"><i>602</i><span class="rs-text">        })?;</span></span>
+<span class="line marked"><i>603</i><span class="rs-text">        <span class="rs-keyword">Ok</span>(<span class="rs-keyword">Some</span>(Prepared {</span></span>
+<span class="line marked"><i>604</i><span class="rs-text">            record,</span></span>
+<span class="line marked"><i>605</i><span class="rs-text">            intent,</span></span>
+<span class="line marked"><i>606</i><span class="rs-text">            target,</span></span>
+<span class="line marked"><i>607</i><span class="rs-text">            request,</span></span>
+<span class="line marked"><i>608</i><span class="rs-text">        }))</span></span>
+<span class="line"><i>609</i><span class="rs-text">    }</span></span>
+<span class="line"><i>610</i><span class="rs-text"></span></span>
+<span class="line"><i>611</i><span class="rs-text">    <span class="rs-keyword">async</span> <span class="rs-keyword">fn</span> dispatch_group(&amp;<span class="rs-keyword">mut</span> <span class="rs-keyword">self</span>, target: TargetId, prepared: &amp;[Prepared]) {</span></span></code></pre></div><p>从当前订单视图检查提交、撤销和修改各自的条件。提交只处理待提交状态。找到该合约真正的撮合目标后，才把请求放进待发送组。查询和发起之间若订单状态有变，还要依赖回执与重试约束。</p></section><section class="tour-step" id="stop-4"><h3><span>04</span> 固定提交身份</h3><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/delivery_ledger/src/dispatch.rs#L912-L928" data-path="delivery_ledger/src/dispatch.rs" data-hash="#L912-L928">固定提交身份</a><small>delivery_ledger/src/dispatch.rs 912–928</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>909</i><span class="rs-text">    applied</span></span>
+<span class="line"><i>910</i><span class="rs-text">}</span></span>
+<span class="line"><i>911</i><span class="rs-text"></span></span>
+<span class="line marked"><i>912</i><span class="rs-text"><span class="rs-keyword">fn</span> batch_request(intent: &amp;OrderIntent, kind: OutboxKind) -&gt; Option&lt;MatchEngineRequest&gt; {</span></span>
+<span class="line marked"><i>913</i><span class="rs-text">    <span class="rs-keyword">match</span> kind {</span></span>
+<span class="line marked"><i>914</i><span class="rs-text">        OutboxKind::Submit =&gt; {</span></span>
+<span class="line marked"><i>915</i><span class="rs-text">            <span class="rs-keyword">let</span> <span class="rs-keyword">mut</span> order = intent.engine_order;</span></span>
+<span class="line marked"><i>916</i><span class="rs-text">            <span class="rs-comment">// The engine uses owner identity for self-trade prevention. The</span></span></span>
+<span class="line marked"><i>917</i><span class="rs-text">            <span class="rs-comment">// ledger user is authoritative; never trust an omitted/foreign</span></span></span>
+<span class="line marked"><i>918</i><span class="rs-text">            <span class="rs-comment">// owner id from the submitted engine order.</span></span></span>
+<span class="line marked"><i>919</i><span class="rs-text">            order.owner_id = <span class="rs-keyword">Some</span>(intent.user);</span></span>
+<span class="line marked"><i>920</i><span class="rs-text">            <span class="rs-comment">// Delivery fees are charged in base coin by the ledger from the</span></span></span>
+<span class="line marked"><i>921</i><span class="rs-text">            <span class="rs-comment">// contract spec; the engine order itself must charge no fee.</span></span></span>
+<span class="line marked"><i>922</i><span class="rs-text">            order.maker_fee_rate = Fixed::ZERO;</span></span>
+<span class="line marked"><i>923</i><span class="rs-text">            order.taker_fee_rate = Fixed::ZERO;</span></span>
+<span class="line marked"><i>924</i><span class="rs-text">            <span class="rs-keyword">Some</span>(MatchEngineRequest::Place {</span></span>
+<span class="line marked"><i>925</i><span class="rs-text">                order,</span></span>
+<span class="line marked"><i>926</i><span class="rs-text">                client_order_id: <span class="rs-keyword">Some</span>(format!(<span class="rs-literal">&quot;delivery-intent:{}&quot;</span>, intent.id)),</span></span>
+<span class="line marked"><i>927</i><span class="rs-text">            })</span></span>
+<span class="line marked"><i>928</i><span class="rs-text">        }</span></span>
+<span class="line"><i>929</i><span class="rs-text">        OutboxKind::Cancel =&gt; {</span></span>
+<span class="line"><i>930</i><span class="rs-text">            <span class="rs-keyword">let</span> <span class="rs-keyword">mut</span> order = intent.engine_order;</span></span>
+<span class="line"><i>931</i><span class="rs-text">            order.owner_id = <span class="rs-keyword">Some</span>(intent.user);</span></span></code></pre></div><p>复制引擎订单后，持有人强制取账本用户，主动与挂单费率都置零。提交键以 delivery-intent 和订单号组成。换投递人不会改变这个键，重新分配订单号却会改变结果。</p></section><section class="tour-step" id="stop-5"><h3><span>05</span> 处理写入失败</h3><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/delivery_ledger/src/dispatch.rs#L623-L653" data-path="delivery_ledger/src/dispatch.rs" data-hash="#L623-L653">处理写入失败</a><small>delivery_ledger/src/dispatch.rs 623–653</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>620</i><span class="rs-text">            );</span></span>
+<span class="line"><i>621</i><span class="rs-text">            <span class="rs-keyword">return</span>;</span></span>
+<span class="line"><i>622</i><span class="rs-text">        };</span></span>
+<span class="line marked"><i>623</i><span class="rs-text">        <span class="rs-keyword">let</span> engine_id = client.engine_id();</span></span>
+<span class="line marked"><i>624</i><span class="rs-text">        <span class="rs-keyword">let</span> requests: Vec&lt;MatchEngineRequest&gt; =</span></span>
+<span class="line marked"><i>625</i><span class="rs-text">            prepared.iter().map(|item| item.request.clone()).collect();</span></span>
+<span class="line marked"><i>626</i><span class="rs-text">        <span class="rs-keyword">let</span> response = <span class="rs-keyword">if</span> requests.len() == 1 {</span></span>
+<span class="line marked"><i>627</i><span class="rs-text">            client.write(&amp;requests[0]).<span class="rs-keyword">await</span></span></span>
+<span class="line marked"><i>628</i><span class="rs-text">        } <span class="rs-keyword">else</span> {</span></span>
+<span class="line marked"><i>629</i><span class="rs-text">            <span class="rs-keyword">self</span>.stats.batches += 1;</span></span>
+<span class="line marked"><i>630</i><span class="rs-text">            client.write(&amp;MatchEngineRequest::Batch { requests }).<span class="rs-keyword">await</span></span></span>
+<span class="line marked"><i>631</i><span class="rs-text">        };</span></span>
+<span class="line marked"><i>632</i><span class="rs-text">        <span class="rs-keyword">let</span> result = <span class="rs-keyword">match</span> response {</span></span>
+<span class="line marked"><i>633</i><span class="rs-text">            <span class="rs-keyword">Ok</span>(result) =&gt; {</span></span>
+<span class="line marked"><i>634</i><span class="rs-text">                <span class="rs-keyword">if</span> <span class="rs-keyword">let</span> <span class="rs-keyword">Some</span>(recovered) = client.write_failures.succeed() {</span></span>
+<span class="line marked"><i>635</i><span class="rs-text">                    info!(</span></span>
+<span class="line marked"><i>636</i><span class="rs-text">                        target,</span></span>
+<span class="line marked"><i>637</i><span class="rs-text">                        attempts = recovered.attempts,</span></span>
+<span class="line marked"><i>638</i><span class="rs-text">                        elapsed_ms = recovered.elapsed_ms,</span></span>
+<span class="line marked"><i>639</i><span class="rs-text">                        suppressed = recovered.suppressed,</span></span>
+<span class="line marked"><i>640</i><span class="rs-text">                        <span class="rs-literal">&quot;delivery engine dispatch recovered&quot;</span></span></span>
+<span class="line marked"><i>641</i><span class="rs-text">                    );</span></span>
+<span class="line marked"><i>642</i><span class="rs-text">                }</span></span>
+<span class="line marked"><i>643</i><span class="rs-text">                result</span></span>
+<span class="line marked"><i>644</i><span class="rs-text">            }</span></span>
+<span class="line marked"><i>645</i><span class="rs-text">            <span class="rs-keyword">Err</span>(error) =&gt; {</span></span>
+<span class="line marked"><i>646</i><span class="rs-text">                <span class="rs-comment">// The lease expires and another tick retries; deterministic</span></span></span>
+<span class="line marked"><i>647</i><span class="rs-text">                <span class="rs-comment">// engine keys make a duplicate write safe.</span></span></span>
+<span class="line marked"><i>648</i><span class="rs-text">                <span class="rs-keyword">self</span>.stats.failures += 1;</span></span>
+<span class="line marked"><i>649</i><span class="rs-text">                <span class="rs-keyword">if</span> <span class="rs-keyword">let</span> <span class="rs-keyword">Some</span>(notice) = client.write_failures.fail() {</span></span>
+<span class="line marked"><i>650</i><span class="rs-text">                    warn!(</span></span>
+<span class="line marked"><i>651</i><span class="rs-text">                        target,</span></span>
+<span class="line marked"><i>652</i><span class="rs-text">                        ?error,</span></span>
+<span class="line marked"><i>653</i><span class="rs-text">                        attempts = notice.attempts,</span></span>
+<span class="line"><i>654</i><span class="rs-text">                        elapsed_ms = notice.elapsed_ms,</span></span>
+<span class="line"><i>655</i><span class="rs-text">                        suppressed = notice.suppressed,</span></span>
+<span class="line"><i>656</i><span class="rs-text">                        <span class="rs-literal">&quot;batched delivery engine dispatch failed; retrying with backoff&quot;</span></span></span></code></pre></div><p>单条与批量写入共用目标客户端。传输错误进入错误记录和恢复路径，不直接退回用户资金。租约过期可以让另一个投递者继续，能否识别前一次成功还要依赖对应引擎保存的身份和结果。</p></section><section class="tour-step" id="stop-6"><h3><span>06</span> 持久绑定</h3><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/delivery_ledger/src/state.rs#L4307-L4332" data-path="delivery_ledger/src/state.rs" data-hash="#L4307-L4332">持久绑定</a><small>delivery_ledger/src/state.rs 4307–4332</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>4304</i><span class="rs-text">            .orders</span></span>
+<span class="line"><i>4305</i><span class="rs-text">            .get_mut(&amp;order_id)</span></span>
+<span class="line"><i>4306</i><span class="rs-text">            .ok_or(DeliveryErrorCode::UnknownOrder)?;</span></span>
+<span class="line marked"><i>4307</i><span class="rs-text">        <span class="rs-keyword">if</span> order.state.is_terminal() {</span></span>
+<span class="line marked"><i>4308</i><span class="rs-text">            <span class="rs-keyword">return</span> <span class="rs-keyword">Err</span>(DeliveryErrorCode::InvalidOrder);</span></span>
+<span class="line marked"><i>4309</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>4310</i><span class="rs-text">        <span class="rs-keyword">if</span> <span class="rs-keyword">let</span> <span class="rs-keyword">Some</span>(existing) = <span class="rs-keyword">self</span>.sequence_orders.get(&amp;(target, engine_sequence))</span></span>
+<span class="line marked"><i>4311</i><span class="rs-text">            &amp;&amp; *existing != order_id</span></span>
+<span class="line marked"><i>4312</i><span class="rs-text">        {</span></span>
+<span class="line marked"><i>4313</i><span class="rs-text">            <span class="rs-keyword">return</span> <span class="rs-keyword">Err</span>(DeliveryErrorCode::InvalidOrder);</span></span>
+<span class="line marked"><i>4314</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>4315</i><span class="rs-text">        <span class="rs-keyword">let</span> previous_sequence = order.engine_sequence;</span></span>
+<span class="line marked"><i>4316</i><span class="rs-text">        order.engine_id = <span class="rs-keyword">Some</span>(engine_id);</span></span>
+<span class="line marked"><i>4317</i><span class="rs-text">        order.engine_sequence = <span class="rs-keyword">Some</span>(engine_sequence);</span></span>
+<span class="line marked"><i>4318</i><span class="rs-text">        order.cell = cell;</span></span>
+<span class="line marked"><i>4319</i><span class="rs-text">        <span class="rs-keyword">if</span> matches!(order.state, OrderState::PendingSubmit | OrderState::Unknown) {</span></span>
+<span class="line marked"><i>4320</i><span class="rs-text">            order.state = OrderState::Open;</span></span>
+<span class="line marked"><i>4321</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>4322</i><span class="rs-text">        order.updated_seq = seq;</span></span>
+<span class="line marked"><i>4323</i><span class="rs-text">        <span class="rs-keyword">if</span> <span class="rs-keyword">let</span> <span class="rs-keyword">Some</span>(previous) = previous_sequence</span></span>
+<span class="line marked"><i>4324</i><span class="rs-text">            &amp;&amp; previous != engine_sequence</span></span>
+<span class="line marked"><i>4325</i><span class="rs-text">        {</span></span>
+<span class="line marked"><i>4326</i><span class="rs-text">            <span class="rs-keyword">self</span>.sequence_orders.remove(&amp;(target, previous));</span></span>
+<span class="line marked"><i>4327</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>4328</i><span class="rs-text">        <span class="rs-keyword">self</span>.sequence_orders</span></span>
+<span class="line marked"><i>4329</i><span class="rs-text">            .insert((target, engine_sequence), order_id);</span></span>
+<span class="line marked"><i>4330</i><span class="rs-text">        <span class="rs-keyword">self</span>.record_binding(target, engine_sequence, order_id, user, cell);</span></span>
+<span class="line marked"><i>4331</i><span class="rs-text">        <span class="rs-keyword">self</span>.mark_outbox(order_id, OutboxKind::Submit, OutboxState::Done);</span></span>
+<span class="line marked"><i>4332</i><span class="rs-text">        <span class="rs-keyword">Ok</span>(DeliveryOutcome::Bound {</span></span>
+<span class="line"><i>4333</i><span class="rs-text">            order_id,</span></span>
+<span class="line"><i>4334</i><span class="rs-text">            engine_sequence,</span></span>
+<span class="line"><i>4335</i><span class="rs-text">        })</span></span></code></pre></div><p>同一目标下不能把已经属于另一张订单的序号再绑定给自己。状态从待提交或未知推进到开放，反查表和路由记录一起更新，最后任务标为完成。此刻仍然没有按成交增加张数。</p></section><h2 id="topic-3">自己验证</h2><p><code>cargo test --locked --manifest-path delivery_ledger/Cargo.toml --lib submit_request_zeroes_engine_fee_rates</code></p><p>仓库测试故意把原订单费率设成非零，再确认真正发出的请求。用任务超时作为额外演练，分别指出发生在发送之前、引擎响应之后、账本绑定之后需要查什么。</p><h2 id="quiz">自检与设计练习</h2><details class="quiz"><summary>只要有租约就不会发生重复发送吗？</summary><div class="answer"><p>旧网络请求可以在租期之后才到。领取协议与引擎幂等需要同时成立。</p></div></details><details class="quiz"><summary>为什么要改写传来的持有人？</summary><div class="answer"><p>账本记录了本地真实用户。引擎可能依靠持有人做自成交判断，不能由任意请求字段决定身份。</p></div></details><nav class="related practice" aria-label="延伸实验"><strong>把这一课放回整笔交易</strong><a href="../../architecture.html#path-delivery"><span>消息动画 · 交割开仓 →</span></a></nav><nav class="related" aria-label="关联课程"><strong>回到原理与设计</strong><a href="../04_execution/03_lease.html"><b>C4.3</b><span>两台投递进程同时工作，谁负责把订单送进撮合？</span></a><a href="../04_execution/04_binding.html"><b>C4.4</b><span>六月和九月的撮合都返回七十七号，怎样找到正确的账本订单？</span></a><a href="../03_margin/06_rates.html"><b>C3.6</b><span>挂单费率写成负数，成交后会收到返佣吗？</span></a></nav><h2 id="sources">源码核对</h2><details class="proof"><summary>清零费率的完整构造<small>delivery_ledger/src/dispatch.rs 1140–1182</small></summary><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/delivery_ledger/src/dispatch.rs#L1140-L1182" data-path="delivery_ledger/src/dispatch.rs" data-hash="#L1140-L1182">清零费率的完整构造</a><small>delivery_ledger/src/dispatch.rs 1140–1182</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>1137</i><span class="rs-text">    }</span></span>
+<span class="line"><i>1138</i><span class="rs-text"></span></span>
+<span class="line"><i>1139</i><span class="rs-text">    #[test]</span></span>
+<span class="line marked"><i>1140</i><span class="rs-text">    <span class="rs-keyword">fn</span> submit_request_zeroes_engine_fee_rates() {</span></span>
+<span class="line marked"><i>1141</i><span class="rs-text">        <span class="rs-keyword">let</span> <span class="rs-keyword">mut</span> engine_order = Order::new(</span></span>
+<span class="line marked"><i>1142</i><span class="rs-text">            OrderSide::Buy,</span></span>
+<span class="line marked"><i>1143</i><span class="rs-text">            Fixed::from_units(100),</span></span>
+<span class="line marked"><i>1144</i><span class="rs-text">            Fixed::from_units(2),</span></span>
+<span class="line marked"><i>1145</i><span class="rs-text">            0,</span></span>
+<span class="line marked"><i>1146</i><span class="rs-text">        );</span></span>
+<span class="line marked"><i>1147</i><span class="rs-text">        engine_order.maker_fee_rate = <span class="rs-literal">&quot;0.001&quot;</span>.parse().unwrap();</span></span>
+<span class="line marked"><i>1148</i><span class="rs-text">        engine_order.taker_fee_rate = <span class="rs-literal">&quot;0.002&quot;</span>.parse().unwrap();</span></span>
+<span class="line marked"><i>1149</i><span class="rs-text">        <span class="rs-keyword">let</span> intent = OrderIntent {</span></span>
+<span class="line marked"><i>1150</i><span class="rs-text">            id: 1,</span></span>
+<span class="line marked"><i>1151</i><span class="rs-text">            client_key: 1,</span></span>
+<span class="line marked"><i>1152</i><span class="rs-text">            user: 7,</span></span>
+<span class="line marked"><i>1153</i><span class="rs-text">            contract: 1,</span></span>
+<span class="line marked"><i>1154</i><span class="rs-text">            side: crate::types::OrderSide::Buy,</span></span>
+<span class="line marked"><i>1155</i><span class="rs-text">            price: Fixed::from_units(100),</span></span>
+<span class="line marked"><i>1156</i><span class="rs-text">            volume: Fixed::from_units(2),</span></span>
+<span class="line marked"><i>1157</i><span class="rs-text">            filled_volume: Fixed::ZERO,</span></span>
+<span class="line marked"><i>1158</i><span class="rs-text">            reduce_only: <span class="rs-keyword">false</span>,</span></span>
+<span class="line marked"><i>1159</i><span class="rs-text">            leverage: 10,</span></span>
+<span class="line marked"><i>1160</i><span class="rs-text">            hold_id: 1,</span></span>
+<span class="line marked"><i>1161</i><span class="rs-text">            hold_asset: 2,</span></span>
+<span class="line marked"><i>1162</i><span class="rs-text">            hold_amount: Fixed::from_units(20),</span></span>
+<span class="line marked"><i>1163</i><span class="rs-text">            state: OrderState::PendingSubmit,</span></span>
+<span class="line marked"><i>1164</i><span class="rs-text">            cancel_pending: <span class="rs-keyword">false</span>,</span></span>
+<span class="line marked"><i>1165</i><span class="rs-text">            pending_amend: <span class="rs-keyword">None</span>,</span></span>
+<span class="line marked"><i>1166</i><span class="rs-text">            engine_id: <span class="rs-keyword">None</span>,</span></span>
+<span class="line marked"><i>1167</i><span class="rs-text">            engine_sequence: <span class="rs-keyword">None</span>,</span></span>
+<span class="line marked"><i>1168</i><span class="rs-text">            cell: 0,</span></span>
+<span class="line marked"><i>1169</i><span class="rs-text">            decision_id: <span class="rs-keyword">None</span>,</span></span>
+<span class="line marked"><i>1170</i><span class="rs-text">            engine_order,</span></span>
+<span class="line marked"><i>1171</i><span class="rs-text">            created_seq: 1,</span></span>
+<span class="line marked"><i>1172</i><span class="rs-text">            updated_seq: 2,</span></span>
+<span class="line marked"><i>1173</i><span class="rs-text">        };</span></span>
+<span class="line marked"><i>1174</i><span class="rs-text">        <span class="rs-keyword">let</span> request = batch_request(&amp;intent, OutboxKind::Submit).expect(<span class="rs-literal">&quot;submit request&quot;</span>);</span></span>
+<span class="line marked"><i>1175</i><span class="rs-text">        <span class="rs-keyword">match</span> request {</span></span>
+<span class="line marked"><i>1176</i><span class="rs-text">            MatchEngineRequest::Place { order, .. } =&gt; {</span></span>
+<span class="line marked"><i>1177</i><span class="rs-text">                assert_eq!(order.maker_fee_rate, Fixed::ZERO);</span></span>
+<span class="line marked"><i>1178</i><span class="rs-text">                assert_eq!(order.taker_fee_rate, Fixed::ZERO);</span></span>
+<span class="line marked"><i>1179</i><span class="rs-text">            }</span></span>
+<span class="line marked"><i>1180</i><span class="rs-text">            other =&gt; panic!(<span class="rs-literal">&quot;unexpected submit request: {other:?}&quot;</span>),</span></span>
+<span class="line marked"><i>1181</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>1182</i><span class="rs-text">    }</span></span>
+<span class="line"><i>1183</i><span class="rs-text">}</span></span>
+<span class="line"><i>1184</i><span class="rs-text"></span></span></code></pre></div></details><details class="proof"><summary>领取作为账本命令的入口<small>delivery_ledger/src/state.rs 1859–1874</small></summary><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/delivery_ledger/src/state.rs#L1859-L1874" data-path="delivery_ledger/src/state.rs" data-hash="#L1859-L1874">领取作为账本命令的入口</a><small>delivery_ledger/src/state.rs 1859–1874</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>1856</i><span class="rs-text">        <span class="rs-keyword">self</span>.seq = <span class="rs-keyword">self</span>.seq.saturating_add(1);</span></span>
+<span class="line"><i>1857</i><span class="rs-text">        <span class="rs-keyword">let</span> seq = <span class="rs-keyword">self</span>.seq;</span></span>
+<span class="line"><i>1858</i><span class="rs-text"></span></span>
+<span class="line marked"><i>1859</i><span class="rs-text">        <span class="rs-keyword">if</span> <span class="rs-keyword">let</span> DeliveryCommand::ClaimOutbox {</span></span>
+<span class="line marked"><i>1860</i><span class="rs-text">            worker,</span></span>
+<span class="line marked"><i>1861</i><span class="rs-text">            now_ms,</span></span>
+<span class="line marked"><i>1862</i><span class="rs-text">            lease_ms,</span></span>
+<span class="line marked"><i>1863</i><span class="rs-text">            limit,</span></span>
+<span class="line marked"><i>1864</i><span class="rs-text">            targets,</span></span>
+<span class="line marked"><i>1865</i><span class="rs-text">        } = command</span></span>
+<span class="line marked"><i>1866</i><span class="rs-text">        {</span></span>
+<span class="line marked"><i>1867</i><span class="rs-text">            <span class="rs-keyword">let</span> records = <span class="rs-keyword">self</span>.claim_outbox(*worker, *now_ms, *lease_ms, *limit as usize, targets);</span></span>
+<span class="line marked"><i>1868</i><span class="rs-text">            <span class="rs-keyword">return</span> DeliveryResponse {</span></span>
+<span class="line marked"><i>1869</i><span class="rs-text">                seq,</span></span>
+<span class="line marked"><i>1870</i><span class="rs-text">                outcome: DeliveryOutcome::OutboxClaimed,</span></span>
+<span class="line marked"><i>1871</i><span class="rs-text">                records,</span></span>
+<span class="line marked"><i>1872</i><span class="rs-text">                batch: Vec::new(),</span></span>
+<span class="line marked"><i>1873</i><span class="rs-text">            };</span></span>
+<span class="line marked"><i>1874</i><span class="rs-text">        }</span></span>
+<span class="line"><i>1875</i><span class="rs-text"></span></span>
+<span class="line"><i>1876</i><span class="rs-text">        <span class="rs-keyword">match</span> <span class="rs-keyword">self</span>.apply_inner(command, seq) {</span></span>
+<span class="line"><i>1877</i><span class="rs-text">            <span class="rs-keyword">Ok</span>(outcome) =&gt; DeliveryResponse {</span></span></code></pre></div></details><button class="complete" aria-pressed="false" type="button">标记学完</button></article></div></main><nav class="bottom" aria-label="前后课程"><div class="wrap"><a class="previous" href="09_batch.html"><small>← 上一课</small>R5.9　批量下单第一项已经返回待提交，为什么之后根本找不到订单？</a><a class="forward" href="11_amend.html"><small>下一课 →</small>R5.11　改单金额减少，为什么只记待退，确认送达后还要等一个事件？</a></div></nav><footer><div class="wrap"><span>Matchengine Raft　/　494d439　·　教学演算</span><a href="#top">回到顶部 ↑</a></div></footer><dialog id="drawer" aria-label="搜索课程"><div class="drawer-head"><div><h2>全部课程</h2><small id="progress">共 400 课</small></div><button type="button" id="close" aria-label="关闭目录">×</button></div><div class="drawer-modes"><button type="button" id="by-course" aria-pressed="true">搜课程</button><button type="button" id="by-term" aria-pressed="false">查术语</button><a href="../../glossary.html">词典</a><a href="../../replay.html">逐笔调试</a></div><input type="search" id="search" placeholder="搜索课名、术语、函数或编号" aria-label="搜索课名、术语、函数或编号"><div id="results"></div></dialog><script src="../../assets/catalog.js"></script><script src="../../assets/terms.js"></script><script src="../../assets/models.js"></script><script src="../../assets/desks.js"></script><script src="../../assets/labs.js"></script><script src="../../assets/studio.js"></script><script src="../../assets/scenes.js"></script><script src="../../assets/options.js"></script><script src="../../assets/delivery.js"></script><script src="../../assets/expiry-scenes.js"></script><script src="../../assets/reader.js"></script><script src="../../assets/learn.js"></script></body></html>

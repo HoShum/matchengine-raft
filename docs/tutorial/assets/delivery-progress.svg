@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 645" width="760" height="645" role="img" aria-labelledby="title desc" font-family="Inter, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+<title id="title">都写着 42，为什么少了两张？</title><desc id="desc">同一买方在事件 40 和 41 各买两张。过早声明已到 42 会漏过 41。逐笔确认到 41 再推进 42，才能看到四张的仓位。</desc>
+<defs><marker id="head0" markerWidth="5" markerHeight="5" refX="4.5" refY="2.5" orient="auto"><path d="M0 0L5 2.5L0 5Z" fill="#096744"/></marker><marker id="head1" markerWidth="5" markerHeight="5" refX="4.5" refY="2.5" orient="auto"><path d="M0 0L5 2.5L0 5Z" fill="#903914"/></marker></defs>
+<rect x="1" y="1" width="758" height="643" fill="#f5faf7" stroke="#cbdcd3" stroke-width="1.6" rx="17"/>
+<rect x="29" y="26" width="9" height="24" fill="#096744" stroke="#096744" stroke-width="1.6" rx="2"/>
+<text x="50" y="47" text-anchor="start" font-size="18" font-weight="650" fill="#096744">交割　/　恢复与过账</text>
+<text x="728" y="47" text-anchor="end" font-size="15" font-weight="650" fill="#096744" font-family="ui-monospace,monospace">MATCHENGINE RAFT</text>
+<text x="28" y="91" text-anchor="start" font-size="29" font-weight="720" fill="#142b24">都写着 42，为什么少了两张？</text>
+<text x="28" y="130" text-anchor="start" font-size="18" font-weight="500" fill="#42594f">共用同一组成交，分别从空白状态运行。事件 42 对该买方没有影响。</text>
+<text x="123" y="183" text-anchor="middle" font-size="19" font-weight="600" fill="#42594f">发事件 40</text>
+<text x="380" y="183" text-anchor="middle" font-size="19" font-weight="600" fill="#42594f">发事件 41</text>
+<text x="637" y="183" text-anchor="middle" font-size="19" font-weight="600" fill="#42594f">确认页末 42</text>
+<text x="28" y="230" text-anchor="start" font-size="20" font-weight="680" fill="#903914">错误组　第一步就带着整页末尾</text>
+<rect x="28" y="251" width="190" height="92" fill="#ffe297" stroke="#142b24" stroke-width="1.6" rx="11"/>
+<text x="123" y="288" text-anchor="middle" font-size="22" font-weight="680" fill="#142b24">累计两张</text>
+<text x="123" y="321" text-anchor="middle" font-size="17" font-weight="550" fill="#42594f">提前声明 42</text>
+<rect x="285" y="251" width="190" height="92" fill="#ffe297" stroke="#142b24" stroke-width="1.6" rx="11"/>
+<text x="380" y="288" text-anchor="middle" font-size="22" font-weight="680" fill="#142b24">仍两张</text>
+<text x="380" y="321" text-anchor="middle" font-size="17" font-weight="550" fill="#42594f">41 被跳过</text>
+<path d="M219 297h62" fill="none" stroke-linejoin="round" stroke-width="2.6" stroke="#903914" marker-end="url(#head1)" />
+<rect x="542" y="251" width="190" height="92" fill="#ffe297" stroke="#142b24" stroke-width="1.6" rx="11"/>
+<text x="637" y="288" text-anchor="middle" font-size="22" font-weight="680" fill="#142b24">仓位两张</text>
+<text x="637" y="321" text-anchor="middle" font-size="17" font-weight="550" fill="#42594f">位置 42</text>
+<path d="M476 297h62" fill="none" stroke-linejoin="round" stroke-width="2.6" stroke="#903914" marker-end="url(#head1)" />
+<text x="28" y="421" text-anchor="start" font-size="20" font-weight="680" fill="#096744">对照组　只声明已经确认的范围</text>
+<rect x="28" y="442" width="190" height="92" fill="#bff4d9" stroke="#142b24" stroke-width="1.6" rx="11"/>
+<text x="123" y="479" text-anchor="middle" font-size="22" font-weight="680" fill="#142b24">累计两张</text>
+<text x="123" y="512" text-anchor="middle" font-size="17" font-weight="550" fill="#42594f">只确认 40</text>
+<rect x="285" y="442" width="190" height="92" fill="#bff4d9" stroke="#142b24" stroke-width="1.6" rx="11"/>
+<text x="380" y="479" text-anchor="middle" font-size="22" font-weight="680" fill="#142b24">累计四张</text>
+<text x="380" y="512" text-anchor="middle" font-size="17" font-weight="550" fill="#42594f">再确认 41</text>
+<path d="M219 488h62" fill="none" stroke-linejoin="round" stroke-width="2.6" stroke="#096744" marker-end="url(#head0)" />
+<rect x="542" y="442" width="190" height="92" fill="#bff4d9" stroke="#142b24" stroke-width="1.6" rx="11"/>
+<text x="637" y="479" text-anchor="middle" font-size="22" font-weight="680" fill="#142b24">仓位四张</text>
+<text x="637" y="512" text-anchor="middle" font-size="17" font-weight="550" fill="#42594f">位置 42</text>
+<path d="M476 488h62" fill="none" stroke-linejoin="round" stroke-width="2.6" stroke="#096744" marker-end="url(#head0)" />
+<path d="M28 586L732 586" fill="none" stroke-width="1.6" stroke="#cbdcd3"/>
+<text x="32" y="622" text-anchor="start" font-size="17" font-weight="550" fill="#42594f">进度只能说明调用方给了什么承诺。核对事件 41 的凭据和累计成交才能识别漏记。</text>
+</svg>

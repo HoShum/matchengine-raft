@@ -12,9 +12,23 @@
 2. 用 [服务关系图](architecture.html#path-lost) 丢掉引擎回执。勾选「先猜接收方」，试着判断谁能补齐绑定，谁有权释放冻结。再把这两个角色交换，看看会缺少什么证据。
 3. 切到 [独立的永续市场](replay.html#case-long)，让同样三枚形成一条多仓。先复算预留 61.2 和仓位抵押 60，再在 [强平实验台](perp/06_liquidation/13_lab.html#lab) 试着改变标记价，观察风险线、真实成交与保险支出。
 
-## 200 课怎样学
+## 单独学期权或交割，从这里进
 
-六个阶段，共 23 个模块。前 125 课讲原理，把每一步会改变的数字画出来。完成 10 节设计课再集中走读 65 课源码。每个服务下面的 `90_source/` 是该服务的走读模块，可以经由 [源码总目录](source/README.md) 顺序学习，也可以从原理课末尾直达对应实现。
+两门课都能独立完成。第一次接触交易，可以先学 [F1 的六堂入门课](00_foundations/01_ticket.md)，会分辨一份、一张、整笔金额，再看 [E1 的排队规则](match_engine/01_book/01_spread.md)。下表按学习顺序排列，前一列能独立复算再往右走。
+
+| 服务 | 原理 | 独立设计 | 走读 Rust |
+| --- | --- | --- | --- |
+| [期权 · 102 课](options/README.md) | [65 课](options/01_rights/01_ticket.html)　从每份 4 美元讲到波动率、希腊字母、保证金和行权 | [5 课](options/09_design/01_charter.html)　为两个月份、两个行权价设计看跌链 | [32 课](options/90_source/01_contract.html)　读合约、定价、委托、现金收付、强平和到期 |
+| [交割 · 98 课](delivery/README.md) | [61 课](delivery/01_contract/01_receipt.html)　从十张合约讲到倒数盈亏、标记、强平、交割和恢复 | [5 课](delivery/09_design/01_spec.html)　用 50 美元面值设计两期反向合约 | [32 课](delivery/90_source/01_listing.html)　读精度、冻结、进度、采样窗口、交割收据和快照 |
+
+1. **先猜结果**　在[到期对照台](expiry.html)拖动任一张图。把涨幅停在 2%，期权明明能收到 200 美元，为什么还亏了 200？涨到 4% 时勾选费用，再找保本点。交割那边换成美元显示，观察哪一列仍按 BTC 入账。[纸笔推导](expiry.md)包含两个方向的手算过程。
+2. **再追资金**　在[期权分录台](options/09_design/03_desk.html#lab)或[交割分录台](delivery/09_design/03_book.html#lab)载入主例，倒退到第一次结算前。试着跳过撤余、重复提交成交、换机改价。用分录解释哪一步可以继续，哪一步必须等。
+3. **故障时先查证据**　打开[并排演练](recovery.html#fault-unbound)。两份回报都在第二笔出错，先猜两边各有几张真实仓位，再选修复方法。六组场景共 32 步、12 个判断点，选错会解释后果，可以回退、重试。[纸笔复盘](recovery.md)也有完整过程。
+4. **合上参考答案再设计**　分别用[期权手册](options/workbook.md)和[交割手册](delivery/workbook.md)写产品规格、责任边界、逐笔账、故障恢复和验收。网页会分别保存、导出两份设计稿。最后换成九月合约，各自独立回答十个数字。首次读 Rust 可以先学[如何带着问题查实现](source/README.md)。
+
+## 400 课怎样学
+
+全课八个阶段、43 个模块，包含 251 课基础与原理、20 课独立设计、129 课源码走读。按全课顺序学习时，先完成五条技术路线和设计练习，再集中读代码。每个服务下面的 `90_source/` 是该服务的走读模块，可以经由 [源码总目录](source/README.md) 顺序学习，也可以从原理课末尾直达对应实现。
 
 | 阶段 | 课数 | 学会以后，合上讲义做什么 |
 | --- | ---: | --- |
@@ -22,16 +36,18 @@
 | [E · 撮合引擎](match_engine/README.md) | 31 | 从空簿排出对手，决定余量，恢复一次中断的有序执行 |
 | [S · 现货服务](spot/README.md) | 28 | 为两种资产各写一套守恒式，解释撤余、手续费与重放 |
 | [P · 永续服务](perp/README.md) | 60 | 推导逐仓、加减仓、翻向、资金费与强平的每一次转移 |
+| [O · 期权服务](options/README.md) | 70 | 从每份报价推到整张权利金、风险和现金结算，交付一套独立方案 |
+| [C · 交割合约服务](delivery/README.md) | 66 | 用抵押币验证反向盈亏、窗口锁价和每户收据，交付一套独立方案 |
 | [D · 毕业设计](design/README.md) | 10 | 换一份 Y 市场盘口，交付十部分设计稿和故障验收条件 |
-| [R · Rust 走读](source/README.md) | 65 | 分 3 课读法、16 课引擎、14 课现货、32 课永续，追到实际写入和断言 |
+| [R · Rust 走读](source/README.md) | 129 | 先用 3 课学读法，接着读 16 课引擎、14 课现货，永续、期权与交割各 32 课 |
 
-每课有同名 `.md` 和 `.html`。在网页按播放或逐帧前进，直接点表格的首列也可以跳到那一幕。先读当前状态，猜下一步，再看实算结果。按 `/` 查课号、术语、路径或函数名，按 `?` 查词。焦点在播放器时，左右方向键可换帧。播放器可调速并会在离开视野后暂停。六张原理图在讲义和网页中都能阅读。在网页中点「放大图解」，可左右滑动查看细节。源码核对默认折叠。走读课有 380 个可以逐站打开的代码位置，标出行号和上下文。
+每课有同名 `.md` 和 `.html`。在网页按播放或逐帧前进，直接点表格的首列也可以跳到那一幕。先读当前状态，猜下一步，再看实算结果。金额与价格既能拖动滑块，也能点数字直接输入。超出范围或不符合步长时会保留上次结果，按 Esc 可撤回本次输入。按 `/` 查课号、术语、路径或函数名，按 `?` 查词。焦点在播放器时，左右方向键可换帧。播放器可调速并会在离开视野后暂停。16 张原理图在讲义和网页中都能阅读。在网页中点「放大图解」，可左右滑动查看细节。源码核对默认折叠。走读课有 810 个可以逐站打开的代码位置，标出行号和上下文。
 
-- **分步推演**　200 课共有 901 个教学画面。另有 [8 条服务路径和 83 步消息](architecture.md)、[6 组逐笔场景](replay.md) 和 [113 个中英术语](glossary.md)。
-- **动手实验**　135 种参数实验，另有可撤销、重做、改写历史的五个实验台，分别是 [订单簿](match_engine/05_outputs/04_workbench.html#lab)、[现货](spot/04_settlement/06_spot_desk.html#lab)、[仓位](perp/03_position/12_perp_desk.html#lab)、[强平](perp/06_liquidation/13_lab.html#lab) 和 [故障](design/01_blueprint/07_incident.html#lab)。
-- **检验掌握程度**　每课两道有解析的自检题，另有 [69 道模块测验](review.html)。在 [毕业答辩](design/01_blueprint/10_defense.html#lab) 输入九项独立计算，得到针对错项的提示。接口、权责与故障设计按明细自评，网页不会替你判定书面方案正确。
+- **分步推演**　400 课共有 2020 个教学画面。另有 [16 条服务路径和 163 步消息](architecture.md)、[6 组逐笔场景](replay.md) 和 [183 个中英术语](glossary.md)。
+- **动手实验**　269 种参数实验，另有可撤销、重做、改写历史的七个实验台，分别是 [订单簿](match_engine/05_outputs/04_workbench.html#lab)、[现货](spot/04_settlement/06_spot_desk.html#lab)、[仓位](perp/03_position/12_perp_desk.html#lab)、[强平](perp/06_liquidation/13_lab.html#lab)、[期权](options/09_design/03_desk.html#lab)、[交割](delivery/09_design/03_book.html#lab) 和 [故障](design/01_blueprint/07_incident.html#lab)。
+- **检验掌握程度**　每课两道有解析的自检题，另有 [129 道模块测验](review.html)。在 [毕业答辩](design/01_blueprint/10_defense.html#lab) 输入九项独立计算，得到针对错项的提示。接口、权责与故障设计按明细自评，网页不会替你判定书面方案正确。
 - **用反例改设计**　在 [方案验收台](design/acceptance.html) 自选 20 项规则，五组共 30 个独立案例会逐项给出实算值与手算预期。可退回上一次修改，导出整套验收记录。也有 [纸笔题目和手算依据](design/acceptance.md)。
-- **交付一套设计**　十节设计课中的文本框会汇成一份可导出的 Markdown 设计稿。也可以复制 [空白设计手册](design/workbook.md) 直接填写。学习进度和草稿使用当前浏览器本地存储，换浏览器、端口、文件地址或清理数据后可能无法继续。请及时导出重要草稿。
+- **交付综合设计**　除两份独立方案外，十节综合设计课中的文本框会汇成一份可导出的 Markdown 设计稿。也可以复制 [空白设计手册](design/workbook.md) 直接填写。学习进度和草稿使用当前浏览器本地存储，换浏览器、端口、文件地址或清理数据后可能无法继续。请及时导出重要草稿。
 
 ## 跨设备继续学习
 
@@ -43,7 +59,7 @@
 
 - **目录版**　保留目录层次，在浏览器中打开 [index.html](index.html)。阅读、动画、实验和课内高亮片段均使用本地文件。直接打开静态页时，项目源码的整文件链接指向 GitHub 对应版本。如需完全离线查看整份源码，请用下面的本地服务或单文件版。若浏览器阻止本地脚本，仍可直接阅读 Markdown。
 - **本地服务**　在仓库根目录或解压后的 `trading-course` 根目录运行下面的命令，按终端显示的地址进入。需要 Node.js 18 或更新版本，无需安装 npm 依赖。默认只监听 `127.0.0.1`，起始端口 4173。加 `--port 5000` 可更换端口。服务只读，支持按行查看引用的源码和讲义原文，按 Ctrl+C 停止。
-- **单文件版**　在支持 `DecompressionStream` 的新版浏览器打开 `trading-course.html` 或压缩包顶层的 `index.html`。206 个页面、配套脚本、字体、许可和所引用的 70 份 Rust 文件均已内嵌。可用 `?p=S4.3` 直接打开某课。若文件预览器禁用了脚本，下载后用浏览器打开，或使用目录版。
+- **单文件版**　在支持 `DecompressionStream` 的新版浏览器打开 `trading-course.html` 或压缩包顶层的 `index.html`。408 个页面、配套脚本、字体、许可和所引用的 109 份 Rust 文件均已内嵌。可用 `?p=O1.1`、`?p=C1.1` 直达首课，或用 `?p=expiry`、`?p=recovery` 进入联动实验。若文件预览器禁用了脚本，下载后用浏览器打开，或使用目录版。
 
 ```bash
 node docs/tutorial/server.mjs
@@ -51,7 +67,7 @@ node docs/tutorial/server.mjs
 
 ## 如何分辨原理、设计与当前实现
 
-示例的 X 和 Y 是教学单位。两个产品使用独立订单簿。未特别说明时假定零费用、整数数量和独立的初始快照。永续以线性、计价币抵押、单向净仓和逐仓为主。数字例题用可手算精度，网页模型只覆盖题目声明的情形。工程的定点精度、费用、版本与风险校验以实际输入和代码为准。成功走完模拟不能证明生产资金安全。
+示例的 X、Y、基金 Z 和 W 均为教学单位。各市场独立撮合，不能跨合约相互成交。未特别说明时假定零费用、整数数量和独立的初始快照。永续以线性、计价币抵押、单向净仓和逐仓为主。期权围绕欧式现金结算展开。交割采用项目的反向、币本位合约，到期结清差额，没有永续资金费。数字例题用可手算精度，网页模型只覆盖题目声明的情形。工程的定点精度、费用、版本与风险校验以实际输入和代码为准。成功走完模拟不能证明生产资金安全。
 
 本课依据 [Matchengine Raft 494d439c](https://github.com/HoShum/matchengine-raft/tree/494d439c2aa23b04467e55bb53f6ece86cd7482a)，参考 [swap_trade 的 tutorial 分支课程](https://github.com/HoShum/swap_trade/tree/b86b9cf6b9485db94418e169e403a5229191161f/docs/evm) 的案例首页、同名双版本、分步调试和源码导览。以下是**本版本特定条件下的观察**，适合在毕业设计后独立复核。
 
@@ -63,6 +79,10 @@ node docs/tutorial/server.mjs
 | [资金费中断](perp/90_source/19_sweep.md) | 已完成第一块时启动真实进程，尝试下一期被拒。测试补齐原期后再启动，才进入下一期 |
 | [两位用户同时触线](perp/90_source/23_decision.md) | 在相同仓位序号与价格版本下检查决定标识。重复原决定与提交另一用户决定可能得到不同结果 |
 | [损失分摊](perp/90_source/27_waterfall.md) | 在特定余额配置下，缺口 100 经三层补偿仍剩 20。先对账再判断处理是否完整 |
+| [期权未平仓量](options/90_source/22_interest.md) | 多三张和空三张，风险视图汇总为六。准入中的较大一侧为三。判断限额前要确认计算口径 |
+| [期权事件页](options/90_source/19_page.md) 与 [交割事件页](delivery/90_source/13_projection.md) | 同样是第二笔缺绑定，前者第一笔已经改变真实持仓，后者第一笔仅改变临时投影。重试前查成交身份和账户 |
+| [期权提前回购](options/90_source/26_deficit.md) 与 [到期兑付](options/90_source/30_receipts.md) | 给定卖方 900、保险 80、义务 1000 和费用 10，强制平仓另有 20 罚金，两个案例分别留下 50 和 30 缺口 |
+| [分端过账的进度边界](delivery/90_source/28_boundary.md) | 对账本直接提交不同页尾，两组最终进度同为 42，实际累计却分别是两张和四张。还要核对调用方按哪一步推进 |
 
 ## 维护与验证
 
@@ -77,10 +97,12 @@ node docs/tutorial/server.mjs
 | `npm run bundle -- /path/to/trading-course.html --zip` | 生成单文件和同名压缩包。请换成你的输出路径，只有压缩包需要 Python 3 |
 | `npm run test:browser` | 三种宽度遍历课页，操作演示、实验、走读、答题、导出。需要 Playwright 和 Chromium |
 | `npm run test:offline -- /path/to/trading-course.html` | 只在本机提供一个文件，检查浏览器能否完成跨页学习。可省略路径，在内存中生成测试副本 |
-| `npm run test:rust` | 复用当前 Cargo.lock，运行 12 个教学案例，包括真实订单簿、现货与永续状态变更 |
-| `npm run test:worker` | 追加真实资金费进程的第 13 个案例，使用临时目录、本机单节点与模拟价格输入 |
-| `npm run test:commands` | 逐条执行讲义中 86 条不同的 Cargo 测试命令，验证每个筛选条件确实命中通过的测试 |
+| `npm run test:rust` | 复用当前 Cargo.lock，运行 40 个教学案例，覆盖引擎、现货、永续、期权和交割 |
+| `npm run test:options` | 单独运行 15 个期权案例，含六月看跌链和九月答辩的真实账本核算 |
+| `npm run test:delivery` | 单独运行 13 个交割案例，含停盘撤余和两批结算中断后恢复 |
+| `npm run test:worker` | 追加真实资金费进程的第 41 个案例，使用临时目录、本机单节点与模拟价格输入 |
+| `npm run test:commands` | 逐条执行讲义中 179 条不同的 Cargo 测试命令，验证每个筛选条件确实命中通过的测试 |
 
 浏览器检查可用 `CHROMIUM_PATH` 指定浏览器路径，默认尝试 `/usr/bin/chromium` 或 Playwright 自带的 Chromium。普通阅读、构建和 Node 单元测试不依赖 Playwright。Rust 用例与网页演示各自独立，测试命令由读者在本机运行，网页无法调用系统命令。
 
-编辑单课时，修改同名讲义中 `<!-- course navigation -->` 之前的正文。动画数据来自 `<!-- scene … -->` 后的五列表格，实验名写在 `<!-- lab … -->` 中。更新 `course.mjs` 的模块与双向关联，原理图在 `maps.mjs` 中绘制。辅助页的内容分别在 `routes.mjs`、`terms.mjs`、`review.mjs`、`replay.md` 与 `assets/studio.js`、`assets/policies.js`。改动源码版本时，逐个核对行号、注释、控制流与测试断言，再更新版本号、重建页面和运行验证。
+编辑单课时，修改同名讲义中 `<!-- course navigation -->` 之前的正文。动画数据来自 `<!-- scene … -->` 后的五列表格，实验名写在 `<!-- lab … -->` 中。更新 `course.mjs` 的模块与双向关联，原理图在 `maps.mjs` 中绘制。辅助页的内容分别在 `routes.mjs`、`terms.mjs`、`review.mjs`、`replay.md` 与 `assets/studio.js`、`assets/policies.js`。期权和交割的独立模型在 `assets/options.js` 与 `assets/delivery.js`，动画在 `assets/expiry-scenes.js`。两个联动实验分别在 `assets/expiry.js` 和 `assets/recovery.js`，后者还生成纸笔复盘。改动源码版本时，逐个核对行号、注释、控制流与测试断言，再更新版本号、重建页面和运行验证。

@@ -86,7 +86,7 @@
     }).observe(body,{attributes:true,attributeFilter:['href'],childList:true,subtree:true})
     // All cross-page links were rewritten before rendering. Open dynamic targets only after scripts.
     const id=decodeURIComponent(location.hash.slice(1))
-    if(id&&!/^(?:path-|case-|check-|stop-|plan-)/.test(id)){
+    if(id&&!/^(?:path-|case-|fault-|check-|stop-|plan-)/.test(id)){
       const target=document.getElementById(id)
       if(target)requestAnimationFrame(()=>target.scrollIntoView({block:'start',behavior:'instant'}))
     }

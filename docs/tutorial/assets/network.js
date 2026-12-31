@@ -34,9 +34,15 @@
       const a=positions[from],b=positions[to]
       if(!a||!b)return ''
       const dx=b.x-a.x,dy=b.y-a.y
-      if(cols===3&&Math.abs(dx)>map.clientWidth*.52&&Math.abs(dy)<2){
-        const y=a.y+a.ry+18
-        return 'M'+a.x+','+(a.y+a.ry)+' V'+y+' H'+b.x+' V'+(b.y+b.ry+3)
+      // Skip the middle column through the row gap. A diagonal between the
+      // outer columns can otherwise disappear behind an unrelated account.
+      if(cols===3&&Math.abs(dx)>map.clientWidth*.52){
+        const across=Math.abs(dy)>=2
+        const dir=across?Math.sign(dy):1
+        const edge=a.y+dir*a.ry
+        const dest=b.y+(across?-dir:1)*(b.ry+3)
+        const y=across?(edge+dest)/2-dir*3:edge+18
+        return 'M'+a.x+','+edge+' V'+y+' H'+b.x+' V'+dest
       }
       const dx1=dx/(Math.hypot(dx,dy)||1),dy1=dy/(Math.hypot(dx,dy)||1)
       const margin=o=>Math.min((o.rx+1)/(Math.abs(dx1)||.0001),(o.ry+1)/(Math.abs(dy1)||.0001))

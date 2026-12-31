@@ -1081,6 +1081,706 @@ window.courseTerms = [
   "title": "保险只剩 30，剩余的 70 由谁承担？"
  },
  {
+  "group": "期权、权利与现金流",
+  "name": "期权",
+  "alias": "Option contract · 选择权",
+  "meaning": "买方付一笔权利金，取得按条款享有有利差额的权利。卖方收钱并承担对应义务。",
+  "example": "今天花 400 买到看涨权，可能到期收 1000，也可能收零。Rust 的 Option 还可以表示可选值。",
+  "lesson": "O1.1",
+  "href": "options/01_rights/01_ticket.html",
+  "title": "屏幕写着 4 美元，买一张却花掉 400？"
+ },
+ {
+  "group": "期权、权利与现金流",
+  "name": "标的",
+  "alias": "Underlying · 基础标的",
+  "meaning": "一份合约约定参照的资产、指数或其他价格对象。",
+  "example": "期权报价 4，基金 Z 报价 100。行权时要看的是 Z 在约定时刻的价格。",
+  "lesson": "O1.1",
+  "href": "options/01_rights/01_ticket.html",
+  "title": "屏幕写着 4 美元，买一张却花掉 400？"
+ },
+ {
+  "group": "期权、权利与现金流",
+  "name": "行权价",
+  "alias": "Strike · Strike price · 执行价 · K",
+  "meaning": "合约写定的比较基准。到期把标的结算价和它放在同一单位下比较。",
+  "example": "行权价 100，结算价 110，看涨每份有 10 的正差额，不代表买方净赚 10。",
+  "lesson": "O1.2",
+  "href": "options/01_rights/02_call.html",
+  "title": "看涨期权到期时，谁把 1,000 美元付给小林？"
+ },
+ {
+  "group": "期权、权利与现金流",
+  "name": "合约乘数",
+  "alias": "Contract multiplier · 每张份数",
+  "meaning": "把按份计算的期权价格或行权差额换算成一张合约金额的系数。",
+  "example": "每份 4，一张 100 份，买两张花 800，另计费用。",
+  "lesson": "O1.1",
+  "href": "options/01_rights/01_ticket.html",
+  "title": "屏幕写着 4 美元，买一张却花掉 400？"
+ },
+ {
+  "group": "期权、权利与现金流",
+  "name": "权利金",
+  "alias": "Premium · 期权费",
+  "meaning": "买方取得期权付的成交价款。卖方收下它后仍须为未来的赔付准备资金。",
+  "example": "每份收入 4，后来买回付 6。卖方每份现金净流出 2，不能再从钱包扣一次这笔亏损。",
+  "lesson": "O6.4",
+  "href": "options/06_positions/04_reduce.html",
+  "title": "空三张买回一张，为什么有 200 的利润却没再收到 200？"
+ },
+ {
+  "group": "期权、权利与现金流",
+  "name": "看涨期权",
+  "alias": "Call · 认购",
+  "meaning": "到期标的高于行权价时，持有人享有超出部分。低于或等于时，差额为零。",
+  "example": "到期 108，行权 100，乘数 10，买方收 80，尚未扣费用与开仓成本。",
+  "lesson": "O1.2",
+  "href": "options/01_rights/02_call.html",
+  "title": "看涨期权到期时，谁把 1,000 美元付给小林？"
+ },
+ {
+  "group": "期权、权利与现金流",
+  "name": "看跌期权",
+  "alias": "Put · 认沽",
+  "meaning": "到期标的低于行权价时，持有人享有不足部分。可用来抵消部分下跌风险。",
+  "example": "行权 100，结算 85，乘数 10，买方收 150。卖出开仓的一侧承担这笔支付。",
+  "lesson": "O1.3",
+  "href": "options/01_rights/03_put.html",
+  "title": "担心价格下跌，为什么下的也是买单？"
+ },
+ {
+  "group": "期权、权利与现金流",
+  "name": "期权买方与卖方",
+  "alias": "Holder · Writer · 权利方 · 义务方",
+  "meaning": "从空仓开始，买入得到权利，卖出承担义务。卖出已有的多仓也可能只是平仓。",
+  "example": "卖一张看跌开仓的人担心标的下跌。先读持仓方向，再读权利类型。",
+  "lesson": "O1.4",
+  "href": "options/01_rights/04_roles.html",
+  "title": "卖出看跌就一定希望它跌吗？"
+ },
+ {
+  "group": "期权、权利与现金流",
+  "name": "欧式行权",
+  "alias": "European exercise",
+  "meaning": "行权时点由到期条款限定。到期前若仍能交易，可以通过反向成交结束持仓。",
+  "example": "昨天买入一张，今天卖出同一张合约并确认已平。到期就没有这张权利的应收款。",
+  "lesson": "O1.8",
+  "href": "options/01_rights/08_exit.html",
+  "title": "欧式期权不能提前行权，那能不能明天就卖掉？"
+ },
+ {
+  "group": "期权、权利与现金流",
+  "name": "现金结算",
+  "alias": "Cash settlement · 差额结算",
+  "meaning": "按条款把正差额换成结算资产记账，无需交接被参考的资产。",
+  "example": "一张 100 份的看涨有每份 10 美元的有利差额，本课给买方记 1000 美元毛额。",
+  "lesson": "O8.5",
+  "href": "options/08_expiry/05_receipt.html",
+  "title": "每份差额 10，买方到账 990，卖方却付了 1010？"
+ },
+ {
+  "group": "期权、权利与现金流",
+  "name": "实值、平值与虚值",
+  "alias": "Moneyness · ITM · ATM · OTM",
+  "meaning": "在本课按标的与行权价的位置分类。有正差额叫实值，刚好相等叫平值，处在另一侧叫虚值。",
+  "example": "标的 102，行权价 100，看涨实值、看跌虚值。把买价从 4 改成 1 不改变分类。",
+  "lesson": "O1.5",
+  "href": "options/01_rights/05_in_money.html",
+  "title": "已经「实值」了，为什么我的钱包还在亏？"
+ },
+ {
+  "group": "期权、权利与现金流",
+  "name": "内在价值",
+  "alias": "Intrinsic value",
+  "meaning": "立刻按当前标的价套用到期规则，每份可得到的非负差额。",
+  "example": "标的 95 时，行权价 100 的看跌内在价值是 5。欧式期权今天未必能行权。",
+  "lesson": "O1.5",
+  "href": "options/01_rights/05_in_money.html",
+  "title": "已经「实值」了，为什么我的钱包还在亏？"
+ },
+ {
+  "group": "期权、权利与现金流",
+  "name": "到期保本点",
+  "alias": "Break-even · 盈亏平衡点",
+  "meaning": "让整笔到期收入刚好覆盖权利金和所计费用的标的价格。",
+  "example": "行权 100，买入每份 4，无费。看涨要到 104，看跌要到 96。",
+  "lesson": "O1.6",
+  "href": "options/01_rights/06_break_even.html",
+  "title": "104 这个保本点是怎么算出来的？"
+ },
+ {
+  "group": "期权、权利与现金流",
+  "name": "期权链",
+  "alias": "Option chain",
+  "meaning": "按标的、到期、行权价、权利类型组织的一组独立期权，方便看报价和比较。",
+  "example": "三月和四月的 100 看涨会占据不同位置。它们分属不同的撮合目标。",
+  "lesson": "O1.7",
+  "href": "options/01_rights/07_chain.html",
+  "title": "同样写着 Z、100、4，为什么不能互相成交？"
+ },
+ {
+  "group": "期权、权利与现金流",
+  "name": "未平仓量口径",
+  "alias": "Open interest · OI · 合约风险视图",
+  "meaning": "读未平仓规模前要分清统计了哪一边、来自哪个接口，以及有没有算入本次申请。",
+  "example": "多三、空三。期权风险汇总为六，限额分支加一张新卖单后的较大单边为四，外部行情又有独立字段。",
+  "lesson": "R4.22",
+  "href": "options/90_source/22_interest.html",
+  "title": "同一份合约的未平仓量，为什么源码里真的能读到三个数字？"
+ },
+ {
+  "group": "期权估值与风险",
+  "name": "时间价值",
+  "alias": "Time value · 外在价值",
+  "meaning": "用期权价格减去当前内在价值得到的差额。还要考虑剩余时间、波动和利率。",
+  "example": "零利率、平值时内在为零。若期权仍值 7.97，这 7.97 全部来自当前正差额以外的价值。",
+  "lesson": "O2.1",
+  "href": "options/02_value/01_time.html",
+  "title": "今天行权差额是零，为什么有人肯付 7.97？"
+ },
+ {
+  "group": "期权估值与风险",
+  "name": "复制组合",
+  "alias": "Replication · 对冲组合",
+  "meaning": "选择标的和借贷的数量，使组合在假定的每个结局中都能付出期权所需现金。",
+  "example": "只有涨到 120 或跌到 80 两种结局时，半份标的再减固定 40，结果分别为 20 和零。",
+  "lesson": "O2.2",
+  "href": "options/02_value/02_replication.html",
+  "title": "只剩涨到 120 或跌到 80 两个结局，这张票今天值多少？"
+ },
+ {
+  "group": "期权估值与风险",
+  "name": "布莱克–斯科尔斯模型",
+  "alias": "Black–Scholes · BS · BSM",
+  "meaning": "把标的、行权价、期限、波动和利率等假设换成一份欧式期权的理论估值。",
+  "example": "标的与行权价都为 100，一年期、无分红、年化波动 20%、利率 5%，看涨约 10.45。",
+  "lesson": "O2.3",
+  "href": "options/02_value/03_bs.html",
+  "title": "布莱克–斯科尔斯公式里的 10.45 是怎样拼出来的？"
+ },
+ {
+  "group": "期权估值与风险",
+  "name": "折现",
+  "alias": "Discounting · 现值",
+  "meaning": "把未来才发生的一笔确定收付按利率和时间折回今天的可比金额。",
+  "example": "按连续年利率 5% 计算，一年后的 100 今天约值 95.12。估值时各部分要放在相同时点。",
+  "lesson": "O2.3",
+  "href": "options/02_value/03_bs.html",
+  "title": "布莱克–斯科尔斯公式里的 10.45 是怎样拼出来的？"
+ },
+ {
+  "group": "期权估值与风险",
+  "name": "年化波动率",
+  "alias": "Volatility · σ · 标准差",
+  "meaning": "描述模型中收益波动的幅度，按一年刻度表达。单靠它不能判断涨跌方向。",
+  "example": "模型输入 0.20 表示年化 20%。在简单扩散假设下，四分之一年的对应波动尺度约为 10%。",
+  "lesson": "O2.4",
+  "href": "options/02_value/04_iv.html",
+  "title": "市场只给一个报价，屏幕上的 20% 是怎么倒推的？"
+ },
+ {
+  "group": "期权估值与风险",
+  "name": "隐含波动率",
+  "alias": "Implied volatility · IV",
+  "meaning": "固定模型和其他输入，反过来找能让模型价接近观测权利金的波动率。",
+  "example": "反推值停在 500% 时还要回代验算。算法可能已经走到可搜索区间的上端。",
+  "lesson": "R4.5",
+  "href": "options/90_source/05_iv.html",
+  "title": "隐含波动率返回了 500%，为什么还要把价格重新算一遍？"
+ },
+ {
+  "group": "期权估值与风险",
+  "name": "二分查找",
+  "alias": "Bisection · 反解",
+  "meaning": "已知答案夹在两头，每次试中间值，再按结果缩小范围。",
+  "example": "试 25% 算出的期权太贵，若这段里模型价随波动增加，就把搜索上界降到 25%。",
+  "lesson": "O2.4",
+  "href": "options/02_value/04_iv.html",
+  "title": "市场只给一个报价，屏幕上的 20% 是怎么倒推的？"
+ },
+ {
+  "group": "期权估值与风险",
+  "name": "希腊字母",
+  "alias": "Greeks · 敏感度",
+  "meaning": "在其他输入暂时固定时，用一组数描述局部估值怎样随某个输入变化。",
+  "example": "先问每份还是每张，再问时间、利率和波动变化的单位。大变动时要重算。",
+  "lesson": "O2.5",
+  "href": "options/02_value/05_delta.html",
+  "title": "基金涨 1 美元，为什么这张期权只涨了约 65 美元？"
+ },
+ {
+  "group": "期权估值与风险",
+  "name": "德尔塔",
+  "alias": "Delta · Δ · 价格敏感度",
+  "meaning": "标的价格变动很小时，期权价格随之变化的局部斜率。",
+  "example": "每份看涨的 Delta 为 0.6，标的小涨 0.1，估值约涨 0.06。卖方敞口符号相反。",
+  "lesson": "O2.5",
+  "href": "options/02_value/05_delta.html",
+  "title": "基金涨 1 美元，为什么这张期权只涨了约 65 美元？"
+ },
+ {
+  "group": "期权估值与风险",
+  "name": "伽马",
+  "alias": "Gamma · Γ · 曲率",
+  "meaning": "标的每变化一个小单位，Delta 大致会改变多少。",
+  "example": "若 Gamma 为 0.02，标的小涨 0.5，Delta 约增加 0.01。接近平值且接近到期时变化可能很快。",
+  "lesson": "O2.6",
+  "href": "options/02_value/06_gamma.html",
+  "title": "平值附近，为什么快到期的一张票更容易突然变脸？"
+ },
+ {
+  "group": "期权估值与风险",
+  "name": "维加",
+  "alias": "Vega · 波动率敏感度",
+  "meaning": "波动率小幅提高时，期权价格的局部变化率。注意函数对一个完整单位还是一个百分点报价。",
+  "example": "本课若每份 Vega 为 40，波动率从 20% 到 21%，每份估值一阶约增 0.4。",
+  "lesson": "O2.7",
+  "href": "options/02_value/07_vega.html",
+  "title": "标的一分钱没动，为什么这张券贵了 37.57 美元？"
+ },
+ {
+  "group": "期权估值与风险",
+  "name": "西塔",
+  "alias": "Theta · Θ · 时间敏感度",
+  "meaning": "其他输入固定时，日历向前走会怎样改变估值。",
+  "example": "若按年给出 −3.65，则一天的一阶时间项约为每份 −0.01。到期前最后一天宜直接重算。",
+  "lesson": "O2.8",
+  "href": "options/02_value/08_theta_rho.html",
+  "title": "过一天和加一个百分点，为什么要用两种刻度？"
+ },
+ {
+  "group": "期权估值与风险",
+  "name": "利率敏感度",
+  "alias": "Rho · ρ",
+  "meaning": "其他输入固定时，估值随利率小幅移动的局部变化率。",
+  "example": "利率从 5% 到 6% 是增加 0.01。按一个完整单位返回的 Rho 要乘 0.01。",
+  "lesson": "O2.8",
+  "href": "options/02_value/08_theta_rho.html",
+  "title": "过一天和加一个百分点，为什么要用两种刻度？"
+ },
+ {
+  "group": "期权估值与风险",
+  "name": "波动率曲面",
+  "alias": "Volatility surface · Smile · 微笑 · 期限结构",
+  "meaning": "把各份合约的隐含波动率按行权价和到期时间摆成点阵。",
+  "example": "同一到期的三个点 26%、20%、24% 呈两侧较高的形状。查看每个点时要能找到原始报价。",
+  "lesson": "O3.5",
+  "href": "options/03_pricer/05_surface.html",
+  "title": "波动率微笑是一条线，还是一把分散的点？"
+ },
+ {
+  "group": "期权估值与风险",
+  "name": "报价有效路数",
+  "alias": "Source quorum · 最低来源数",
+  "meaning": "先按时间、价格和离群规则筛数据，再数还剩多少个可用来源。",
+  "example": "收到了三家，不等于三家全能作证。剔除一条异常值后，最低要求三路的计算仍要停止。",
+  "lesson": "O3.3",
+  "href": "options/03_pricer/03_quorum.html",
+  "title": "三家给出 100、101、160，标的到底取多少？"
+ },
+ {
+  "group": "期权估值与风险",
+  "name": "跳价确认",
+  "alias": "Jump guard · 候选价",
+  "meaning": "与上次接受价差太远时暂存新候选，等下一次足够接近的观察来确认。",
+  "example": "从 100 突然到 120 被拦住。如果下一次是 120.6，允许偏离为 1%，就可能确认新水平。",
+  "lesson": "O3.4",
+  "href": "options/03_pricer/04_jump.html",
+  "title": "真的涨了两成，为什么第一笔好行情会被拦住？"
+ },
+ {
+  "group": "期权估值与风险",
+  "name": "压力损失",
+  "alias": "Stress loss · 情景重估",
+  "meaning": "把同一仓位放进多组假设，计算卖方回购成本可能增加多少，再取其中最大的非负值。",
+  "example": "从每份约 7.9656 变成 25.4406，乘数 100，额外负担约 1747.50。情景之外仍可能更坏。",
+  "lesson": "O3.6",
+  "href": "options/03_pricer/06_stress.html",
+  "title": "卖方要准备多少钱，为什么先试二十种未来？"
+ },
+ {
+  "group": "期权估值与风险",
+  "name": "风险检查点",
+  "alias": "Risk checkpoint · 风险版本 · epoch",
+  "meaning": "把价格、风险参数和证据按版本写进账本，让复制节点使用同一份输入。",
+  "example": "第八版已写入还要确认目标合约行存在且时间有效。版本号本身不能代替价格。",
+  "lesson": "O3.7",
+  "href": "options/03_pricer/07_checkpoint.html",
+  "title": "怎样让三台账本在不同时间都读到同一份风险表？"
+ },
+ {
+  "group": "期权估值与风险",
+  "name": "买方全额支付",
+  "alias": "Long premium reserve · 权利金预留",
+  "meaning": "普通期权买入先准备最坏成交价款和所需费用，之后按真实执行结账。",
+  "example": "每份限价 4，一张 100 份，费用 1%。预留 404，若按 3.8 成交并采用相同费率，则花 383.80。",
+  "lesson": "O4.2",
+  "href": "options/04_margin/02_buyer.html",
+  "title": "买方已经全额支付，为什么下单时仍差 4 美元？"
+ },
+ {
+  "group": "期权估值与风险",
+  "name": "卖方保证金底线",
+  "alias": "Short margin · 压力、比例与杠杆",
+  "meaning": "比较多个候选下限后再按策略系数和金额精度计算卖方所需抵押。",
+  "example": "每张压力 1747.5、比例项 1000、杠杆项 2000。初始按最大项乘 1.1，得到 2200。",
+  "lesson": "O4.4",
+  "href": "options/04_margin/04_floors.html",
+  "title": "压力损失 1747.50，初始保证金怎么会是 2200？"
+ },
+ {
+  "group": "期权估值与风险",
+  "name": "自由保证金",
+  "alias": "Free margin · 可用风险余量",
+  "meaning": "在本课期权风险视图里，权益超过本轮初始保证金要求的部分。",
+  "example": "可用 500、实押 2200、浮亏 400。权益 2300，若要求 2200，自由保证金为 100。",
+  "lesson": "O7.1",
+  "href": "options/07_risk/01_equity.html",
+  "title": "卖方钱包里有 500，风控为什么说权益还有 2300？"
+ },
+ {
+  "group": "期权估值与风险",
+  "name": "健康度",
+  "alias": "Health ratio · 保证金覆盖比",
+  "meaning": "维持要求为正时，用纳入计算的权益除以维持要求。不同产品纳入的余额范围可能不同。",
+  "example": "权益 1250、维持 1000，健康度 1.25。判断触线还要看具体阈值和等号归属。",
+  "lesson": "O7.2",
+  "href": "options/07_risk/02_thresholds.html",
+  "title": "健康度从 1.26 降到 1.25，再到 1，系统会做什么？"
+ },
+ {
+  "group": "期权估值与风险",
+  "name": "强制回购",
+  "alias": "Risk close · 卖方平仓",
+  "meaning": "期权空仓风险过高时，按项目规则撤掉相关订单并复核，用处置价算结束义务的成本。",
+  "example": "一张 100 份，处置价每份 10，回购需 1000。还须查手续费、罚金、保险和残余欠款。",
+  "lesson": "O7.7",
+  "href": "options/07_risk/07_execute.html",
+  "title": "谁来决定强平买回价，为什么不能直接抄最后成交？"
+ },
+ {
+  "group": "币本位交割与反向盈亏",
+  "name": "交割合约",
+  "alias": "Delivery futures · 到期合约",
+  "meaning": "有指定期限的合约。到期还没平掉的仓位要按约定价格统一结算。",
+  "example": "六月合约与九月合约有不同身份。本项目用币结算差额，不会把十张订单直接变成十枚币。",
+  "lesson": "C1.1",
+  "href": "delivery/01_contract/01_receipt.html",
+  "title": "买了十张比特币交割合约，到期会收到十枚币吗？"
+ },
+ {
+  "group": "币本位交割与反向盈亏",
+  "name": "币本位",
+  "alias": "Coin-margined · 基础币抵押",
+  "meaning": "用基础币作保证金并记收付。要把美元报价和实际变化的币余额分栏写。",
+  "example": "报价 20000 美元每枚，抵押 0.01 BTC。价格涨跌时，这笔抵押的美元价值也在变。",
+  "lesson": "C1.3",
+  "href": "delivery/01_contract/03_margin.html",
+  "title": "钱包 0.05 枚，开完仓只剩 0.04 可用，少掉的币在哪里？"
+ },
+ {
+  "group": "币本位交割与反向盈亏",
+  "name": "反向合约",
+  "alias": "Inverse · 反向期货",
+  "meaning": "每张固定一笔计价货币面值，折成基础币的数量会随价格反向变化。",
+  "example": "同一千美元，价格 20000 时值 0.05 BTC，涨到 25000 时只需 0.04 BTC。",
+  "lesson": "C2.1",
+  "href": "delivery/02_inverse/01_inverse.html",
+  "title": "为什么币价翻一倍，合约代表的币量就少一半？"
+ },
+ {
+  "group": "币本位交割与反向盈亏",
+  "name": "每张面值",
+  "alias": "Face value · Contract size · 合约面额",
+  "meaning": "一张交割合约约定代表的美元金额。和用户下几张、市场报多少分开填写。",
+  "example": "八张、每张 50 美元，总面值就是 400 美元。要除以每枚价格后才得到币名义量。",
+  "lesson": "C1.2",
+  "href": "delivery/01_contract/02_units.html",
+  "title": "屏幕上同时写着 20000、100 和 10，哪个数能直接相乘？"
+ },
+ {
+  "group": "币本位交割与反向盈亏",
+  "name": "交割月份",
+  "alias": "Maturity · 当季 · 次季 · 到期月",
+  "meaning": "指定合约在哪一期结束。显示标签会滚动，已建仓合约的身份仍然固定。",
+  "example": "当季切换到九月时，原六月仓位仍按原合约处理。移仓需要另做交易。",
+  "lesson": "C1.4",
+  "href": "delivery/01_contract/04_month.html",
+  "title": "「当季」过三个月就变了，我的仓位会跟着改月份吗？"
+ },
+ {
+  "group": "币本位交割与反向盈亏",
+  "name": "升水与贴水",
+  "alias": "Premium · Discount · 期货基差",
+  "meaning": "按本课取合约价格减现货价格。大于零叫升水，小于零叫贴水。",
+  "example": "六月合约 20200，现货 20000，升水 200。它与期权权利金同有英文 premium，业务含义不同。",
+  "lesson": "C1.6",
+  "href": "delivery/01_contract/06_basis.html",
+  "title": "现货 20000，六月合约 20200，贵出的 200 是手续费吗？"
+ },
+ {
+  "group": "币本位交割与反向盈亏",
+  "name": "倒数报价",
+  "alias": "Reciprocal · 1/P",
+  "meaning": "把每一枚币值多少美元，倒过来读成每一美元能换多少枚币。",
+  "example": "若 1 BTC 值 20000 美元，1 美元对应 0.00005 BTC。一千美元对应 0.05 BTC。",
+  "lesson": "C2.1",
+  "href": "delivery/02_inverse/01_inverse.html",
+  "title": "为什么币价翻一倍，合约代表的币量就少一半？"
+ },
+ {
+  "group": "币本位交割与反向盈亏",
+  "name": "反向损益",
+  "alias": "Inverse PnL · 币盈亏",
+  "meaning": "多头按固定面值乘入场倒数减退出倒数后的差计算，空头取反。",
+  "example": "一千美元面额，从 20000 到 25000，多头得到 0.05 − 0.04 = 0.01 BTC，未扣费。",
+  "lesson": "C2.2",
+  "href": "delivery/02_inverse/02_pnl.html",
+  "title": "把两个倒数相减，怎样得到多头和空头的盈亏？"
+ },
+ {
+  "group": "币本位交割与反向盈亏",
+  "name": "套期保值",
+  "alias": "Hedge · 对冲",
+  "meaning": "在另一笔头寸上制造相反的风险，用来降低组合对特定变化的敏感程度。",
+  "example": "现有 0.05 BTC，按 20000 做空一千美元面值。忽略费用、强平与基差时，可比较不同终价下的合计美元价值。",
+  "lesson": "C2.4",
+  "href": "delivery/02_inverse/04_hedge.html",
+  "title": "手里有 0.05 枚币，怎样用十张空仓理解套期保值？"
+ },
+ {
+  "group": "币本位交割与反向盈亏",
+  "name": "调和均价",
+  "alias": "Harmonic mean · 反向入场均价",
+  "meaning": "同向加仓时，将各笔面值相加，再除以各笔入场币名义量之和。",
+  "example": "各买十张，价格分别 20000 和 30000。按等面值合并的入场价为 24000。",
+  "lesson": "C2.5",
+  "href": "delivery/02_inverse/05_harmonic.html",
+  "title": "同样十张，先在两万买，再在三万买，为什么均价是 24000？"
+ },
+ {
+  "group": "币本位交割与反向盈亏",
+  "name": "聪",
+  "alias": "Satoshi · sat · sats",
+  "meaning": "一亿分之一枚 BTC。交割实验中部分金额按整聪向上取整，损益计算还能有更小尾数。",
+  "example": "0.000025 BTC 是 2500 聪。两项分别向上取整的结果可能大于先合并再取整。",
+  "lesson": "C3.2",
+  "href": "delivery/03_margin/02_satoshi.html",
+  "title": "为什么保证金只差一个聪，也必须向上补齐？"
+ },
+ {
+  "group": "币本位交割与反向盈亏",
+  "name": "截断",
+  "alias": "Truncation · 尾差",
+  "meaning": "整数表示的小数做乘除时，超出可保留位数的部分会被丢下。截断发生在第几步会改变最终末位。",
+  "example": "先算两个倒数再减，与先求差再除以价格乘积，实数结果相同，定点结果仍可能相差几个最小单位。",
+  "lesson": "C2.8",
+  "href": "delivery/02_inverse/08_precision.html",
+  "title": "数学上相等的两个式子，为什么末尾差了 30 个最小单位？"
+ },
+ {
+  "group": "币本位交割与反向盈亏",
+  "name": "维持扣减额",
+  "alias": "Maintenance deduction · 档位扣减",
+  "meaning": "按选定档位从维持要求的比例部分扣去的固定币金额，会改变维持门槛。",
+  "example": "0.05 BTC 按 2% 得 0.001，再扣 0.0005，要求为 0.0005。这个过程没有转钱。",
+  "lesson": "C3.5",
+  "href": "delivery/03_margin/05_maintenance.html",
+  "title": "维持保证金为什么还要减去一笔固定金额？"
+ },
+ {
+  "group": "币本位交割与反向盈亏",
+  "name": "费用预留",
+  "alias": "Fee reserve · 手续费缓冲",
+  "meaning": "订单尚未成交时为可能发生的费用提前留出的金额。待真实角色和成交价明确后再核算。",
+  "example": "交割挂单费为负一个基点、吃单费五个基点，本例先按五个准备。真正作为挂单方成交时费用为零。",
+  "lesson": "C3.6",
+  "href": "delivery/03_margin/06_rates.html",
+  "title": "挂单费率写成负数，成交后会收到返佣吗？"
+ },
+ {
+  "group": "币本位交割与反向盈亏",
+  "name": "强平数量上限",
+  "alias": "Liquidation cap · 部分强平",
+  "meaning": "从恢复健康度的估算数量出发，再考虑单轮可处理量和其他订单已经占用的减仓容量。",
+  "example": "估算要减四张，若十张中已有八张预订退出，本次最多只能占用两张。",
+  "lesson": "R5.20",
+  "href": "delivery/90_source/20_size.html",
+  "title": "十张仓位算出要平四张，为什么真正提交的只剩两张？"
+ },
+ {
+  "group": "币本位交割与反向盈亏",
+  "name": "处置差额",
+  "alias": "Liquidation delta · 实际与入账损益",
+  "meaning": "真实平仓结果和用户处置结果之间需要由其他科目解释的差。核算时还要单列费用。",
+  "example": "实际亏了 0.0125 BTC，用户这一侧仅承担 0.01。零额外费时需追踪剩余 0.0025 从哪里来。",
+  "lesson": "C6.8",
+  "href": "delivery/06_liquidation/08_difference.html",
+  "title": "实际亏了 0.0125 BTC，用户这一侧只扣 0.01，剩下谁承担？"
+ },
+ {
+  "group": "停盘、统一结算与恢复",
+  "name": "最后交易时刻",
+  "alias": "Last trade · 交易截止",
+  "meaning": "合约允许交易的截止边界。进入只减仓、停止交易、合约到期和发钱可发生在不同时刻。",
+  "example": "期权示例第 85 分钟只许减仓，第 90 分钟停盘，第 100 分钟到期，结算还需再等。",
+  "lesson": "O8.1",
+  "href": "options/08_expiry/01_window.html",
+  "title": "说好第 90 分钟停止交易，为什么 85 分钟就不能新开仓？"
+ },
+ {
+  "group": "停盘、统一结算与恢复",
+  "name": "到期日",
+  "alias": "Expiration · Expiry · 履约日",
+  "meaning": "合约约定结束的日期或精确时刻。设计时要明确时区、单位以及谁来推进状态。",
+  "example": "交割例中到期第 1000 秒，最后交易第 980 秒，统一结算从第 1005 秒尝试。",
+  "lesson": "C7.1",
+  "href": "delivery/07_settlement/01_calendar.html",
+  "title": "最后交易、合约到期和统一结算为什么分成三个时刻？"
+ },
+ {
+  "group": "停盘、统一结算与恢复",
+  "name": "撤单宽限期",
+  "alias": "Cancel grace period · 尾单",
+  "meaning": "停盘后给普通撤单留出的等待时间，超时后可尝试用专门的到期路径处理剩余委托。",
+  "example": "若已等十五秒却换了机器，新进程的本地计时可能从头开始。重启后仍要查真实残单。",
+  "lesson": "R5.23",
+  "href": "delivery/90_source/23_halt.html",
+  "title": "停盘十五秒后机器重启，为什么又开始普通撤单？"
+ },
+ {
+  "group": "停盘、统一结算与恢复",
+  "name": "交割价",
+  "alias": "Settlement price · 结算价格",
+  "meaning": "用来给尚未平仓的双方算最后一次反向损益的统一价格。来源和时段要符合条款。",
+  "example": "交割价为 25000 时，两端都按这个价算币量。自己的入场价仍取各自仓位的成本。",
+  "lesson": "C7.3",
+  "href": "delivery/07_settlement/03_evidence.html",
+  "title": "没有足够的指数样本时，交割价从哪里来？"
+ },
+ {
+  "group": "停盘、统一结算与恢复",
+  "name": "采样窗口",
+  "alias": "Settlement window · 滑动窗口",
+  "meaning": "按时间界限保留一批行情样本，为交割提供价格和数量证据。",
+  "example": "第 3 秒插入新点，宽度两秒，下界第 1 秒仍算在内。每秒一个点时可能看到三个样本。",
+  "lesson": "C5.6",
+  "href": "delivery/05_mark/06_window.html",
+  "title": "两秒钟的窗口怎么会装着三笔每秒一次的样本？"
+ },
+ {
+  "group": "停盘、统一结算与恢复",
+  "name": "样本均价",
+  "alias": "Arithmetic mean · 等权采样",
+  "meaning": "每个合格样本占相同权重，先求和再除以有效个数。样本间隔不规则时，和按持续时间加权的结果会不同。",
+  "example": "19000 持续九秒，23000 持续一秒。若各取一笔，样本均价 21000，按时长算则为 19400。",
+  "lesson": "C5.7",
+  "href": "delivery/05_mark/07_mean.html",
+  "title": "只持续一秒的跳价，为什么可能影响一半的均价？"
+ },
+ {
+  "group": "停盘、统一结算与恢复",
+  "name": "静态备用价",
+  "alias": "Fallback price · 备用来源",
+  "meaning": "主取价路径不可用时，按预先配置和校验规则选用的备用价格。",
+  "example": "交割还没有锁价且主窗口样本不足时，检查是否有合格的备用来源。合同已有统一价格时应先沿用。",
+  "lesson": "C7.3",
+  "href": "delivery/07_settlement/03_evidence.html",
+  "title": "没有足够的指数样本时，交割价从哪里来？"
+ },
+ {
+  "group": "停盘、统一结算与恢复",
+  "name": "锁定结算条款",
+  "alias": "Settlement terms · 锁价",
+  "meaning": "首次确定一轮结算使用的有效价格与相关证据，后续批次沿用，不随行情再改。",
+  "example": "第一页按 110 结清一人，第二页计算时标的已到 111，仍须使用原轮次的 110。",
+  "lesson": "R4.29",
+  "href": "options/90_source/29_cursor.html",
+  "title": "期权第二页晚了一秒，为什么改时刻可以、改价格不行？"
+ },
+ {
+  "group": "停盘、统一结算与恢复",
+  "name": "分批结算",
+  "alias": "Settlement page · 分页处理",
+  "meaning": "把待结仓位按有界数量分成多次操作，每次检查已处理的记录和剩余责任。",
+  "example": "一页最多两人，五人至少三次。第二次响应丢失后，要先查已出收据，不能据此推断没算过。",
+  "lesson": "C7.5",
+  "href": "delivery/07_settlement/05_pages.html",
+  "title": "第一页处理完刚好断电，重启后会重复打款吗？"
+ },
+ {
+  "group": "停盘、统一结算与恢复",
+  "name": "结算收据",
+  "alias": "Settlement receipt · 交割记录",
+  "meaning": "某位用户在某份合约上的最终结账证明，用于核对数量、价格、损益、费用和未付部分。",
+  "example": "期权买方应收 1000，扣费 10，净收 990。是否已赚到钱还要再核对入场权利金。",
+  "lesson": "O8.5",
+  "href": "options/08_expiry/05_receipt.html",
+  "title": "每份差额 10，买方到账 990，卖方却付了 1010？"
+ },
+ {
+  "group": "停盘、统一结算与恢复",
+  "name": "结算缺口",
+  "alias": "Shortfall · 未覆盖额",
+  "meaning": "用户可动用的钱和允许使用的保险都不足时，仍未覆盖的价差、损失或费用。",
+  "example": "期权差额 1000、卖方费 10。用户出 900，保险出 80，收据短缺 30，其中有 10 是未收费用。",
+  "lesson": "O8.6",
+  "href": "options/08_expiry/06_deficit.html",
+  "title": "卖方只有 900，买方要等卖方补钱才收到差额吗？"
+ },
+ {
+  "group": "停盘、统一结算与恢复",
+  "name": "管理关闭",
+  "alias": "Admin close · 提前关闭",
+  "meaning": "按管理指令提前收尾合约的路径。仍要找到能被接受的价格，清理委托并结清责任。",
+  "example": "期权已有结算记录 110，后来请求写 113，沿既有记录处理。更换入口不能覆盖原条款。",
+  "lesson": "O8.7",
+  "href": "options/08_expiry/07_admin.html",
+  "title": "合约还没有到期，遇到必须提前关闭整条链的情况怎么办？"
+ },
+ {
+  "group": "停盘、统一结算与恢复",
+  "name": "摘牌",
+  "alias": "Delist · 下架",
+  "meaning": "确认合约收尾条件后停止其挂牌生命周期。还需要能查询过去的成交和结账证据。",
+  "example": "有结算记录、无仓位、无活跃委托后，仍需检查当前阶段和自动摘牌延时。",
+  "lesson": "O8.8",
+  "href": "options/08_expiry/08_delist.html",
+  "title": "仓位清空后，为什么还要留下一个「已结算」阶段？"
+ },
+ {
+  "group": "停盘、统一结算与恢复",
+  "name": "过账投影",
+  "alias": "Projection · 试算",
+  "meaning": "在正式修改前用临时结果模拟一批事件是否能连贯完成。是否采用这种做法要沿具体服务检查。",
+  "example": "交割同页第二笔缺少绑定，第一笔虽在投影算过，真实仓位仍为零。期权相似故障要另看 R4.19。",
+  "lesson": "R5.13",
+  "href": "delivery/90_source/13_projection.html",
+  "title": "整页含两笔成交，如何证明第二笔出错时第一笔还没有落账？"
+ },
+ {
+  "group": "停盘、统一结算与恢复",
+  "name": "本地过账边界",
+  "alias": "Posting cursor · 恢复起点",
+  "meaning": "这一账本单元有证据已处理到的位置，决定恢复时可以安全跳过哪些事件。",
+  "example": "本地只完成到 40，直接用外部传入的 42 起步，可能遗漏 41 的两张成交。",
+  "lesson": "C8.2",
+  "href": "delivery/08_operations/02_cursor.html",
+  "title": "两个单元的进度都到 42，为什么仍可能少记两张？"
+ },
+ {
+  "group": "停盘、统一结算与恢复",
+  "name": "读预算",
+  "alias": "Read budget · 加权限流",
+  "meaning": "用请求并发数、预估工作量和时间窗内消耗等条件限制查询压力。",
+  "example": "风险列表从 64 行改为 65 行，按本课规则从两个成本单位增至三个。",
+  "lesson": "C8.5",
+  "href": "delivery/08_operations/05_budget.html",
+  "title": "一次查一行和一次查四千行，能按相同成本限流吗？"
+ },
+ {
   "group": "读 Rust 与检验设计",
   "name": "定点数",
   "alias": "Fixed · Fixed point",

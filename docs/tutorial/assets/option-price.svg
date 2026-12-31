@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 630" width="760" height="630" role="img" aria-labelledby="title desc" font-family="Inter, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+<title id="title">把一张看涨分成两列现值</title><desc id="desc">标的 100，行权价 100。把一年后行权的支出折现，再分别乘权重。63.6831 减 53.2325 约为每份 10.4506。</desc>
+<defs><marker id="head0" markerWidth="5" markerHeight="5" refX="4.5" refY="2.5" orient="auto"><path d="M0 0L5 2.5L0 5Z" fill="#096744"/></marker><marker id="head1" markerWidth="5" markerHeight="5" refX="4.5" refY="2.5" orient="auto"><path d="M0 0L5 2.5L0 5Z" fill="#903914"/></marker></defs>
+<rect x="1" y="1" width="758" height="628" fill="#f5faf7" stroke="#cbdcd3" stroke-width="1.6" rx="17"/>
+<rect x="29" y="26" width="9" height="24" fill="#096744" stroke="#096744" stroke-width="1.6" rx="2"/>
+<text x="50" y="47" text-anchor="start" font-size="18" font-weight="650" fill="#096744">期权　/　模型估值</text>
+<text x="728" y="47" text-anchor="end" font-size="15" font-weight="650" fill="#096744" font-family="ui-monospace,monospace">MATCHENGINE RAFT</text>
+<text x="28" y="91" text-anchor="start" font-size="29" font-weight="720" fill="#142b24">把一张看涨分成两列现值</text>
+<text x="28" y="130" text-anchor="start" font-size="18" font-weight="500" fill="#42594f">还剩一年　·　利率 5%　·　年化波动率 20%　·　无分红</text>
+<rect x="28" y="158" width="310" height="92" fill="#d5e7ff" stroke="#142b24" stroke-width="1.6" rx="11"/>
+<text x="183" y="195" text-anchor="middle" font-size="22" font-weight="680" fill="#142b24">标的每份 100</text>
+<text x="183" y="228" text-anchor="middle" font-size="17" font-weight="550" fill="#42594f">无需扣分红</text>
+<rect x="422" y="158" width="310" height="92" fill="#ffe297" stroke="#142b24" stroke-width="1.6" rx="11"/>
+<text x="577" y="195" text-anchor="middle" font-size="22" font-weight="680" fill="#142b24">行权价 100</text>
+<text x="577" y="228" text-anchor="middle" font-size="17" font-weight="550" fill="#42594f">折回今天约 95.1229</text>
+<path d="M183 252V326" fill="none" stroke-linejoin="round" stroke-width="2.6" stroke="#096744" marker-end="url(#head0)" />
+<path d="M577 252V326" fill="none" stroke-linejoin="round" stroke-width="2.6" stroke="#903914" marker-end="url(#head1)" />
+<text x="196" y="295" text-anchor="start" font-size="18" font-weight="670" fill="#096744" font-family="ui-monospace,monospace">× 0.63683</text>
+<text x="591" y="295" text-anchor="start" font-size="18" font-weight="670" fill="#903914" font-family="ui-monospace,monospace">× 0.55962</text>
+<rect x="28" y="331" width="310" height="92" fill="#d5e7ff" stroke="#142b24" stroke-width="1.6" rx="11"/>
+<text x="183" y="368" text-anchor="middle" font-size="22" font-weight="680" fill="#142b24">约 63.6831</text>
+<text x="183" y="401" text-anchor="middle" font-size="17" font-weight="550" fill="#42594f">带权的标的价值</text>
+<rect x="422" y="331" width="310" height="92" fill="#ffe297" stroke="#142b24" stroke-width="1.6" rx="11"/>
+<text x="577" y="368" text-anchor="middle" font-size="22" font-weight="680" fill="#142b24">约 53.2325</text>
+<text x="577" y="401" text-anchor="middle" font-size="17" font-weight="550" fill="#42594f">带权的行权支出</text>
+<text x="380" y="393" text-anchor="middle" font-size="38" font-weight="700" fill="#142b24">−</text>
+<text x="380" y="455" text-anchor="middle" font-size="18" font-weight="600" fill="#42594f">两列相减，再乘每张份数</text>
+<rect x="28" y="475" width="704" height="70" fill="#bff4d9" stroke="#096744" stroke-width="1.6" rx="11"/>
+<text x="380" y="519" text-anchor="middle" font-size="22" font-weight="700" fill="#096744">每份约 10.4506　×　100 份　≈　每张 1045.06 美元</text>
+<path d="M28 571L732 571" fill="none" stroke-width="1.6" stroke="#cbdcd3"/>
+<text x="32" y="607" text-anchor="start" font-size="17" font-weight="550" fill="#42594f">权重由不同的模型输入组合给出。图中只展示近似值，计算时保留完整精度。</text>
+</svg>

@@ -30,7 +30,7 @@ licensed-institution technology evaluation.**
 
 <sub>[中文 README](./README_CN.md)</sub>
 
-**[Interactive course in Chinese](docs/tutorial/README.md)** · Follow a limit order through matching, spot settlement and perpetual risk, then [walk the Rust code](docs/tutorial/source/README.md).
+**[Interactive course in Chinese](docs/tutorial/README.md)** · Learn matching, spot settlement, perpetual risk, [options](docs/tutorial/options/README.md) and [inverse delivery futures](docs/tutorial/delivery/README.md) through interactive examples, then [walk the Rust code](docs/tutorial/source/README.md).
 
 Matchengine Raft is a **general-purpose matching, ledger and clearing infrastructure project**
 written in Rust. It provides a deterministic price-time matching engine, replicated ledgers and

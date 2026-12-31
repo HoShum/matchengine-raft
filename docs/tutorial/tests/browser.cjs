@@ -74,11 +74,24 @@ async function scan(page,base,lessons){
       valid()
       for(const control of all('.field button,.field input')){
         if(control.type==='range'){
+          const editor=control.closest('.field').querySelector('input[type=number]')
+          check(editor.validity.valid&&editor.valueAsNumber===control.valueAsNumber,'mismatched default '+control.name)
           for(const v of [control.min,control.max]){
             control.value=v
             control.dispatchEvent(new Event('input'))
+            check(editor.valueAsNumber===control.valueAsNumber,'editor is stale '+control.name)
             valid()
           }
+        }else if(control.type==='number'){
+          const slider=control.closest('.field').querySelector('input[type=range]')
+          const before=one('.result').textContent
+          control.value=''
+          control.dispatchEvent(new Event('input'))
+          check(control.getAttribute('aria-invalid')==='true'&&one('.result').textContent===before,'bad input reset '+slider.name)
+          control.value=control.min
+          control.dispatchEvent(new Event('input'))
+          check(!control.hasAttribute('aria-invalid')&&slider.valueAsNumber===control.valueAsNumber,'slider is stale '+slider.name)
+          valid()
         }else control.click()
         controls++
       }
@@ -97,7 +110,7 @@ async function scan(page,base,lessons){
       check(all('.proof .marked').length>0,'missing source')
       check(!all('.source-link').some(a=>!a.href.includes('/source-view/')),'local sources')
       check(!all('a[href^="#"]').some(a=>!document.getElementById(a.hash.slice(1))),'orphan anchor')
-      if(id.startsWith('D'))check(!!one('#draft textarea'),'missing design editor')
+      if(DesignStudio.bookFor(id))check(!!one('#draft textarea'),'missing design editor')
       valid()
       return {errors:[...new Set(errors)],frames:frames.length,stops:stops.length,controls,desks:Number(!!desk)}
     },lesson.id).catch(err=>({errors:[String(err)]}))
@@ -191,7 +204,7 @@ async function companionTools(browser,base,lessons){
   await page.click('#stop-3 .copy-text')
   assert.equal(await page.evaluate(()=>window.lastCopied),selected.join('\n'))
   await page.goto(base+'/glossary.html')
-  assert.equal(await page.locator('.definition:visible').count(),113)
+  assert.equal(await page.locator('.definition:visible').count(),183)
   await page.selectOption('#term-group',{label:'读 Rust 与检验设计'})
   assert.equal(await page.locator('.definition:visible').count(),5)
   await page.fill('#word','仓位持仓量余额')
@@ -216,7 +229,7 @@ async function companionTools(browser,base,lessons){
       form.requestSubmit()
       if(!form.classList.contains('correct')||form.querySelector('.explain').hidden)out.push('correct '+entry.key)
     }
-    if(!document.querySelector('#review-score').textContent.includes('69 / 69'))out.push('invalid score')
+    if(!document.querySelector('#review-score').textContent.includes('129 / 129'))out.push('invalid score')
     return out
   })
   assert.deepEqual(results,[])
@@ -254,6 +267,17 @@ async function companionTools(browser,base,lessons){
           if(!actual||actual.dataset.name!==step.to||one('.actor.sending')?.dataset.name!==step.from||one('.path-task p').textContent!==step.why)errs.push(r.key+' / '+i)
           const path=one('.live-path')
           if(!path||path.getTotalLength()<=4||path.getAttribute('d').includes('NaN'))errs.push(r.key+' edge '+i)
+          const boxes=all('.actor').filter(b=>![step.from,step.to].includes(b.dataset.name)).map(b=>({
+            left:b.offsetLeft,top:b.offsetTop,right:b.offsetLeft+b.offsetWidth,bottom:b.offsetTop+b.offsetHeight
+          }))
+          const length=path.getTotalLength()
+          for(let pos=0;pos<length;pos+=3){
+            const {x,y}=path.getPointAtLength(pos)
+            if(boxes.some(box=>x>box.left-1&&x<box.right+1&&y>box.top-1&&y<box.bottom+1)){
+              errs.push(w+' '+r.key+' hidden arrow at '+i)
+              break
+            }
+          }
           const clips=all('.actor,.path-choices a').filter(e=>e.scrollHeight>e.clientHeight+2||e.scrollWidth>e.clientWidth+2)
           if(clips.length||document.body.scrollWidth>innerWidth+1)errs.push(w+' '+r.key+' clip '+i+' '+clips.map(el=>el.innerText).join(' '))
           one('#predict').click()
@@ -356,7 +380,7 @@ async function motionAndFallback(browser,base,lessons){
   await paper.goto(url('R2.14'))
   assert.ok(await paper.locator('.tour-step:visible .marked').count()>4)
   await paper.goto(base+'/review.html')
-  assert.equal(await paper.locator('noscript details').count(),69)
+  assert.equal(await paper.locator('noscript details').count(),129)
   await paper.locator('noscript details summary').first().click()
   assert.ok(await paper.locator('noscript details p:visible').count())
   await paper.close()
@@ -489,6 +513,247 @@ async function records(browser,base,lessons){
   assert.equal(await second.locator('#draft [name=primary]').isChecked(),true)
   await second.close()
 }
+async function derivatives(browser,base,lessons) {
+  const page=watch(await browser.newPage({reducedMotion:'reduce',viewport:{width:1280,height:850}}))
+  const text=sel=>page.locator(sel).first().innerText()
+  const url=id=>base+'/'+lessons.find(x=>x.id===id).page
+  const current=async id=>page.waitForSelector('body[data-id="'+id+'"] .brand')
+  const fit=async (name,selector)=>{
+    const problems=await page.evaluate(async s=>{
+      await document.fonts.ready
+      const errors=[]
+      if(document.body.scrollWidth>innerWidth)errors.push('body')
+      for(const el of document.querySelectorAll(s)){
+        if(el.clientWidth&&el.scrollWidth>el.clientWidth+1)errors.push(el.className+' '+el.scrollWidth+'>'+el.clientWidth)
+        if(/NaN|undefined|Infinity/.test(el.textContent))errors.push('bad value in '+el.className)
+      }
+      return errors
+    },selector)
+    assert.deepEqual(problems,[],name+' '+page.viewportSize().width+'px '+problems.join(', '))
+  }
+  const paired='.due-paper,.due-value,.due-samples,.due-ledger,.due-bar,.due-modes,.due-fine'
+  const incident='.fault-nav,.fault-display,.fault-ledgers,.fault-actions,.fault-report,.fault-half,.fault-decision,.fault-links'
+  for(const width of [1280,900,782,375,320]){
+    await page.setViewportSize({width,height:815})
+    await page.emulateMedia({colorScheme:width<400?'dark':'light'})
+    await page.goto(base+'/learning_roadmap.html#track-O')
+    await fit('home','.product-shortcuts')
+    assert.equal(await page.locator('.product-shortcuts a').count(),6)
+    await page.click('#track-O .product-shortcuts a:first-child')
+    await current('O1.1')
+    await page.click('.practice a[href*="expiry.html"]')
+    await current('expiry')
+    assert.equal(await text('.due-option .due-value strong'),'−200')
+    assert.equal(await text('.due-coin .due-value strong'),'+0.00098039')
+    await fit('expiry',paired)
+    await page.click('[data-example="4"]')
+    assert.equal(await text('.due-option .due-value strong'),'+2071')
+    assert.equal(await text('.due-coin .due-value strong'),'+0.009955')
+    await page.click('[data-key="usd"][data-pick="true"]')
+    assert.equal(await text('.due-coin .due-value strong'),'+248.88')
+    await page.locator('#change-move').press('ArrowLeft')
+    assert.equal(await text('#price-move'),'+24%')
+    await page.click('[data-pick="put"]')
+    await page.click('[data-pick="sell"]')
+    await page.click('[data-pick="short"]')
+    await page.locator('#change-premium').press('End')
+    await page.locator('#change-k').press('End')
+    await page.locator('#change-move').press('Home')
+    assert.equal(await text('.due-option .due-value strong'),'−3050')
+    await fit('changed',paired)
+    await page.click('.due-reset')
+    await page.locator('.due-chart svg').last().scrollIntoViewIfNeeded()
+    const [start,end]=await page.locator('.due-chart svg').last().evaluate(svg=>[125,365].map(x=>{
+      const pt=new DOMPoint(x,80).matrixTransform(svg.getScreenCTM())
+      return {x:pt.x,y:pt.y}
+    }))
+    await page.mouse.move(start.x,start.y)
+    await page.mouse.down()
+    await page.mouse.move(end.x,end.y,{steps:5})
+    await page.mouse.up()
+    assert.equal(await text('#price-move'),'+20%')
+    assert.equal(await text('.due-option .due-value strong'),'+1600')
+    assert.equal(await text('.due-coin .due-value strong'),'+0.00833333')
+    await page.click('.due-reset')
+    await page.click('.due-go')
+    assert.equal(await text('#price-move'),'−30%')
+    if(width===1280)await page.waitForFunction(()=>document.querySelector('#change-move').value==='-20')
+    await page.click('.due-go')
+    assert.equal(await text('.due-go'),'播放涨跌')
+    await page.goto(base+'/recovery.html#fault-lock')
+    assert.equal(await page.locator('[data-fault][aria-current=page]').getAttribute('data-fault'),'lock')
+    await fit('recovery',incident)
+    await page.click('.fault-play')
+    assert.equal(await text('.fault-play'),'暂停')
+    await page.click('.fault-play')
+    const checked=await page.evaluate(()=>{
+      const one=s=>document.querySelector(s),click=s=>one(s).click()
+      let decisions=0,frames=0
+      for(const c of RecoveryLab.cases){
+        click('[data-fault="'+c.key+'"]')
+        if(location.hash!=='#fault-'+c.key)throw Error('missing fault URL')
+        const check=(ok,what)=>{if(!ok)throw Error(c.key+' '+what)}
+        check(one('.fault-links').children.length===c.links.length+1,'links')
+        for(const [i,r] of c.steps.entries()){
+          check(one('.fault-report h2').textContent===r.name,'step '+i)
+          for(const half of ['coin','option']){
+            const values=[...document.querySelectorAll('.fault-'+half+' dd')].map(n=>n.textContent)
+            check(values.join('|')===r[half].join('|'),'values '+i)
+          }
+          frames++
+          if(r.decision){
+            const choose=j=>click('[data-choice="'+j+'"]')
+            choose((r.decision.correct+1)%r.decision.answers.length)
+            check(one('.fault-tip').textContent.startsWith('再试一次'),'mistake')
+            check(one('.fault-play').disabled&&one('.fault-next').disabled,'blocked')
+            click('.fault-next')
+            check(one('.fault-report h2').textContent===r.name,'no early movement')
+            choose(r.decision.correct)
+            check(!one('.fault-next').disabled&&one('.fault-tip').textContent.startsWith('判断正确'),'retry')
+            decisions++
+          }
+          if(i+1<c.steps.length)click('.fault-next')
+        }
+        click('.fault-prev')
+        click('.fault-next')
+        check(one('.fault-actions output').textContent==='判断 2 / 2','count')
+        check(one('.fault-next').disabled,'done')
+      }
+      click('[data-fault="unbound"]')
+      if(one('.fault-actions output').textContent!=='判断 2 / 2')throw Error('lost progress')
+      click('.fault-reset')
+      if(one('.fault-actions output').textContent!=='判断 0 / 2')throw Error('reset')
+      click('.fault-next')
+      click('.fault-next')
+      return {decisions,frames}
+    })
+    assert.deepEqual(checked,{decisions:12,frames:32})
+    await fit('decision',incident)
+    await page.locator('.fault-links a').filter({hasText:'R4.19'}).click()
+    await current('R4.19')
+    await page.click('.practice a[href*="fault-unbound"]')
+    assert.equal(await page.locator('[data-fault][aria-current=page]').getAttribute('data-fault'),'unbound')
+  }
+  for(const [chapter,label,numbers] of [
+    ['O9','期权',[550,121,56,120,363,50,328,180,510,390]],
+    ['C9','交割',[.06,.015,.00003,.003006,.012,.000024,-.002,.000025,.037951,.041951]]
+  ]){
+    await page.goto(url(chapter+'.1'))
+    assert.equal(await page.inputValue('#draft textarea'),'')
+    await page.fill('#draft textarea',label+'分批结算的恢复凭据')
+    await page.check('#draft [name=primary]')
+    await page.check('#draft [name=extra]')
+    assert.match(await text('#draft .score'),/20 \/ 100/)
+    await page.goto(url(chapter+'.3'))
+    await page.locator('.preset').first().click()
+    assert.doesNotMatch(await text('.desk-tools output'),/^0 \/ 0/)
+    await page.goto(url(chapter+'.5'))
+    assert.match(await text('#draft .score'),/20 \/ 100/)
+    for(const [i,v] of numbers.entries())await page.fill('.exam [name=q'+i+']',String(i?v:0))
+    await page.click('.exam button')
+    assert.match(await text('.lab .verdict'),/9 \/ 10/)
+    await page.fill('.exam [name=q0]',String(numbers[0]))
+    await page.click('.exam button')
+    assert.match(await text('.lab .verdict'),/10 \/ 10/)
+    const download=page.waitForEvent('download')
+    await page.click('.save-md')
+    const data=readFileSync(await (await download).path(),'utf8')
+    assert.ok(data.includes('我的'+label+'服务设计稿')&&data.includes(label+'分批结算的恢复凭据'))
+    assert.ok(!data.includes((chapter==='O9'?'交割':'期权')+'分批结算的恢复凭据'))
+  }
+  await page.goto(url('O9.1'))
+  assert.equal(await page.inputValue('#draft textarea'),'期权分批结算的恢复凭据')
+  await page.goto(url('O1.1'))
+  const ticket=()=>page.locator('.numbers strong').allTextContents()
+  await page.fill('#lab-opTicket-qty','3')
+  assert.deepEqual(await ticket(),['300','1200','0'])
+  await page.fill('#lab-opTicket-p','4.5')
+  assert.deepEqual(await ticket(),['300','1350','余额不足'])
+  await page.click('.field [data-value="10"]')
+  assert.deepEqual(await ticket(),['30','135','1065'])
+  await page.goto(url('O4.4'))
+  const precise='#lab-opFloors-loss'
+  await page.fill(precise,'2000.1')
+  await page.fill('#lab-opFloors-qty','3')
+  assert.deepEqual(await ticket(),['6603','4803','6601'])
+  for(const value of ['4000.1','2000.15','-1','']){
+    await page.fill(precise,value)
+    assert.equal(await page.getAttribute(precise,'aria-invalid'),'true')
+    assert.match(await text('.input-hint'),/步长 0.1。当前仍按 2000.1/)
+    assert.equal(await page.inputValue('.field [type=range][name=loss]'),'2000.1')
+    assert.deepEqual(await ticket(),['6603','4803','6601'])
+    await page.press(precise,'Escape')
+    assert.equal(await page.inputValue(precise),'2000.1')
+  }
+  await page.click('.reset')
+  assert.equal(await page.inputValue(precise),'1747.5')
+  assert.deepEqual(await ticket(),['2200','1398','2200'])
+
+  await page.goto(url('O2.3'))
+  const weights=()=>page.locator('.bell-text strong').allTextContents()
+  assert.deepEqual(await weights(),['0.636831','0.559618'])
+  const positions=()=>page.locator('.bell-cut').evaluateAll(lines=>lines.map(l=>l.getCTM().e))
+  const start=await positions()
+  await page.fill('#lab-opBS-s','110')
+  assert.ok((await positions()).every((x,i)=>x>start[i]))
+  await page.fill('#lab-opBS-s','100')
+  await page.click('.field [data-value="put"]')
+  assert.deepEqual(await weights(),['0.363169','0.440382'])
+  assert.match(await text('.figure-conclusion'),/看跌先算行权项/)
+  await page.fill('#lab-opBS-s','125')
+  await page.fill('#lab-opBS-k','80')
+  await page.fill('#lab-opBS-v','5')
+  assert.match(await text('.figure-conclusion'),/靠边显示/)
+  await fit('normal weights','.bell-text,.bell-half,.lab-figure')
+  await page.goto(url('C2.5'))
+  const widths=()=>page.locator('.basis-track').evaluateAll(tracks=>tracks.map(t=>[...t.children].reduce((n,e)=>n+e.getBoundingClientRect().width,0)))
+  const bars=await widths()
+  assert.ok(Math.abs(bars[0]-bars[1])<.1&&bars[1]>bars[2]&&Math.abs(bars[3]-bars[1])<.1)
+  await page.fill('#lab-coinAverage-exit','40000')
+  assert.match(await text('.figure-conclusion'),/0\.03333333 BTC/)
+  assert.match(await text('.basis-figure'),/少记 0\.003333333/)
+  await page.fill('#lab-coinAverage-second','20000')
+  assert.match(await text('.basis-figure'),/重合/)
+  assert.ok((await widths()).slice(0,3).every((x,i,a)=>Math.abs(x-a[0])<.1))
+  await fit('combined costs','.basis-value,.lab-figure')
+  await page.emulateMedia({reducedMotion:'no-preference'})
+  await page.goto(url('O2.3'))
+  const cutoff=await page.evaluate(()=>{
+    const read=()=>document.querySelector('.bell-cut').getCTM().e
+    const first=read()
+    document.querySelector('[data-value="put"]').click()
+    const line=document.querySelector('.bell-cut')
+    const animation=line.getAnimations().find(a=>a.transitionProperty==='transform')
+    if(!animation)return []
+    animation.pause()
+    animation.currentTime=animation.effect.getTiming().duration/2
+    const midway=read()
+    animation.finish()
+    return [first,midway,read()]
+  })
+  assert.ok(cutoff[0]>cutoff[1]&&cutoff[1]>cutoff[2],'normal cutoff moves smoothly')
+  await page.goto(url('O1.6'))
+  const movement=await page.evaluate(async()=>{
+    const pos=()=>+document.querySelector('.x-curve .x-pt0').getAttribute('cx')
+    const a=pos()
+    document.querySelector('.player .next').click()
+    const b=pos()
+    await new Promise(r=>setTimeout(r,950))
+    return [a,b,pos()]
+  })
+  assert.ok(movement[0]===movement[1]&&movement[1]<movement[2],'animated movement')
+  await page.close()
+  const paper=watch(await browser.newPage({javaScriptEnabled:false,viewport:{width:320,height:680}}))
+  await paper.goto(base+'/expiry.html')
+  assert.match(await paper.innerText('#manual'),/权利金/)
+  await paper.goto(base+'/recovery.html')
+  assert.equal(await paper.locator('#ledger-notes>details').count(),6)
+  await paper.click('#fault-unbound>summary')
+  await paper.locator('#fault-unbound .quiz summary').first().click()
+  assert.match(await paper.innerText('#fault-unbound'),/正确/)
+  await paper.close()
+}
+
 async function main(){
   const {start}=await import('../server.mjs'),{collect}=await import('../build.mjs')
   const server=start(0)
@@ -506,6 +771,7 @@ async function main(){
         await p.close()
       }))
     }
+    await derivatives(browser,base,lessons)
     await interactions(browser,base,lessons)
     await companionTools(browser,base,lessons)
     await motionAndFallback(browser,base,lessons)

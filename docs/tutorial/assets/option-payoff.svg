@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 618" width="760" height="618" role="img" aria-labelledby="title desc" font-family="Inter, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+<title id="title">到期收了钱，为什么还可能亏损？</title><desc id="desc">行权价 100 的看涨买方已花 400。到期标的 102 时收到 200，仍亏 200。到 104 才保本，到 110 净赚 600。</desc>
+<defs><marker id="head0" markerWidth="5" markerHeight="5" refX="4.5" refY="2.5" orient="auto"><path d="M0 0L5 2.5L0 5Z" fill="#096744"/></marker><marker id="head1" markerWidth="5" markerHeight="5" refX="4.5" refY="2.5" orient="auto"><path d="M0 0L5 2.5L0 5Z" fill="#903914"/></marker></defs>
+<rect x="1" y="1" width="758" height="616" fill="#f5faf7" stroke="#cbdcd3" stroke-width="1.6" rx="17"/>
+<rect x="29" y="26" width="9" height="24" fill="#096744" stroke="#096744" stroke-width="1.6" rx="2"/>
+<text x="50" y="47" text-anchor="start" font-size="18" font-weight="650" fill="#096744">期权　/　到期时的两种金额</text>
+<text x="728" y="47" text-anchor="end" font-size="15" font-weight="650" fill="#096744" font-family="ui-monospace,monospace">MATCHENGINE RAFT</text>
+<text x="28" y="91" text-anchor="start" font-size="29" font-weight="720" fill="#142b24">到期收了钱，为什么还可能亏损？</text>
+<text x="28" y="130" text-anchor="start" font-size="18" font-weight="500" fill="#42594f">看涨一张　·　100 份　·　每份成本 4 美元　·　无其他费用</text>
+<text x="75" y="466" text-anchor="end" font-size="17" font-weight="520" fill="#42594f" font-family="ui-monospace,monospace">-400</text>
+<path d="M90 460L710 460" fill="none" stroke-width="1.6" stroke="#cbdcd3" stroke-dasharray="5 5"/>
+<text x="75" y="380" text-anchor="end" font-size="17" font-weight="520" fill="#42594f" font-family="ui-monospace,monospace">0</text>
+<path d="M90 374L710 374" fill="none" stroke-width="1.6" stroke="#142b24"/>
+<text x="75" y="294" text-anchor="end" font-size="17" font-weight="520" fill="#42594f" font-family="ui-monospace,monospace">400</text>
+<path d="M90 288L710 288" fill="none" stroke-width="1.6" stroke="#cbdcd3" stroke-dasharray="5 5"/>
+<text x="75" y="165" text-anchor="end" font-size="17" font-weight="520" fill="#42594f" font-family="ui-monospace,monospace">1000</text>
+<path d="M90 159L710 159" fill="none" stroke-width="1.6" stroke="#cbdcd3" stroke-dasharray="5 5"/>
+<path d="M90 159L90 460" fill="none" stroke-width="1.6" stroke="#cbdcd3" stroke-dasharray="5 5"/>
+<text x="90" y="493" text-anchor="middle" font-size="18" font-weight="670" fill="#42594f" font-family="ui-monospace,monospace">90</text>
+<path d="M400 159L400 460" fill="none" stroke-width="1.6" stroke="#cbdcd3" stroke-dasharray="5 5"/>
+<text x="400" y="493" text-anchor="middle" font-size="18" font-weight="670" fill="#42594f" font-family="ui-monospace,monospace">100</text>
+<path d="M524 159L524 460" fill="none" stroke-width="1.6" stroke="#cbdcd3" stroke-dasharray="5 5"/>
+<text x="524" y="493" text-anchor="middle" font-size="18" font-weight="670" fill="#096744" font-family="ui-monospace,monospace">104</text>
+<path d="M710 159L710 460" fill="none" stroke-width="1.6" stroke="#cbdcd3" stroke-dasharray="5 5"/>
+<text x="710" y="493" text-anchor="middle" font-size="18" font-weight="670" fill="#42594f" font-family="ui-monospace,monospace">110</text>
+<polyline points="90.00,374.00 400.00,374.00 710.00,159.00" fill="none" stroke="#903914" stroke-linecap="round" stroke-width="4" stroke-linejoin="round"/>
+<polyline points="90.00,460.00 400.00,460.00 710.00,245.00" fill="none" stroke="#096744" stroke-linecap="round" stroke-width="4" stroke-linejoin="round"/>
+<circle cx="400" cy="374" r="6.5" stroke="#903914" stroke-width="3" fill="white"/>
+<circle cx="400" cy="460" r="6.5" stroke="#096744" stroke-width="3" fill="white"/>
+<circle cx="462" cy="331" r="6.5" stroke="#903914" stroke-width="3" fill="white"/>
+<circle cx="462" cy="417" r="6.5" stroke="#096744" stroke-width="3" fill="white"/>
+<circle cx="524" cy="288" r="6.5" stroke="#903914" stroke-width="3" fill="white"/>
+<circle cx="524" cy="374" r="6.5" stroke="#096744" stroke-width="3" fill="white"/>
+<circle cx="710" cy="159" r="6.5" stroke="#903914" stroke-width="3" fill="white"/>
+<circle cx="710" cy="245" r="6.5" stroke="#096744" stroke-width="3" fill="white"/>
+<text x="102" y="200" text-anchor="start" font-size="20" font-weight="700" fill="#903914">橙线　到期到账</text>
+<text x="102" y="233" text-anchor="start" font-size="20" font-weight="700" fill="#096744">绿线　扣掉 400 后的净损益</text>
+<text x="102" y="284" text-anchor="start" font-size="17" font-weight="500" fill="#42594f">纵轴为每张美元金额</text>
+<text x="102" y="313" text-anchor="start" font-size="17" font-weight="500" fill="#42594f">横轴为每份标的结算价</text>
+<text x="539" y="410" text-anchor="start" font-size="18" font-weight="670" fill="#096744">保本点</text>
+<text x="615" y="258" text-anchor="start" font-size="18" font-weight="670" fill="#096744" font-family="ui-monospace,monospace">+600</text>
+<rect x="28" y="510" width="704" height="38" fill="#bff4d9" stroke="#bff4d9" stroke-width="1.6" rx="5"/>
+<text x="380" y="536" text-anchor="middle" font-size="18" font-weight="640" fill="#142b24">102 时，两条线一正一负　　　到账 200　　　净亏 200</text>
+<path d="M28 559L732 559" fill="none" stroke-width="1.6" stroke="#cbdcd3"/>
+<text x="32" y="595" text-anchor="start" font-size="17" font-weight="550" fill="#42594f">折点 100 取决于合约。绿线过零的位置还取决于你花了多少钱。</text>
+</svg>

@@ -4,12 +4,12 @@ import {dirname,resolve,extname,basename} from 'node:path'
 import {fileURLToPath} from 'node:url'
 import {spawnSync} from 'node:child_process'
 import {gzipSync} from 'node:zlib'
-import {build,root,collect,evidence} from './build.mjs'
+import {build,root,collect,evidence,labArticles} from './build.mjs'
 import {revision} from './course.mjs'
 const repo=resolve(root,'../..'),prefix='docs/tutorial/'
 const text=file=>readFileSync(resolve(root,file),'utf8')
 const read=file=>readFileSync(resolve(repo,file),'utf8')
-const aux=['learning_roadmap','glossary','architecture','review','replay']
+const aux=['learning_roadmap','glossary','architecture','review','replay','expiry','recovery']
 const filesOf=(path,pattern)=>readdirSync(resolve(root,path),{withFileTypes:true}).filter(d=>d.isFile()&&pattern.test(d.name)).map(d=>path+'/'+d.name).sort()
 export function materials(){
   const cases=collect()
@@ -23,10 +23,10 @@ export function materials(){
   for(const name of aux)page(name==='learning_roadmap'?'home':name,name)
   page('acceptance','design/acceptance')
   for(const l of cases)page(l.id,l.file.slice(0,-3))
-  for(const name of ['design/workbook.md','design/README.md','perp/README.md','match_engine/README.md','spot/README.md','source/README.md'])add(name)
+  for(const name of ['options/workbook.md','delivery/workbook.md','design/workbook.md','design/README.md','perp/README.md','options/README.md','delivery/README.md','match_engine/README.md','spot/README.md','source/README.md'])add(name)
   if(existsSync(resolve(root,'README.md')))add('README.md')
   const rust=new Set()
-  for(const l of [...cases,{file:'replay.md',source:text('replay.md')}]){
+  for(const l of [...cases,...labArticles()]){
     for(const [,ref] of l.source.matchAll(/\]\(([^)]+\.rs#L[^)]+)\)/g))rust.add(evidence(ref,l.file).path)
   }
   for(const path of [...rust].sort())files[path]=read(path)
@@ -63,7 +63,7 @@ export function standalone(data){
   if(/<\/script\s*>/i.test(loader))throw Error('脚本标签不能嵌套')
   return '<!doctype html>\n<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark">'+
    '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src data:; font-src data:; style-src \'unsafe-inline\'; script-src \'unsafe-inline\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'">'+
-   '<title>交易系统课 · 撮合、现货与永续</title></head><body><div style="max-width:680px;margin:15vh auto;font:20px/1.7 sans-serif;padding:25px"><strong>交易系统课</strong><p>正在打开本地课程与源码…</p><noscript>单文件版需要启用 JavaScript。也可以在目录包中直接阅读 Markdown 讲义。</noscript></div>'+
+   '<title>交易系统课 · 撮合、现货、永续、期权与交割</title></head><body><div style="max-width:680px;margin:15vh auto;font:20px/1.7 sans-serif;padding:25px"><strong>交易系统课</strong><p>正在打开本地课程与源码…</p><noscript>单文件版需要启用 JavaScript。也可以在目录包中直接阅读 Markdown 讲义。</noscript></div>'+
    '<script type="application/json" id="archive">'+payload+'</script><script>'+loader+'</script></body></html>\n'
 }
 const zipScript=String.raw`from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
@@ -115,7 +115,7 @@ export function writeBundle(output,zip=false){
   writeFileSync(html,body,{mode:0o644})
   const result={html,bytes:Buffer.byteLength(body),pages:Object.keys(data.paths).length,sources}
   if(zip){
-    const readme='# 交易系统课\n\n先用新版浏览器打开 [单文件课程](index.html)，也可以打开[目录版首页](docs/tutorial/index.html)或[讲义路线](docs/tutorial/learning_roadmap.md)。\n\n如需使用本地服务，在解压后的 trading-course 目录执行 '+String.fromCharCode(96)+'node docs/tutorial/server.mjs'+String.fromCharCode(96)+'，访问终端显示的地址。要求 Node.js 18 以上。更多方法见[使用说明](docs/tutorial/README.md)。\n\n课程对应 Matchengine Raft '+revision+'。本包附带走读引用的 '+sources+' 份 Rust 文件，保留原有目录层次，便于离线查阅。运行 Cargo 示例需要完整项目及所需工具链。本包不含正在运行的交易服务。项目许可见 [LICENSE](LICENSE)。\n'
+    const readme='# 交易系统课\n\n先用新版浏览器打开 [单文件课程](index.html)，也可以打开[目录版首页](docs/tutorial/index.html)或[讲义路线](docs/tutorial/learning_roadmap.md)。\n\n从[期权](docs/tutorial/options/README.md)或[交割合约](docs/tutorial/delivery/README.md)进入，按原理、独立设计和源码走读的顺序学习。也可以直接试试[到期对照台](docs/tutorial/expiry.html)和[故障演练](docs/tutorial/recovery.html)。\n\n如需使用本地服务，在解压后的 trading-course 目录执行 '+String.fromCharCode(96)+'node docs/tutorial/server.mjs'+String.fromCharCode(96)+'，访问终端显示的地址。要求 Node.js 18 以上。更多方法见[使用说明](docs/tutorial/README.md)。\n\n课程对应 Matchengine Raft '+revision+'。本包附带走读引用的 '+sources+' 份 Rust 文件，保留原有目录层次，便于离线查阅。运行 Cargo 示例需要完整项目及所需工具链。本包不含正在运行的交易服务。项目许可见 [LICENSE](LICENSE)。\n'
     const proc=spawnSync(process.env.PYTHON||'python3',['-c',zipScript],{input:JSON.stringify({archive,base:repo,html,zip:name,readme,signature}),encoding:'utf8'})
     if(proc.error||proc.status)throw Error('生成 ZIP 需要 Python 3。'+(proc.error||proc.stderr))
     result.zip=name

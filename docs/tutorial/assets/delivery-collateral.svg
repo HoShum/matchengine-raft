@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 640" width="760" height="640" role="img" aria-labelledby="title desc" font-family="Inter, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+<title id="title">同一千美元，实际成交价从两万降到一万九</title><desc id="desc">订单预留 1002500 聪，成交费 2632 聪，剩余 999868 聪。补入可用四万聪后仍比保证金目标少 12764 聪。</desc>
+<defs><marker id="head0" markerWidth="5" markerHeight="5" refX="4.5" refY="2.5" orient="auto"><path d="M0 0L5 2.5L0 5Z" fill="#096744"/></marker><marker id="head1" markerWidth="5" markerHeight="5" refX="4.5" refY="2.5" orient="auto"><path d="M0 0L5 2.5L0 5Z" fill="#903914"/></marker></defs>
+<rect x="1" y="1" width="758" height="638" fill="#f5faf7" stroke="#cbdcd3" stroke-width="1.6" rx="17"/>
+<rect x="29" y="26" width="9" height="24" fill="#096744" stroke="#096744" stroke-width="1.6" rx="2"/>
+<text x="50" y="47" text-anchor="start" font-size="18" font-weight="650" fill="#096744">交割　/　履约抵押</text>
+<text x="728" y="47" text-anchor="end" font-size="15" font-weight="650" fill="#096744" font-family="ui-monospace,monospace">MATCHENGINE RAFT</text>
+<text x="28" y="91" text-anchor="start" font-size="29" font-weight="720" fill="#142b24">同一千美元，实际成交价从两万降到一万九</text>
+<text x="28" y="134" text-anchor="start" font-size="18" font-weight="500" fill="#42594f">按五倍杠杆、五个基点估算。以下金额以聪为单位。</text>
+<text x="33" y="193" text-anchor="start" font-size="18" font-weight="620" fill="#142b24">按限价预留</text>
+<rect x="250" y="160" width="205" height="48" fill="#d5e7ff" stroke="#cbdcd3" stroke-width="1.6" rx="7"/>
+<text x="437" y="193" text-anchor="end" font-size="21" font-weight="665" fill="#142b24" font-family="ui-monospace,monospace">1,002,500</text>
+<path d="M352 209v17" fill="none" stroke-linejoin="round" stroke-width="2.6" stroke="#096744" marker-end="url(#head0)" />
+<text x="486" y="193" text-anchor="start" font-size="17" font-weight="500" fill="#42594f">含原费用预留 2,500</text>
+<text x="33" y="262" text-anchor="start" font-size="18" font-weight="620" fill="#142b24">实际收取成交费</text>
+<rect x="250" y="229" width="205" height="48" fill="#ffe297" stroke="#cbdcd3" stroke-width="1.6" rx="7"/>
+<text x="437" y="262" text-anchor="end" font-size="21" font-weight="665" fill="#142b24" font-family="ui-monospace,monospace">− 2,632</text>
+<path d="M352 278v17" fill="none" stroke-linejoin="round" stroke-width="2.6" stroke="#096744" marker-end="url(#head0)" />
+<text x="486" y="262" text-anchor="start" font-size="17" font-weight="500" fill="#42594f">按 19000 重新算费</text>
+<text x="33" y="331" text-anchor="start" font-size="18" font-weight="620" fill="#142b24">冻结转为持仓抵押</text>
+<rect x="250" y="298" width="205" height="48" fill="#ffffff" stroke="#cbdcd3" stroke-width="1.6" rx="7"/>
+<text x="437" y="331" text-anchor="end" font-size="21" font-weight="665" fill="#142b24" font-family="ui-monospace,monospace">999,868</text>
+<path d="M352 347v17" fill="none" stroke-linejoin="round" stroke-width="2.6" stroke="#096744" marker-end="url(#head0)" />
+<text x="486" y="331" text-anchor="start" font-size="17" font-weight="500" fill="#42594f">订单余款已用完</text>
+<text x="33" y="400" text-anchor="start" font-size="18" font-weight="620" fill="#142b24">可用补入</text>
+<rect x="250" y="367" width="205" height="48" fill="#bff4d9" stroke="#cbdcd3" stroke-width="1.6" rx="7"/>
+<text x="437" y="400" text-anchor="end" font-size="21" font-weight="665" fill="#142b24" font-family="ui-monospace,monospace">+ 40,000</text>
+<path d="M352 416v17" fill="none" stroke-linejoin="round" stroke-width="2.6" stroke="#096744" marker-end="url(#head0)" />
+<text x="486" y="400" text-anchor="start" font-size="17" font-weight="500" fill="#42594f">能补的只有四万</text>
+<text x="33" y="469" text-anchor="start" font-size="18" font-weight="620" fill="#142b24">实际持仓抵押</text>
+<rect x="250" y="436" width="205" height="48" fill="#bff4d9" stroke="#cbdcd3" stroke-width="1.6" rx="7"/>
+<text x="437" y="469" text-anchor="end" font-size="21" font-weight="665" fill="#142b24" font-family="ui-monospace,monospace">1,039,868</text>
+<text x="486" y="469" text-anchor="start" font-size="17" font-weight="500" fill="#42594f">核对持仓里实押的币</text>
+<path d="M28 507L732 507" fill="none" stroke-width="1.6" stroke="#cbdcd3"/>
+<text x="30" y="550" text-anchor="start" font-size="20" font-weight="680" fill="#903914">对照进位后的目标</text>
+<text x="729" y="550" text-anchor="end" font-size="21" font-weight="670" fill="#903914" font-family="ui-monospace,monospace">1,052,632 − 1,039,868 = 12,764</text>
+<path d="M28 581L732 581" fill="none" stroke-width="1.6" stroke="#cbdcd3"/>
+<text x="32" y="617" text-anchor="start" font-size="17" font-weight="550" fill="#42594f">成交并未因为补不齐而消失。要用实际抵押继续检查风险，并保留补款凭据。</text>
+</svg>

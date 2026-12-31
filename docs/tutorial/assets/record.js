@@ -11,7 +11,7 @@
   const error=()=>{throw Error('记录内容不完整或格式有误。请选择从本版课程导出的 JSON 文件。')}
   function create(catalog,questions,revision){
     const known=new Set(catalog.map(l=>l.id))
-    const {tasks,normalize,score}=globalThis.DesignStudio
+    const {allTasks:tasks,normalize,score}=globalThis.DesignStudio
     const policies=globalThis.DesignPolicies,review=globalThis.Review
     const signature='matchengine-raft-course/1'
     const validAnswer=(q,value)=>typeof value==='string'&&value.length<=24&&review.check(q,value)!==null
@@ -23,7 +23,7 @@
         const v=source.answers?.[q.key]
         if(validAnswer(q,v))answers[q.key]=v
       }
-      const drafts=normalize(source.drafts).map(d=>d.text.trim()?{...d,text:d.text.slice(0,20000)}:null)
+      const drafts=normalize(source.drafts,tasks).map(d=>d.text.trim()?{...d,text:d.text.slice(0,20000)}:null)
       return {format:signature,revision,
         done:catalog.filter(l=>done.has(l.id)).map(l=>l.id),
         last:known.has(source.last)?source.last:null,speed:speed(source.speed),
@@ -46,7 +46,7 @@
       if(data.revision!==revision)throw Error('这份记录来自其他源码版本。请在对应版本的课程里打开。')
       if(!Array.isArray(data.done)||data.done.length>known.size||data.done.some(id=>!known.has(id))
         ||(data.last!==null&&!known.has(data.last))||(data.speed!==null&&!speed(data.speed))
-        ||!object(data.answers)||!Array.isArray(data.drafts)||data.drafts.length!==tasks.length)error()
+        ||!object(data.answers)||!Array.isArray(data.drafts)||![10,tasks.length].includes(data.drafts.length))error()
       const safe=clean(data)
       if(Object.keys(data.answers).length!==Object.keys(safe.answers).length)error()
       for(const d of data.drafts){
@@ -103,8 +103,18 @@
       const incomplete=catalog.find(l=>!record.done.includes(l.id))
       const nextTest=questions.find(q=>record.answers[q.key]===undefined&&
         catalog.filter(l=>l.id.startsWith(q.key.split('-')[0]+'.')).every(l=>record.done.includes(l.id)))
-      const draft=score(record.drafts)
-      return {...scores,misses,incomplete,nextTest,draft,done:record.done.length,answered:questions.length-scores.remaining}
+      const draft=score(record.drafts,tasks)
+      // Keep all prior storage indices. Suggest a missing page in the current workbook first.
+      const {allBooks,bookFor}=globalThis.DesignStudio
+      const books=[...allBooks,bookFor('D1.1')]
+      const pending=books.flatMap(b=>b.tasks.flatMap(([name],i)=>{
+        if(!draft.pending.includes(b.start+i+1))return []
+        return [{id:b.prefix+'.'+(i+1),name,prefix:b.prefix}]
+      }))
+      const current=bookFor(record.last||'')?.prefix||bookFor(incomplete?.id||'')?.prefix
+      const touched=books.filter(b=>b.tasks.some((_,i)=>record.drafts[b.start+i])).map(b=>b.prefix)
+      const resume=pending.find(t=>t.prefix===current)||pending.find(t=>touched.includes(t.prefix))||pending[0]
+      return {...scores,misses,incomplete,nextTest,draft,resume,done:record.done.length,answered:questions.length-scores.remaining}
     }
     return {read,parse,merge,apply,summary}
   }
@@ -147,13 +157,12 @@
       const code=result.nextTest.key.split('-')[0]
       next.append(link('学完了 '+code+'，试试本组测验','review.html#check-'+code))
     }
-    if(result.draft.filled||!step||step.id.startsWith('D')){
-      const num=result.draft.pending[0]
-      const item=catalog.find(l=>l.id==='D1.'+num)
-      if(item)next.append(link('补充设计稿 D1.'+num+'　'+DesignStudio.tasks[num-1][0],item.page+'#draft'))
+    if(result.draft.filled||!step||DesignStudio.bookFor(step.id)){
+      const item=catalog.find(l=>l.id===result.resume?.id)
+      if(item)next.append(link('补充设计稿 '+item.id+'　'+result.resume.name,item.page+'#draft'))
       else next.append(link('用 30 个案例验收方案','design/acceptance.html'))
     }
-    status.textContent='测验答对 '+result.right+' / '+questions.length+' 题　·　待复习 '+result.wrong+' 题　·　已写设计稿 '+result.draft.filled+' / 10'
+    status.textContent='测验答对 '+result.right+' / '+questions.length+' 题　·　待复习 '+result.wrong+' 题　·　已写设计稿 '+result.draft.filled+' / '+DesignStudio.allTasks.length
     one('.study-label').textContent=result.wrong?'学习记录　·　'+result.wrong+' 道错题待复习':'学习记录'
     for(const mod of document.querySelectorAll('.module')){
       const links=[...mod.querySelectorAll('[data-lesson]')]

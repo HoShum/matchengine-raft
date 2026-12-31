@@ -1,5 +1,7 @@
 # Options documentation
 
+[Interactive options course in Chinese](../tutorial/options/README.md) · Follow the premium, price a European option, check seller margin and trace cash settlement in Rust.
+
 Options V1 is implemented. The ledger and off-ledger pricer live in
 [`options_ledger/`](../../options_ledger/README.md). The cross-product browser/partner API map is
 [`../API_REFERENCE.md`](../API_REFERENCE.md#5-options-bff); the options-specific wire contract and private

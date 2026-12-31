@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 606" width="760" height="606" role="img" aria-labelledby="title desc" font-family="Inter, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+<title id="title">一千美元，为什么能换出两种币量？</title><desc id="desc">十张各一百美元，入场价两万时折成 0.05 BTC，交割价两万五时折成 0.04 BTC。多头毛利 0.01 BTC，空头对应减少。</desc>
+<defs><marker id="head0" markerWidth="5" markerHeight="5" refX="4.5" refY="2.5" orient="auto"><path d="M0 0L5 2.5L0 5Z" fill="#096744"/></marker><marker id="head1" markerWidth="5" markerHeight="5" refX="4.5" refY="2.5" orient="auto"><path d="M0 0L5 2.5L0 5Z" fill="#903914"/></marker></defs>
+<rect x="1" y="1" width="758" height="604" fill="#f5faf7" stroke="#cbdcd3" stroke-width="1.6" rx="17"/>
+<rect x="29" y="26" width="9" height="24" fill="#096744" stroke="#096744" stroke-width="1.6" rx="2"/>
+<text x="50" y="47" text-anchor="start" font-size="18" font-weight="650" fill="#096744">交割　/　反向合约</text>
+<text x="728" y="47" text-anchor="end" font-size="15" font-weight="650" fill="#096744" font-family="ui-monospace,monospace">MATCHENGINE RAFT</text>
+<text x="28" y="91" text-anchor="start" font-size="29" font-weight="720" fill="#142b24">一千美元，为什么能换出两种币量？</text>
+<text x="28" y="131" text-anchor="start" font-size="19" font-weight="500" fill="#42594f">十张　×　每张面值 100 美元　＝　总面值 1000 美元</text>
+<text x="28" y="178" text-anchor="start" font-size="21" font-weight="680" fill="#142b24">入场</text>
+<text x="119" y="178" text-anchor="start" font-size="19" font-weight="560" fill="#42594f" font-family="ui-monospace,monospace">1000 ÷ 20000</text>
+<text x="727" y="178" text-anchor="end" font-size="22" font-weight="690" fill="#096744" font-family="ui-monospace,monospace">0.05 BTC</text>
+<rect x="28" y="196" width="62" height="57" fill="#bff4d9" stroke="#142b24" stroke-width="1.6" rx="7"/>
+<rect x="99" y="196" width="62" height="57" fill="#bff4d9" stroke="#142b24" stroke-width="1.6" rx="7"/>
+<rect x="170" y="196" width="62" height="57" fill="#bff4d9" stroke="#142b24" stroke-width="1.6" rx="7"/>
+<rect x="241" y="196" width="62" height="57" fill="#bff4d9" stroke="#142b24" stroke-width="1.6" rx="7"/>
+<rect x="312" y="196" width="62" height="57" fill="#bff4d9" stroke="#142b24" stroke-width="1.6" rx="7"/>
+<rect x="383" y="196" width="62" height="57" fill="#bff4d9" stroke="#142b24" stroke-width="1.6" rx="7"/>
+<rect x="454" y="196" width="62" height="57" fill="#bff4d9" stroke="#142b24" stroke-width="1.6" rx="7"/>
+<rect x="525" y="196" width="62" height="57" fill="#bff4d9" stroke="#142b24" stroke-width="1.6" rx="7"/>
+<rect x="596" y="196" width="62" height="57" fill="#bff4d9" stroke="#142b24" stroke-width="1.6" rx="7"/>
+<rect x="667" y="196" width="62" height="57" fill="#bff4d9" stroke="#142b24" stroke-width="1.6" rx="7"/>
+<text x="28" y="311" text-anchor="start" font-size="21" font-weight="680" fill="#142b24">交割</text>
+<text x="119" y="311" text-anchor="start" font-size="19" font-weight="560" fill="#42594f" font-family="ui-monospace,monospace">1000 ÷ 25000</text>
+<text x="727" y="311" text-anchor="end" font-size="22" font-weight="690" fill="#096744" font-family="ui-monospace,monospace">0.04 BTC</text>
+<rect x="28" y="329" width="62" height="57" fill="#d5e7ff" stroke="#142b24" stroke-width="1.6" rx="7"/>
+<rect x="99" y="329" width="62" height="57" fill="#d5e7ff" stroke="#142b24" stroke-width="1.6" rx="7"/>
+<rect x="170" y="329" width="62" height="57" fill="#d5e7ff" stroke="#142b24" stroke-width="1.6" rx="7"/>
+<rect x="241" y="329" width="62" height="57" fill="#d5e7ff" stroke="#142b24" stroke-width="1.6" rx="7"/>
+<rect x="312" y="329" width="62" height="57" fill="#d5e7ff" stroke="#142b24" stroke-width="1.6" rx="7"/>
+<rect x="383" y="329" width="62" height="57" fill="#d5e7ff" stroke="#142b24" stroke-width="1.6" rx="7"/>
+<rect x="454" y="329" width="62" height="57" fill="#d5e7ff" stroke="#142b24" stroke-width="1.6" rx="7"/>
+<rect x="525" y="329" width="62" height="57" fill="#d5e7ff" stroke="#142b24" stroke-width="1.6" rx="7"/>
+<rect x="596" y="329" width="62" height="57" fill="#ffffff" stroke="#903914" stroke-width="1.6" rx="7"/>
+<rect x="667" y="329" width="62" height="57" fill="#ffffff" stroke="#903914" stroke-width="1.6" rx="7"/>
+<path d="M598 358L727 358" fill="none" stroke-width="1.6" stroke="#903914" stroke-dasharray="5 5"/>
+<text x="660" y="414" text-anchor="middle" font-size="17" font-weight="670" fill="#903914">相差两格</text>
+<text x="30" y="415" text-anchor="start" font-size="17" font-weight="500" fill="#42594f">每格 0.005 BTC</text>
+<rect x="28" y="448" width="336" height="72" fill="#bff4d9" stroke="#096744" stroke-width="1.6" rx="11"/>
+<rect x="396" y="448" width="336" height="72" fill="#ffe297" stroke="#903914" stroke-width="1.6" rx="11"/>
+<text x="196" y="493" text-anchor="middle" font-size="23" font-weight="685" fill="#096744">多头　+0.01 BTC</text>
+<text x="564" y="493" text-anchor="middle" font-size="23" font-weight="685" fill="#903914">空头　−0.01 BTC</text>
+<path d="M28 547L732 547" fill="none" stroke-width="1.6" stroke="#cbdcd3"/>
+<text x="32" y="583" text-anchor="start" font-size="17" font-weight="550" fill="#42594f">只计算合约毛损益，未计交易费、交割费与中途处置。两次换算都用同一面值。</text>
+</svg>

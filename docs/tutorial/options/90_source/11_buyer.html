@@ -1,0 +1,346 @@
+<!doctype html>
+<!-- 由 build.mjs 从同名讲义生成。请编辑 Markdown。 -->
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>报价要冻结 404，实际只花了 383.80，差价什么时候回来？ · 交易系统课</title><link rel="stylesheet" href="../../assets/learn.css"><noscript><style>#menu,.complete,.jump-scene,.player,.meter,.term-filter,.path-tools,.path-stage,.path-dots,.policy-work,.policy-footer,.review-tools,#review-note,.check-question>button,a[href="#draft"],.lab-ui{display:none!important}.hero .wrap{grid-template-columns:1fr}.no-script{font-size:15px;line-height:1.7;padding-block:12px}.no-script a{text-decoration:underline}</style></noscript></head>
+<body data-root="../../" data-id="R4.11"><a class="skip" href="#main">跳至正文</a><header class="top"><div class="wrap"><a class="brand" href="../../learning_roadmap.html"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M2 4H18V9H2ZM10 12H26V17H10ZM2 20H18V25H2Z" fill="currentColor"/></svg>交易系统课</a><nav class="sections" aria-label="本页导航"><a href="#main">导读</a><a href="#lab">实验</a><a href="#tour-controls">逐步走读</a><a href="#quiz">练习</a><a href="#sources">源码</a></nav><a class="md" aria-label="查看本页 Markdown 讲义" href="11_buyer.md">MD</a><button type="button" id="menu" aria-haspopup="dialog"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 5h16M2 10h16M2 15h16" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>目录</button></div><div id="read"></div></header>
+<noscript><p class="no-script wrap">当前可阅读讲义、步骤表和源码。播放动画和交互实验需要启用 JavaScript。<a href="../../learning_roadmap.html#route">查找课程</a>　<a href="../../design/workbook.md">纸笔设计手册</a></p></noscript><section class="hero" id="top"><div class="wrap"><div class="intro"><a class="eyebrow" href="../../learning_roadmap.html#R4">源码　/　期权源码</a><h1>报价要冻结 404，实际只花了 383.80，差价什么时候回来？</h1><p>买方有 800 美元，委托买一张，限价每份四元，每张一百份。挂单费率二十个基点，主动成交费率一百个基点。假设最终以 3.8 主动买入。一路读取报价、余额、冻结和成交代码，找到买方最终可用 416.20 的来历。</p><div class="module-pips" aria-label="模块内课程"><span>R4.11</span><a href="01_contract.html" aria-label="R4.1 把一张三月看涨写进系统，为什么要准备三个不同的编号？" title="把一张三月看涨写进系统，为什么要准备三个不同的编号？"></a><a href="02_chain.html" aria-label="R4.2 期权链第一行不见了，应该查目录、报价还是分页？" title="期权链第一行不见了，应该查目录、报价还是分页？"></a><a href="03_price.html" aria-label="R4.3 估值函数算出 10.4506，怎样不用背公式也能逐行验算？" title="估值函数算出 10.4506，怎样不用背公式也能逐行验算？"></a><a href="04_greeks.html" aria-label="R4.4 定价器和行情表的 Vega 都是 37.52，为什么仍然不能直接照抄？" title="定价器和行情表的 Vega 都是 37.52，为什么仍然不能直接照抄？"></a><a href="05_iv.html" aria-label="R4.5 隐含波动率返回了 500%，为什么还要把价格重新算一遍？" title="隐含波动率返回了 500%，为什么还要把价格重新算一遍？"></a><a href="06_mid.html" aria-label="R4.6 买一五元、卖一三元、上次成交四元，为什么独立取中点有值，完整估值却拒绝？" title="买一五元、卖一三元、上次成交四元，为什么独立取中点有值，完整估值却拒绝？"></a><a href="07_sources.html" aria-label="R4.7 三家都报 120，为什么第一轮仍然沿用 100？" title="三家都报 120，为什么第一轮仍然沿用 100？"></a><a href="08_stress.html" aria-label="R4.8 两层风险金额都写 1747.50，为什么要先运行二十次估值？" title="两层风险金额都写 1747.50，为什么要先运行二十次估值？"></a><a href="09_checkpoint.html" aria-label="R4.9 风险版本从七升到八，为什么合约 31 的标记反而没了？" title="风险版本从七升到八，为什么合约 31 的标记反而没了？"></a><a href="10_bridge.html" aria-label="R4.10 现货扣了八百，期权还没到账，哪一条记录决定下一步？" title="现货扣了八百，期权还没到账，哪一条记录决定下一步？"></a><a href="11_buyer.html" aria-label="R4.11 报价要冻结 404，实际只花了 383.80，差价什么时候回来？" title="报价要冻结 404，实际只花了 383.80，差价什么时候回来？" aria-current="page"></a><a href="12_writer.html" aria-label="R4.12 卖出一张收四百，为什么仓位却要求初始 2200、维持 1398？" title="卖出一张收四百，为什么仓位却要求初始 2200、维持 1398？"></a><a href="13_limits.html" aria-label="R4.13 按一张询价却看到最多四张，点四张下单为什么报持仓超限？" title="按一张询价却看到最多四张，点四张下单为什么报持仓超限？"></a><a href="14_epoch.html" aria-label="R4.14 版本差五、时间差五秒、保证金多一元，哪一个会拦住卖单？" title="版本差五、时间差五秒、保证金多一元，哪一个会拦住卖单？"></a><a href="15_intent.html" aria-label="R4.15 下单请求在路上丢了回包，重发为何没有第二笔冻结？" title="下单请求在路上丢了回包，重发为何没有第二笔冻结？"></a><a href="16_dispatch.html" aria-label="R4.16 领走任务的进程消失了，第二台机器怎样把订单送到正确的簿？" title="领走任务的进程消失了，第二台机器怎样把订单送到正确的簿？"></a><a href="17_amend.html" aria-label="R4.17 改成五元再买三张，为什么订单总量变成四张？" title="改成五元再买三张，为什么订单总量变成四张？"></a><a href="18_cancel.html" aria-label="R4.18 改完立刻撤，投递进程如何知道该撤 17 还是 18？" title="改完立刻撤，投递进程如何知道该撤 17 还是 18？"></a><a href="19_page.html" aria-label="R4.19 一页回执被拒了，为什么卖方已经拿到第一笔四百？" title="一页回执被拒了，为什么卖方已经拿到第一笔四百？"></a><a href="20_flip.html" aria-label="R4.20 一张多仓卖了三张，怎么查到已实现两百和新空仓四千四保证金？" title="一张多仓卖了三张，怎么查到已实现两百和新空仓四千四保证金？"></a><a href="21_cash.html" aria-label="R4.21 撤单已经退钱，迟到成交又去哪找保证金？" title="撤单已经退钱，迟到成交又去哪找保证金？"></a><a href="22_interest.html" aria-label="R4.22 同一份合约的未平仓量，为什么源码里真的能读到三个数字？" title="同一份合约的未平仓量，为什么源码里真的能读到三个数字？"></a><a href="23_health.html" aria-label="R4.23 可用从五百变两百，健康度没变，为什么下一次报价却让它跌破一？" title="可用从五百变两百，健康度没变，为什么下一次报价却让它跌破一？"></a><a href="24_scan.html" aria-label="R4.24 合约 31 总有人触线，32 和 33 怎样轮到检查？" title="合约 31 总有人触线，32 和 33 怎样轮到检查？"></a><a href="25_close.html" aria-label="R4.25 期权空头已经越线，为什么第一轮只有撤单，第二轮可能连强平都没有？" title="期权空头已经越线，为什么第一轮只有撤单，第二轮可能连强平都没有？"></a><a href="26_deficit.html" aria-label="R4.26 回购一千、费用十、罚金二十，手上只有九百，最后缺多少？" title="回购一千、费用十、罚金二十，手上只有九百，最后缺多少？"></a><a href="27_halt.html" aria-label="R4.27 已经过了期权到期时刻，为什么进程还在撤单？" title="已经过了期权到期时刻，为什么进程还在撤单？"></a><a href="28_price.html" aria-label="R4.28 证据写着三路，109.9、110.1 和 150 为什么最后锁成 110？" title="证据写着三路，109.9、110.1 和 150 为什么最后锁成 110？"></a><a href="29_cursor.html" aria-label="R4.29 期权第二页晚了一秒，为什么改时刻可以、改价格不行？" title="期权第二页晚了一秒，为什么改时刻可以、改价格不行？"></a><a href="30_receipts.html" aria-label="R4.30 买方到账 990，卖方只出了 900，怎样解释清算账户和三十元缺口？" title="买方到账 990，卖方只出了 900，怎样解释清算账户和三十元缺口？"></a><a href="31_admin.html" aria-label="R4.31 期权链需要提前换期，管理关闭能不能改掉已经锁定的 110？" title="期权链需要提前换期，管理关闭能不能改掉已经锁定的 110？"></a><a href="32_restore.html" aria-label="R4.32 新节点第一次上线时旧日志已清，如何证明它接住了半条期权链？" title="新节点第一次上线时旧日志已清，如何证明它接住了半条期权链？"></a></div></div><section class="player" data-scene="sourceTrail" data-frames="[[&quot;走读位置&quot;,&quot;可用&quot;,&quot;冻结&quot;,&quot;已支出&quot;,&quot;读图&quot;],[&quot;读取报价请求&quot;,&quot;800&quot;,&quot;0&quot;,&quot;0&quot;,&quot;报价入口接收方向、价格、张数、模式等。&quot;],[&quot;计算预算&quot;,&quot;800&quot;,&quot;0&quot;,&quot;0&quot;,&quot;四乘一百乘一，权利金四百。&quot;],[&quot;选买方分支&quot;,&quot;800&quot;,&quot;0&quot;,&quot;0&quot;,&quot;应冻结 404，钱包够一张。&quot;],[&quot;下单重算&quot;,&quot;800&quot;,&quot;0&quot;,&quot;0&quot;,&quot;先过准入与引擎订单一致性，再求最新报价。&quot;],[&quot;真实冻结&quot;,&quot;396&quot;,&quot;404&quot;,&quot;0&quot;,&quot;余额不足的错误就在资金移动之前。&quot;],[&quot;读取成交金额&quot;,&quot;396&quot;,&quot;20.20&quot;,&quot;383.80&quot;,&quot;这是扣除实际支出后、退余前的拆账。&quot;],[&quot;核对最终可用&quot;,&quot;416.20&quot;,&quot;0&quot;,&quot;383.80&quot;,&quot;整张完成后退还剩余预算。&quot;]]" aria-label="分步动画"><div class="stage"></div><div class="caption" aria-live="polite"></div><div class="controls"><button type="button" class="play">播放</button><button type="button" class="back" aria-label="上一步">←</button><span class="dots"></span><button type="button" class="next" aria-label="下一步">→</button><select class="speed" aria-label="动画速度"><option value="0.7">0.7×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></div></section></div></section>
+<main id="main"><div class="reading wrap"><aside><a class="backlink" href="../../learning_roadmap.html#R4">期权源码</a><nav aria-label="章节定位"><a href="#topic-1">从预算到真实支出</a><a href="#topic-2">逐步走读 · 从预算到真实支出</a><a href="#topic-3">自己验证</a><a href="#quiz">自检与设计练习</a><a href="#sources">源码核对</a></nav><div class="meter"><span>课程进度</span><span class="progress-text"></span><progress aria-label="全课程已学完课数" max="400" value="0"></progress></div></aside><article><h2 id="topic-1">从预算到真实支出</h2><button class="jump-scene" type="button">回到页首逐步播放 ↑</button><div class="table"><table><thead><tr><th scope="col">走读位置</th><th scope="col">可用</th><th scope="col">冻结</th><th scope="col">已支出</th><th scope="col">读图</th></tr></thead><tbody><tr><td data-label="走读位置">读取报价请求</td><td data-label="可用">800</td><td data-label="冻结">0</td><td data-label="已支出">0</td><td data-label="读图">报价入口接收方向、价格、张数、模式等。</td></tr><tr><td data-label="走读位置">计算预算</td><td data-label="可用">800</td><td data-label="冻结">0</td><td data-label="已支出">0</td><td data-label="读图">四乘一百乘一，权利金四百。</td></tr><tr><td data-label="走读位置">选买方分支</td><td data-label="可用">800</td><td data-label="冻结">0</td><td data-label="已支出">0</td><td data-label="读图">应冻结 404，钱包够一张。</td></tr><tr><td data-label="走读位置">下单重算</td><td data-label="可用">800</td><td data-label="冻结">0</td><td data-label="已支出">0</td><td data-label="读图">先过准入与引擎订单一致性，再求最新报价。</td></tr><tr><td data-label="走读位置">真实冻结</td><td data-label="可用">396</td><td data-label="冻结">404</td><td data-label="已支出">0</td><td data-label="读图">余额不足的错误就在资金移动之前。</td></tr><tr><td data-label="走读位置">读取成交金额</td><td data-label="可用">396</td><td data-label="冻结">20.20</td><td data-label="已支出">383.80</td><td data-label="读图">这是扣除实际支出后、退余前的拆账。</td></tr><tr><td data-label="走读位置">核对最终可用</td><td data-label="可用">416.20</td><td data-label="冻结">0</td><td data-label="已支出">383.80</td><td data-label="读图">整张完成后退还剩余预算。</td></tr></tbody></table></div><section class="lab" id="lab" data-lab="opBuyer"><div class="lab-intro"><strong>动手试一试</strong>　保持默认费率，先把钱包改为 400，再恢复 800。比较主动成交和原挂单两种身份的实际扣费。将成交价从 3.8 调到 4，解释哪一个数字一直没变。</div><div class="lab-ui"></div></section><h2 id="topic-2">逐步走读 · 从预算到真实支出</h2><div id="tour-controls"></div><section class="tour-step" id="stop-1"><h3><span>01</span> 读取报价请求</h3><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/order_system/src/options_api.rs#L2307-L2339" data-path="order_system/src/options_api.rs" data-hash="#L2307-L2339">读取报价请求</a><small>order_system/src/options_api.rs 2307–2339</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>2304</i><span class="rs-text">}</span></span>
+<span class="line"><i>2305</i><span class="rs-text"></span></span>
+<span class="line"><i>2306</i><span class="rs-text">#[get(<span class="rs-literal">&quot;/options/v1/margin/quote&quot;</span>)]</span></span>
+<span class="line marked"><i>2307</i><span class="rs-text"><span class="rs-keyword">pub</span> <span class="rs-keyword">async</span> <span class="rs-keyword">fn</span> margin_quote_handler(app: Data&lt;DemoApp&gt;, query: Query&lt;QuoteQuery&gt;) -&gt; HttpResponse {</span></span>
+<span class="line marked"><i>2308</i><span class="rs-text">    <span class="rs-keyword">let</span> backend =</span></span>
+<span class="line marked"><i>2309</i><span class="rs-text">        <span class="rs-keyword">match</span> options_backend_for(&amp;app, query.target.as_deref(), query.symbol.as_deref()).<span class="rs-keyword">await</span> {</span></span>
+<span class="line marked"><i>2310</i><span class="rs-text">            <span class="rs-keyword">Ok</span>(backend) =&gt; backend,</span></span>
+<span class="line marked"><i>2311</i><span class="rs-text">            <span class="rs-keyword">Err</span>(error) =&gt; <span class="rs-keyword">return</span> api_error(error),</span></span>
+<span class="line marked"><i>2312</i><span class="rs-text">        };</span></span>
+<span class="line marked"><i>2313</i><span class="rs-text">    <span class="rs-keyword">let</span> options = <span class="rs-keyword">match</span> backend.options_required() {</span></span>
+<span class="line marked"><i>2314</i><span class="rs-text">        <span class="rs-keyword">Ok</span>(options) =&gt; options,</span></span>
+<span class="line marked"><i>2315</i><span class="rs-text">        <span class="rs-keyword">Err</span>(error) =&gt; <span class="rs-keyword">return</span> api_error(error),</span></span>
+<span class="line marked"><i>2316</i><span class="rs-text">    };</span></span>
+<span class="line marked"><i>2317</i><span class="rs-text">    <span class="rs-keyword">let</span> side = <span class="rs-keyword">match</span> parse_side(&amp;query.side) {</span></span>
+<span class="line marked"><i>2318</i><span class="rs-text">        <span class="rs-keyword">Ok</span>(side) =&gt; side,</span></span>
+<span class="line marked"><i>2319</i><span class="rs-text">        <span class="rs-keyword">Err</span>(error) =&gt; <span class="rs-keyword">return</span> api_error(error),</span></span>
+<span class="line marked"><i>2320</i><span class="rs-text">    };</span></span>
+<span class="line marked"><i>2321</i><span class="rs-text">    <span class="rs-keyword">let</span> leverage = query.leverage.unwrap_or(0);</span></span>
+<span class="line marked"><i>2322</i><span class="rs-text">    <span class="rs-keyword">let</span> margin_mode = <span class="rs-keyword">match</span> parse_margin_mode(query.margin_mode.as_deref(), leverage) {</span></span>
+<span class="line marked"><i>2323</i><span class="rs-text">        <span class="rs-keyword">Ok</span>(mode) =&gt; mode,</span></span>
+<span class="line marked"><i>2324</i><span class="rs-text">        <span class="rs-keyword">Err</span>(error) =&gt; <span class="rs-keyword">return</span> api_error(error),</span></span>
+<span class="line marked"><i>2325</i><span class="rs-text">    };</span></span>
+<span class="line marked"><i>2326</i><span class="rs-text">    <span class="rs-keyword">match</span> options</span></span>
+<span class="line marked"><i>2327</i><span class="rs-text">        .margin_quote(</span></span>
+<span class="line marked"><i>2328</i><span class="rs-text">            query.user_id,</span></span>
+<span class="line marked"><i>2329</i><span class="rs-text">            side,</span></span>
+<span class="line marked"><i>2330</i><span class="rs-text">            query.price,</span></span>
+<span class="line marked"><i>2331</i><span class="rs-text">            query.volume,</span></span>
+<span class="line marked"><i>2332</i><span class="rs-text">            query.reduce_only,</span></span>
+<span class="line marked"><i>2333</i><span class="rs-text">            margin_mode,</span></span>
+<span class="line marked"><i>2334</i><span class="rs-text">            leverage,</span></span>
+<span class="line marked"><i>2335</i><span class="rs-text">        )</span></span>
+<span class="line marked"><i>2336</i><span class="rs-text">        .<span class="rs-keyword">await</span></span></span>
+<span class="line marked"><i>2337</i><span class="rs-text">    {</span></span>
+<span class="line marked"><i>2338</i><span class="rs-text">        <span class="rs-keyword">Ok</span>(quote) =&gt; HttpResponse::<span class="rs-keyword">Ok</span>().json(quote),</span></span>
+<span class="line marked"><i>2339</i><span class="rs-text">        <span class="rs-keyword">Err</span>(error) =&gt; api_error(error),</span></span>
+<span class="line"><i>2340</i><span class="rs-text">    }</span></span>
+<span class="line"><i>2341</i><span class="rs-text">}</span></span>
+<span class="line"><i>2342</i><span class="rs-text"></span></span></code></pre></div><p>服务先解析目标和合约，再解析方向与保证金模式。它把参数交给下游取一份报价，成功就序列化返回。要找到实际扣款位置，必须继续追正式下单命令。查询本身不会创建可送往引擎的订单。</p></section><section class="tour-step" id="stop-2"><h3><span>02</span> 计算预算</h3><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/options_ledger/src/state.rs#L2655-L2685" data-path="options_ledger/src/state.rs" data-hash="#L2655-L2685">计算预算</a><small>options_ledger/src/state.rs 2655–2685</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>2652</i><span class="rs-text">        now_ms: u64,</span></span>
+<span class="line"><i>2653</i><span class="rs-text">        exclude_order: Option&lt;OrderId&gt;,</span></span>
+<span class="line"><i>2654</i><span class="rs-text">    ) -&gt; Result&lt;OptionMarginQuote, OptionErrorCode&gt; {</span></span>
+<span class="line marked"><i>2655</i><span class="rs-text">        <span class="rs-keyword">if</span> price &lt;= Fixed::ZERO</span></span>
+<span class="line marked"><i>2656</i><span class="rs-text">            || volume &lt;= Fixed::ZERO</span></span>
+<span class="line marked"><i>2657</i><span class="rs-text">            || volume &lt; spec.min_order</span></span>
+<span class="line marked"><i>2658</i><span class="rs-text">            || volume &gt; spec.max_order</span></span>
+<span class="line marked"><i>2659</i><span class="rs-text">            || !price.is_multiple_of(spec.price_tick)</span></span>
+<span class="line marked"><i>2660</i><span class="rs-text">            || !volume.is_multiple_of(spec.qty_step)</span></span>
+<span class="line marked"><i>2661</i><span class="rs-text">        {</span></span>
+<span class="line marked"><i>2662</i><span class="rs-text">            <span class="rs-keyword">return</span> <span class="rs-keyword">Err</span>(OptionErrorCode::InvalidOrder);</span></span>
+<span class="line marked"><i>2663</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>2664</i><span class="rs-text">        <span class="rs-keyword">let</span> policy = <span class="rs-keyword">self</span>.risk_policies.get(&amp;spec.underlying_id).cloned();</span></span>
+<span class="line marked"><i>2665</i><span class="rs-text">        <span class="rs-keyword">let</span> cap = policy</span></span>
+<span class="line marked"><i>2666</i><span class="rs-text">            .as_ref()</span></span>
+<span class="line marked"><i>2667</i><span class="rs-text">            .map_or(spec.max_leverage, |policy| policy.leverage_cap(margin_mode))</span></span>
+<span class="line marked"><i>2668</i><span class="rs-text">            .min(spec.max_leverage)</span></span>
+<span class="line marked"><i>2669</i><span class="rs-text">            .max(1);</span></span>
+<span class="line marked"><i>2670</i><span class="rs-text">        <span class="rs-keyword">let</span> leverage = <span class="rs-keyword">if</span> requested_leverage == 0 {</span></span>
+<span class="line marked"><i>2671</i><span class="rs-text">            cap</span></span>
+<span class="line marked"><i>2672</i><span class="rs-text">        } <span class="rs-keyword">else</span> {</span></span>
+<span class="line marked"><i>2673</i><span class="rs-text">            requested_leverage</span></span>
+<span class="line marked"><i>2674</i><span class="rs-text">        };</span></span>
+<span class="line marked"><i>2675</i><span class="rs-text">        <span class="rs-keyword">if</span> leverage &gt; cap || leverage == 0 {</span></span>
+<span class="line marked"><i>2676</i><span class="rs-text">            <span class="rs-keyword">return</span> <span class="rs-keyword">Err</span>(OptionErrorCode::LeverageAboveCap);</span></span>
+<span class="line marked"><i>2677</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>2678</i><span class="rs-text"></span></span>
+<span class="line marked"><i>2679</i><span class="rs-text">        <span class="rs-keyword">let</span> multiplier = spec.contract_multiplier;</span></span>
+<span class="line marked"><i>2680</i><span class="rs-text">        <span class="rs-keyword">let</span> premium = price * multiplier * volume;</span></span>
+<span class="line marked"><i>2681</i><span class="rs-text">        <span class="rs-keyword">let</span> fee_rate = spec</span></span>
+<span class="line marked"><i>2682</i><span class="rs-text">            .maker_fee_rate</span></span>
+<span class="line marked"><i>2683</i><span class="rs-text">            .max(spec.taker_fee_rate)</span></span>
+<span class="line marked"><i>2684</i><span class="rs-text">            .max(Fixed::ZERO);</span></span>
+<span class="line marked"><i>2685</i><span class="rs-text">        <span class="rs-keyword">let</span> fee = premium * fee_rate;</span></span>
+<span class="line"><i>2686</i><span class="rs-text"></span></span>
+<span class="line"><i>2687</i><span class="rs-text">        <span class="rs-keyword">let</span> position = <span class="rs-keyword">self</span>.positions.get(&amp;(user, spec.contract_id));</span></span>
+<span class="line"><i>2688</i><span class="rs-text">        <span class="rs-keyword">let</span> current_size = position.map_or(Fixed::ZERO, |position| position.size);</span></span></code></pre></div><p>先检查数量范围、价格跳动与步长，接着检查杠杆上限。预算费率从两类费率和零中取最大，这里是 1%，所以预留四美元。下单前不知道最后由谁主动成交，按较高成本准备。</p></section><section class="tour-step" id="stop-3"><h3><span>03</span> 选买方分支</h3><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/options_ledger/src/state.rs#L2841-L2857" data-path="options_ledger/src/state.rs" data-hash="#L2841-L2857">选买方分支</a><small>options_ledger/src/state.rs 2841–2857</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>2838</i><span class="rs-text">            }</span></span>
+<span class="line"><i>2839</i><span class="rs-text">        }</span></span>
+<span class="line"><i>2840</i><span class="rs-text"></span></span>
+<span class="line marked"><i>2841</i><span class="rs-text">        <span class="rs-keyword">let</span> required_hold = <span class="rs-keyword">match</span> (side, reduce_only) {</span></span>
+<span class="line marked"><i>2842</i><span class="rs-text">            (OrderSide::Buy, _) =&gt; premium + fee,</span></span>
+<span class="line marked"><i>2843</i><span class="rs-text">            (OrderSide::Sell, <span class="rs-keyword">true</span>) =&gt; fee,</span></span>
+<span class="line marked"><i>2844</i><span class="rs-text">            (OrderSide::Sell, <span class="rs-keyword">false</span>) =&gt; im_per_contract * volume + fee,</span></span>
+<span class="line marked"><i>2845</i><span class="rs-text">        };</span></span>
+<span class="line marked"><i>2846</i><span class="rs-text">        <span class="rs-keyword">let</span> available = <span class="rs-keyword">self</span>.available(user, spec.settlement_asset);</span></span>
+<span class="line marked"><i>2847</i><span class="rs-text">        <span class="rs-keyword">let</span> per_contract_hold = <span class="rs-keyword">match</span> (side, reduce_only) {</span></span>
+<span class="line marked"><i>2848</i><span class="rs-text">            (OrderSide::Buy, _) =&gt; (price * multiplier) * (Fixed::from_units(1) + fee_rate),</span></span>
+<span class="line marked"><i>2849</i><span class="rs-text">            (OrderSide::Sell, <span class="rs-keyword">true</span>) =&gt; fee_rate * price * multiplier,</span></span>
+<span class="line marked"><i>2850</i><span class="rs-text">            (OrderSide::Sell, <span class="rs-keyword">false</span>) =&gt; im_per_contract + fee_rate * price * multiplier,</span></span>
+<span class="line marked"><i>2851</i><span class="rs-text">        };</span></span>
+<span class="line marked"><i>2852</i><span class="rs-text">        <span class="rs-keyword">let</span> max_contracts = <span class="rs-keyword">if</span> per_contract_hold &gt; Fixed::ZERO {</span></span>
+<span class="line marked"><i>2853</i><span class="rs-text">            (available / per_contract_hold).floor_to_multiple(spec.qty_step)</span></span>
+<span class="line marked"><i>2854</i><span class="rs-text">        } <span class="rs-keyword">else</span> {</span></span>
+<span class="line marked"><i>2855</i><span class="rs-text">            spec.max_order</span></span>
+<span class="line marked"><i>2856</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>2857</i><span class="rs-text">        .min(spec.max_order);</span></span>
+<span class="line"><i>2858</i><span class="rs-text">        <span class="rs-keyword">let</span> effective_leverage = <span class="rs-keyword">if</span> required_hold &gt; Fixed::ZERO {</span></span>
+<span class="line"><i>2859</i><span class="rs-text">            (price * multiplier * volume) / required_hold</span></span>
+<span class="line"><i>2860</i><span class="rs-text">        } <span class="rs-keyword">else</span> {</span></span></code></pre></div><p>买方无论开多还是回购减空，都要准备权利金和费用。每张所需和总额分别计算。800 除以 404，向下贴合一张步长，只够一张。卖出只减仓的费用分支不能套在买回空头上。</p></section><section class="tour-step" id="stop-4"><h3><span>04</span> 下单重算</h3><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/options_ledger/src/state.rs#L2942-L2977" data-path="options_ledger/src/state.rs" data-hash="#L2942-L2977">下单重算</a><small>options_ledger/src/state.rs 2942–2977</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>2939</i><span class="rs-text">        <span class="rs-keyword">if</span> <span class="rs-keyword">self</span>.orders.contains_key(&amp;order_id) {</span></span>
+<span class="line"><i>2940</i><span class="rs-text">            <span class="rs-keyword">return</span> <span class="rs-keyword">Err</span>(OptionErrorCode::InvalidOrder);</span></span>
+<span class="line"><i>2941</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>2942</i><span class="rs-text">        <span class="rs-keyword">let</span> spec = <span class="rs-keyword">self</span></span></span>
+<span class="line marked"><i>2943</i><span class="rs-text">            .contracts</span></span>
+<span class="line marked"><i>2944</i><span class="rs-text">            .get(&amp;contract)</span></span>
+<span class="line marked"><i>2945</i><span class="rs-text">            .ok_or(OptionErrorCode::UnknownContract)?</span></span>
+<span class="line marked"><i>2946</i><span class="rs-text">            .clone();</span></span>
+<span class="line marked"><i>2947</i><span class="rs-text">        <span class="rs-keyword">self</span>.check_entry_gates(&amp;spec, reduce_only, now_ms)?;</span></span>
+<span class="line marked"><i>2948</i><span class="rs-text">        <span class="rs-keyword">self</span>.check_engine_order(&amp;spec, side, price, volume, engine_order)?;</span></span>
+<span class="line marked"><i>2949</i><span class="rs-text"></span></span>
+<span class="line marked"><i>2950</i><span class="rs-text">        <span class="rs-keyword">let</span> quote = <span class="rs-keyword">self</span>.quote_for(</span></span>
+<span class="line marked"><i>2951</i><span class="rs-text">            user,</span></span>
+<span class="line marked"><i>2952</i><span class="rs-text">            &amp;spec,</span></span>
+<span class="line marked"><i>2953</i><span class="rs-text">            side,</span></span>
+<span class="line marked"><i>2954</i><span class="rs-text">            price,</span></span>
+<span class="line marked"><i>2955</i><span class="rs-text">            volume,</span></span>
+<span class="line marked"><i>2956</i><span class="rs-text">            reduce_only,</span></span>
+<span class="line marked"><i>2957</i><span class="rs-text">            margin_mode,</span></span>
+<span class="line marked"><i>2958</i><span class="rs-text">            requested_leverage,</span></span>
+<span class="line marked"><i>2959</i><span class="rs-text">            now_ms,</span></span>
+<span class="line marked"><i>2960</i><span class="rs-text">        )?;</span></span>
+<span class="line marked"><i>2961</i><span class="rs-text">        <span class="rs-keyword">if</span> expected_risk_epoch != 0</span></span>
+<span class="line marked"><i>2962</i><span class="rs-text">            &amp;&amp; side == OrderSide::Sell</span></span>
+<span class="line marked"><i>2963</i><span class="rs-text">            &amp;&amp; !reduce_only</span></span>
+<span class="line marked"><i>2964</i><span class="rs-text">            &amp;&amp; (expected_risk_epoch &gt; quote.risk_epoch</span></span>
+<span class="line marked"><i>2965</i><span class="rs-text">                || quote.risk_epoch.saturating_sub(expected_risk_epoch) &gt; RISK_EPOCH_ACCEPT_WINDOW)</span></span>
+<span class="line marked"><i>2966</i><span class="rs-text">        {</span></span>
+<span class="line marked"><i>2967</i><span class="rs-text">            <span class="rs-comment">// A bounded window lets a human-paced quote/submit cycle survive</span></span></span>
+<span class="line marked"><i>2968</i><span class="rs-text">            <span class="rs-comment">// the pricer's periodic epoch advance while still rejecting a</span></span></span>
+<span class="line marked"><i>2969</i><span class="rs-text">            <span class="rs-comment">// stale or future quote. The quote is recomputed at apply time</span></span></span>
+<span class="line marked"><i>2970</i><span class="rs-text">            <span class="rs-comment">// with the current checkpoint; `max_initial_margin` still caps any</span></span></span>
+<span class="line marked"><i>2971</i><span class="rs-text">            <span class="rs-comment">// margin increase. Buys are paid in full and reduce-only orders</span></span></span>
+<span class="line marked"><i>2972</i><span class="rs-text">            <span class="rs-comment">// add no risk, so neither depends on the checkpoint epoch.</span></span></span>
+<span class="line marked"><i>2973</i><span class="rs-text">            <span class="rs-keyword">return</span> <span class="rs-keyword">Err</span>(OptionErrorCode::StaleRisk);</span></span>
+<span class="line marked"><i>2974</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>2975</i><span class="rs-text">        <span class="rs-keyword">if</span> max_initial_margin &gt; Fixed::ZERO &amp;&amp; quote.initial_margin &gt; max_initial_margin {</span></span>
+<span class="line marked"><i>2976</i><span class="rs-text">            <span class="rs-keyword">return</span> <span class="rs-keyword">Err</span>(OptionErrorCode::QuoteExceeded);</span></span>
+<span class="line marked"><i>2977</i><span class="rs-text">        }</span></span>
+<span class="line"><i>2978</i><span class="rs-text">        <span class="rs-keyword">if</span> quote.required_hold &gt; Fixed::ZERO {</span></span>
+<span class="line"><i>2979</i><span class="rs-text">            <span class="rs-keyword">if</span> hold_id == 0 {</span></span>
+<span class="line"><i>2980</i><span class="rs-text">                <span class="rs-keyword">return</span> <span class="rs-keyword">Err</span>(OptionErrorCode::InvalidOrder);</span></span></code></pre></div><p>正式意向不会只相信客户端传来的预算数。状态机重新检查合约、订单形状，再按最新输入计算。买单跳过特定的卖方轮次差判断，仍需通过其他条件。有策略时完全缺少检查点与检查点变旧也有区别。</p></section><section class="tour-step" id="stop-5"><h3><span>05</span> 真实冻结</h3><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/options_ledger/src/state.rs#L2978-L2996" data-path="options_ledger/src/state.rs" data-hash="#L2978-L2996">真实冻结</a><small>options_ledger/src/state.rs 2978–2996</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>2975</i><span class="rs-text">        <span class="rs-keyword">if</span> max_initial_margin &gt; Fixed::ZERO &amp;&amp; quote.initial_margin &gt; max_initial_margin {</span></span>
+<span class="line"><i>2976</i><span class="rs-text">            <span class="rs-keyword">return</span> <span class="rs-keyword">Err</span>(OptionErrorCode::QuoteExceeded);</span></span>
+<span class="line"><i>2977</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>2978</i><span class="rs-text">        <span class="rs-keyword">if</span> quote.required_hold &gt; Fixed::ZERO {</span></span>
+<span class="line marked"><i>2979</i><span class="rs-text">            <span class="rs-keyword">if</span> hold_id == 0 {</span></span>
+<span class="line marked"><i>2980</i><span class="rs-text">                <span class="rs-keyword">return</span> <span class="rs-keyword">Err</span>(OptionErrorCode::InvalidOrder);</span></span>
+<span class="line marked"><i>2981</i><span class="rs-text">            }</span></span>
+<span class="line marked"><i>2982</i><span class="rs-text">            <span class="rs-keyword">let</span> asset = spec.settlement_asset;</span></span>
+<span class="line marked"><i>2983</i><span class="rs-text">            <span class="rs-keyword">if</span> <span class="rs-keyword">self</span>.available(user, asset) &lt; quote.required_hold {</span></span>
+<span class="line marked"><i>2984</i><span class="rs-text">                <span class="rs-keyword">return</span> <span class="rs-keyword">Err</span>(OptionErrorCode::InsufficientCollateral);</span></span>
+<span class="line marked"><i>2985</i><span class="rs-text">            }</span></span>
+<span class="line marked"><i>2986</i><span class="rs-text">            <span class="rs-keyword">self</span>.adjust_user_available(user, asset, -quote.required_hold);</span></span>
+<span class="line marked"><i>2987</i><span class="rs-text">            <span class="rs-keyword">self</span>.adjust_user_held(user, asset, quote.required_hold);</span></span>
+<span class="line marked"><i>2988</i><span class="rs-text">            <span class="rs-keyword">self</span>.holds.insert(</span></span>
+<span class="line marked"><i>2989</i><span class="rs-text">                hold_id,</span></span>
+<span class="line marked"><i>2990</i><span class="rs-text">                Hold {</span></span>
+<span class="line marked"><i>2991</i><span class="rs-text">                    id: hold_id,</span></span>
+<span class="line marked"><i>2992</i><span class="rs-text">                    user,</span></span>
+<span class="line marked"><i>2993</i><span class="rs-text">                    asset,</span></span>
+<span class="line marked"><i>2994</i><span class="rs-text">                    amount: quote.required_hold,</span></span>
+<span class="line marked"><i>2995</i><span class="rs-text">                },</span></span>
+<span class="line marked"><i>2996</i><span class="rs-text">            );</span></span>
+<span class="line"><i>2997</i><span class="rs-text">        }</span></span>
+<span class="line"><i>2998</i><span class="rs-text">        <span class="rs-keyword">let</span> order = OrderIntent {</span></span>
+<span class="line"><i>2999</i><span class="rs-text">            id: order_id,</span></span></code></pre></div><p>冻结为正时检查冻结编号和结算资产可用。把 404 从可用转到冻结，保存冻结记录。此时二者相加仍等于八百。若原来仅有四百，会在移动之前失败，不能等成交便宜一点再补齐。</p></section><section class="tour-step" id="stop-6"><h3><span>06</span> 读取成交金额</h3><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/options_ledger/src/state.rs#L3863-L3903" data-path="options_ledger/src/state.rs" data-hash="#L3863-L3903">读取成交金额</a><small>options_ledger/src/state.rs 3863–3903</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>3860</i><span class="rs-text">            <span class="rs-keyword">return</span> <span class="rs-keyword">Ok</span>(<span class="rs-keyword">false</span>);</span></span>
+<span class="line"><i>3861</i><span class="rs-text">        }</span></span>
+<span class="line"><i>3862</i><span class="rs-text"></span></span>
+<span class="line marked"><i>3863</i><span class="rs-text">        <span class="rs-keyword">let</span> (buyer_id, buyer_is_taker, seller_id, seller_is_taker) = <span class="rs-keyword">match</span> event.side {</span></span>
+<span class="line marked"><i>3864</i><span class="rs-text">            OrderSide::Buy =&gt; (<span class="rs-keyword">Some</span>(taker_id), <span class="rs-keyword">true</span>, maker_id, <span class="rs-keyword">false</span>),</span></span>
+<span class="line marked"><i>3865</i><span class="rs-text">            OrderSide::Sell =&gt; (maker_id, <span class="rs-keyword">false</span>, <span class="rs-keyword">Some</span>(taker_id), <span class="rs-keyword">true</span>),</span></span>
+<span class="line marked"><i>3866</i><span class="rs-text">        };</span></span>
+<span class="line marked"><i>3867</i><span class="rs-text">        <span class="rs-keyword">let</span> (buyer_fee, seller_fee) = <span class="rs-keyword">if</span> buyer_is_taker {</span></span>
+<span class="line marked"><i>3868</i><span class="rs-text">            (event.taker_fee, event.maker_fee)</span></span>
+<span class="line marked"><i>3869</i><span class="rs-text">        } <span class="rs-keyword">else</span> {</span></span>
+<span class="line marked"><i>3870</i><span class="rs-text">            (event.maker_fee, event.taker_fee)</span></span>
+<span class="line marked"><i>3871</i><span class="rs-text">        };</span></span>
+<span class="line marked"><i>3872</i><span class="rs-text">        <span class="rs-keyword">let</span> spec = <span class="rs-keyword">self</span></span></span>
+<span class="line marked"><i>3873</i><span class="rs-text">            .contracts</span></span>
+<span class="line marked"><i>3874</i><span class="rs-text">            .get(&amp;taker.contract)</span></span>
+<span class="line marked"><i>3875</i><span class="rs-text">            .ok_or(OptionErrorCode::UnknownContract)?;</span></span>
+<span class="line marked"><i>3876</i><span class="rs-text">        <span class="rs-keyword">if</span> matches!(</span></span>
+<span class="line marked"><i>3877</i><span class="rs-text">            spec.status,</span></span>
+<span class="line marked"><i>3878</i><span class="rs-text">            ContractStatus::Settled | ContractStatus::Delisted</span></span>
+<span class="line marked"><i>3879</i><span class="rs-text">        ) {</span></span>
+<span class="line marked"><i>3880</i><span class="rs-text">            <span class="rs-comment">// Settlement already fixed every position and paid every holder.</span></span></span>
+<span class="line marked"><i>3881</i><span class="rs-text">            <span class="rs-comment">// A late fill (a stale event page or a retried engine write) must</span></span></span>
+<span class="line marked"><i>3882</i><span class="rs-text">            <span class="rs-comment">// not reopen a position or move collateral after that boundary.</span></span></span>
+<span class="line marked"><i>3883</i><span class="rs-text">            <span class="rs-keyword">return</span> <span class="rs-keyword">Ok</span>(<span class="rs-keyword">false</span>);</span></span>
+<span class="line marked"><i>3884</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>3885</i><span class="rs-text">        <span class="rs-keyword">let</span> asset = spec.settlement_asset;</span></span>
+<span class="line marked"><i>3886</i><span class="rs-text">        <span class="rs-keyword">let</span> multiplier = spec.contract_multiplier;</span></span>
+<span class="line marked"><i>3887</i><span class="rs-text">        <span class="rs-keyword">let</span> premium = event.price * multiplier * taker_qty;</span></span>
+<span class="line marked"><i>3888</i><span class="rs-text">        <span class="rs-keyword">let</span> buyer_fee = buyer_fee * multiplier;</span></span>
+<span class="line marked"><i>3889</i><span class="rs-text">        <span class="rs-keyword">let</span> seller_fee = seller_fee * multiplier;</span></span>
+<span class="line marked"><i>3890</i><span class="rs-text">        <span class="rs-keyword">let</span> buyer_due = premium + buyer_fee;</span></span>
+<span class="line marked"><i>3891</i><span class="rs-text">        <span class="rs-keyword">let</span> seller_credit = premium - seller_fee;</span></span>
+<span class="line marked"><i>3892</i><span class="rs-text"></span></span>
+<span class="line marked"><i>3893</i><span class="rs-text">        <span class="rs-comment">// Cash leg. A bound side pays from its own order hold (premium was</span></span></span>
+<span class="line marked"><i>3894</i><span class="rs-text">        <span class="rs-comment">// reserved there); an unknown side or a shortfall falls to clearing.</span></span></span>
+<span class="line marked"><i>3895</i><span class="rs-text">        <span class="rs-keyword">let</span> buyer_order = buyer_id.and_then(|id| <span class="rs-keyword">self</span>.orders.get(&amp;id).copied());</span></span>
+<span class="line marked"><i>3896</i><span class="rs-text">        <span class="rs-keyword">if</span> <span class="rs-keyword">let</span> <span class="rs-keyword">Some</span>(order) = buyer_order {</span></span>
+<span class="line marked"><i>3897</i><span class="rs-text">            <span class="rs-keyword">let</span> paid = <span class="rs-keyword">self</span>.consume_order_funds(&amp;order, buyer_due);</span></span>
+<span class="line marked"><i>3898</i><span class="rs-text">            <span class="rs-keyword">if</span> paid &lt; buyer_due {</span></span>
+<span class="line marked"><i>3899</i><span class="rs-text">                <span class="rs-keyword">self</span>.clearing(asset).available -= buyer_due - paid;</span></span>
+<span class="line marked"><i>3900</i><span class="rs-text">            }</span></span>
+<span class="line marked"><i>3901</i><span class="rs-text">        } <span class="rs-keyword">else</span> {</span></span>
+<span class="line marked"><i>3902</i><span class="rs-text">            <span class="rs-keyword">self</span>.clearing(asset).available -= buyer_due;</span></span>
+<span class="line marked"><i>3903</i><span class="rs-text">        }</span></span>
+<span class="line"><i>3904</i><span class="rs-text">        <span class="rs-keyword">if</span> <span class="rs-keyword">let</span> <span class="rs-keyword">Some</span>(seller_id) = seller_id {</span></span>
+<span class="line"><i>3905</i><span class="rs-text">            <span class="rs-keyword">let</span> seller = <span class="rs-keyword">self</span></span></span>
+<span class="line"><i>3906</i><span class="rs-text">                .orders</span></span></code></pre></div><p>主动方买入，取主动费乘一百。每份 3.8 乘一百得到 380，手续费另付 3.80。调用买方订单资金消耗逻辑。图中把一次命令内部拆成两个瞬间便于算账，外部请求不能指定读取到这一半状态。</p></section><section class="tour-step" id="stop-7"><h3><span>07</span> 核对最终可用</h3><div class="codebox"><div><div class="code-meta"><a class="source-link" href="../../tests/options_examples.rs#L445-L469" data-path="docs/tutorial/tests/options_examples.rs" data-hash="#L445-L469">核对最终可用</a><small>docs/tutorial/tests/options_examples.rs 445–469</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>442</i><span class="rs-text">            checkpoint: table(40, u(4), u(1748)),</span></span>
+<span class="line"><i>443</i><span class="rs-text">        },</span></span>
+<span class="line"><i>444</i><span class="rs-text">    );</span></span>
+<span class="line marked"><i>445</i><span class="rs-text">    accept(&amp;<span class="rs-keyword">mut</span> s, buy);</span></span>
+<span class="line marked"><i>446</i><span class="rs-text">    assert_eq!((s.available(7, USD), s.held(7, USD)), (u(396), u(404)));</span></span>
+<span class="line marked"><i>447</i><span class="rs-text">    <span class="rs-keyword">let</span> <span class="rs-keyword">mut</span> ask = intent(502, 8, OrderSide::Sell, 4, 1);</span></span>
+<span class="line marked"><i>448</i><span class="rs-text">    <span class="rs-keyword">if</span> <span class="rs-keyword">let</span> OptionCommand::PlaceOptionIntent {</span></span>
+<span class="line marked"><i>449</i><span class="rs-text">        price,</span></span>
+<span class="line marked"><i>450</i><span class="rs-text">        engine_order,</span></span>
+<span class="line marked"><i>451</i><span class="rs-text">        ..</span></span>
+<span class="line marked"><i>452</i><span class="rs-text">    } = &amp;<span class="rs-keyword">mut</span> ask</span></span>
+<span class="line marked"><i>453</i><span class="rs-text">    {</span></span>
+<span class="line marked"><i>454</i><span class="rs-text">        *price = u(38) / u(10);</span></span>
+<span class="line marked"><i>455</i><span class="rs-text">        engine_order.price = *price;</span></span>
+<span class="line marked"><i>456</i><span class="rs-text">    }</span></span>
+<span class="line marked"><i>457</i><span class="rs-text">    accept(&amp;<span class="rs-keyword">mut</span> s, ask);</span></span>
+<span class="line marked"><i>458</i><span class="rs-text">    bind(&amp;<span class="rs-keyword">mut</span> s, 501, 17);</span></span>
+<span class="line marked"><i>459</i><span class="rs-text">    bind(&amp;<span class="rs-keyword">mut</span> s, 502, 19);</span></span>
+<span class="line marked"><i>460</i><span class="rs-text">    <span class="rs-keyword">let</span> <span class="rs-keyword">mut</span> execution = fill(0, 17, 4, 1);</span></span>
+<span class="line marked"><i>461</i><span class="rs-text">    execution.price = u(38) / u(10);</span></span>
+<span class="line marked"><i>462</i><span class="rs-text">    execution.notional = execution.price;</span></span>
+<span class="line marked"><i>463</i><span class="rs-text">    execution.taker_fee = execution.price / u(100);</span></span>
+<span class="line marked"><i>464</i><span class="rs-text">    execution.maker_fee = execution.price * u(2) / u(1000);</span></span>
+<span class="line marked"><i>465</i><span class="rs-text">    accept(&amp;<span class="rs-keyword">mut</span> s, page(vec![execution]));</span></span>
+<span class="line marked"><i>466</i><span class="rs-text">    assert_eq!(s.available(7, USD), u(4162) / u(10));</span></span>
+<span class="line marked"><i>467</i><span class="rs-text">    assert_eq!(s.held(7, USD), Fixed::ZERO);</span></span>
+<span class="line marked"><i>468</i><span class="rs-text">    assert_eq!(s.available(8, USD) + s.held(8, USD), u(537924) / u(100));</span></span>
+<span class="line marked"><i>469</i><span class="rs-text">    s.validate().unwrap();</span></span>
+<span class="line"><i>470</i><span class="rs-text">}</span></span>
+<span class="line"><i>471</i><span class="rs-text"></span></span>
+<span class="line"><i>472</i><span class="rs-text">#[test]</span></span></code></pre></div><p>随课例子先断言冻结 404，再构造一份 3.8 的卖单和实际回执。最后断言买方没有冻结，可用 416.20。卖方两栏合计增加 379.24，差的 4.56 是双方费用合计。</p></section><h2 id="topic-3">自己验证</h2><p><code>cargo test --locked --manifest-path options_ledger/Cargo.toml --test options_e2e fees_are_charged_on_both_fill_sides</code></p><p>另运行 <code>node docs/tutorial/tests/rust-examples.mjs --options</code>。找到 a_fully_paid 开头的测试，核对 396、404、416.20 与卖方两栏合计。</p><h2 id="quiz">自检与设计练习</h2><details class="quiz"><summary>如果等到撤单才释放全部余额，整张已经成交的订单怎么办？</summary><div class="answer"><p>最后一笔成交也会进入终结逻辑，剩余冻结会在这里释放，无需再制造一张撤单请求。</p></div></details><details class="quiz"><summary>买回平空为什么还要预留权利金？</summary><div class="answer"><p>回购仍然要向市场上的卖方支付买入价。平仓会释放原保证金，但支付预算在订单受理时已先检查。</p></div></details><nav class="related practice" aria-label="延伸实验"><strong>把这一课放回整笔交易</strong><a href="../../recovery.html#fault-reserve"><span>故障演练 · 成交降价 →</span></a><a href="../../architecture.html#path-premium"><span>消息动画 · 期权成交 →</span></a></nav><nav class="related" aria-label="关联课程"><strong>回到原理与设计</strong><a href="../01_rights/01_ticket.html"><b>O1.1</b><span>屏幕写着 4 美元，买一张却花掉 400？</span></a><a href="../04_margin/02_buyer.html"><b>O4.2</b><span>买方已经全额支付，为什么下单时仍差 4 美元？</span></a><a href="../04_margin/09_size.html"><b>O4.9</b><span>报价说最多两张，为什么发两张仍会被拒绝？</span></a><a href="../06_positions/01_cash.html"><b>O6.1</b><span>一张 400 的期权成交，买方少了 404，卖方为什么只多 399.2？</span></a><a href="../06_positions/02_partial.html"><b>O6.2</b><span>买两张只成交一张，为什么冻结还比一张的预算多？</span></a></nav><h2 id="sources">源码核对</h2><details class="proof"><summary>成交量更新和全部成交终结<small>options_ledger/src/state.rs 4324–4359</small></summary><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/options_ledger/src/state.rs#L4324-L4359" data-path="options_ledger/src/state.rs" data-hash="#L4324-L4359">成交量更新和全部成交终结</a><small>options_ledger/src/state.rs 4324–4359</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>4321</i><span class="rs-text">        taken</span></span>
+<span class="line"><i>4322</i><span class="rs-text">    }</span></span>
+<span class="line"><i>4323</i><span class="rs-text"></span></span>
+<span class="line marked"><i>4324</i><span class="rs-text">    <span class="rs-keyword">fn</span> fill_order(&amp;<span class="rs-keyword">mut</span> <span class="rs-keyword">self</span>, order_id: OrderId, qty: Fixed, seq: u64) {</span></span>
+<span class="line marked"><i>4325</i><span class="rs-text">        <span class="rs-keyword">let</span> <span class="rs-keyword">Some</span>(<span class="rs-keyword">mut</span> order) = <span class="rs-keyword">self</span>.orders.get(&amp;order_id).copied() <span class="rs-keyword">else</span> {</span></span>
+<span class="line marked"><i>4326</i><span class="rs-text">            <span class="rs-keyword">return</span>;</span></span>
+<span class="line marked"><i>4327</i><span class="rs-text">        };</span></span>
+<span class="line marked"><i>4328</i><span class="rs-text">        <span class="rs-keyword">let</span> was_terminal = order.state.is_terminal();</span></span>
+<span class="line marked"><i>4329</i><span class="rs-text">        <span class="rs-keyword">let</span> qty = qty.min(order.open_volume());</span></span>
+<span class="line marked"><i>4330</i><span class="rs-text">        <span class="rs-keyword">if</span> qty &lt;= Fixed::ZERO {</span></span>
+<span class="line marked"><i>4331</i><span class="rs-text">            <span class="rs-keyword">return</span>;</span></span>
+<span class="line marked"><i>4332</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>4333</i><span class="rs-text">        order.filled_volume += qty;</span></span>
+<span class="line marked"><i>4334</i><span class="rs-text">        order.updated_seq = seq;</span></span>
+<span class="line marked"><i>4335</i><span class="rs-text">        <span class="rs-keyword">if</span> order.reduce_only &amp;&amp; !was_terminal {</span></span>
+<span class="line marked"><i>4336</i><span class="rs-text">            <span class="rs-comment">// A terminal order already released its whole reservation when the</span></span></span>
+<span class="line marked"><i>4337</i><span class="rs-text">            <span class="rs-comment">// dispatcher settled the cancel response.</span></span></span>
+<span class="line marked"><i>4338</i><span class="rs-text">            <span class="rs-keyword">let</span> key = (order.user, order.contract, order.side);</span></span>
+<span class="line marked"><i>4339</i><span class="rs-text">            <span class="rs-keyword">if</span> <span class="rs-keyword">let</span> <span class="rs-keyword">Some</span>(reserved) = <span class="rs-keyword">self</span>.reduce_reserved.get_mut(&amp;key) {</span></span>
+<span class="line marked"><i>4340</i><span class="rs-text">                *reserved -= qty;</span></span>
+<span class="line marked"><i>4341</i><span class="rs-text">                <span class="rs-keyword">if</span> *reserved &lt;= Fixed::ZERO {</span></span>
+<span class="line marked"><i>4342</i><span class="rs-text">                    <span class="rs-keyword">self</span>.reduce_reserved.remove(&amp;key);</span></span>
+<span class="line marked"><i>4343</i><span class="rs-text">                }</span></span>
+<span class="line marked"><i>4344</i><span class="rs-text">            }</span></span>
+<span class="line marked"><i>4345</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>4346</i><span class="rs-text">        <span class="rs-keyword">if</span> order.open_volume() == Fixed::ZERO {</span></span>
+<span class="line marked"><i>4347</i><span class="rs-text">            <span class="rs-comment">// Persist the incremented copy before terminating: `terminate_order`</span></span></span>
+<span class="line marked"><i>4348</i><span class="rs-text">            <span class="rs-comment">// re-reads the order and would otherwise reset `filled_volume`.</span></span></span>
+<span class="line marked"><i>4349</i><span class="rs-text">            order.state = OrderState::Filled;</span></span>
+<span class="line marked"><i>4350</i><span class="rs-text">            <span class="rs-keyword">self</span>.orders.insert(order_id, order);</span></span>
+<span class="line marked"><i>4351</i><span class="rs-text">            <span class="rs-keyword">self</span>.terminate_order(order_id, OrderState::Filled, seq);</span></span>
+<span class="line marked"><i>4352</i><span class="rs-text">        } <span class="rs-keyword">else</span> <span class="rs-keyword">if</span> was_terminal {</span></span>
+<span class="line marked"><i>4353</i><span class="rs-text">            <span class="rs-comment">// A fill ordered before an early cancel settlement consumes volume</span></span></span>
+<span class="line marked"><i>4354</i><span class="rs-text">            <span class="rs-comment">// but must not reopen or resurrect a cancelled order.</span></span></span>
+<span class="line marked"><i>4355</i><span class="rs-text">            <span class="rs-keyword">self</span>.orders.insert(order_id, order);</span></span>
+<span class="line marked"><i>4356</i><span class="rs-text">        } <span class="rs-keyword">else</span> {</span></span>
+<span class="line marked"><i>4357</i><span class="rs-text">            order.state = OrderState::PartiallyFilled;</span></span>
+<span class="line marked"><i>4358</i><span class="rs-text">            <span class="rs-keyword">self</span>.orders.insert(order_id, order);</span></span>
+<span class="line marked"><i>4359</i><span class="rs-text">            <span class="rs-keyword">self</span>.sync_open_order_index(order_id);</span></span>
+<span class="line"><i>4360</i><span class="rs-text">        }</span></span>
+<span class="line"><i>4361</i><span class="rs-text">    }</span></span>
+<span class="line"><i>4362</i><span class="rs-text"></span></span></code></pre></div></details><details class="proof"><summary>归还剩余冻结<small>options_ledger/src/state.rs 3485–3494</small></summary><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/options_ledger/src/state.rs#L3485-L3494" data-path="options_ledger/src/state.rs" data-hash="#L3485-L3494">归还剩余冻结</a><small>options_ledger/src/state.rs 3485–3494</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>3482</i><span class="rs-text">        <span class="rs-keyword">self</span>.record_terminal_order(order_id);</span></span>
+<span class="line"><i>3483</i><span class="rs-text">    }</span></span>
+<span class="line"><i>3484</i><span class="rs-text"></span></span>
+<span class="line marked"><i>3485</i><span class="rs-text">    <span class="rs-keyword">fn</span> release_hold(&amp;<span class="rs-keyword">mut</span> <span class="rs-keyword">self</span>, order: &amp;OrderIntent) {</span></span>
+<span class="line marked"><i>3486</i><span class="rs-text">        <span class="rs-keyword">let</span> <span class="rs-keyword">Some</span>(hold) = <span class="rs-keyword">self</span>.holds.remove(&amp;order.hold_id) <span class="rs-keyword">else</span> {</span></span>
+<span class="line marked"><i>3487</i><span class="rs-text">            <span class="rs-keyword">return</span>;</span></span>
+<span class="line marked"><i>3488</i><span class="rs-text">        };</span></span>
+<span class="line marked"><i>3489</i><span class="rs-text">        <span class="rs-keyword">if</span> hold.amount &gt; Fixed::ZERO {</span></span>
+<span class="line marked"><i>3490</i><span class="rs-text">            <span class="rs-keyword">self</span>.adjust_user_held(hold.user, hold.asset, -hold.amount);</span></span>
+<span class="line marked"><i>3491</i><span class="rs-text">            <span class="rs-keyword">self</span>.adjust_user_available(hold.user, hold.asset, hold.amount);</span></span>
+<span class="line marked"><i>3492</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>3493</i><span class="rs-text">    }</span></span>
+<span class="line marked"><i>3494</i><span class="rs-text"></span></span>
+<span class="line"><i>3495</i><span class="rs-text">    <span class="rs-keyword">pub</span> <span class="rs-keyword">fn</span> reserved_reduce_volume(</span></span>
+<span class="line"><i>3496</i><span class="rs-text">        &amp;<span class="rs-keyword">self</span>,</span></span>
+<span class="line"><i>3497</i><span class="rs-text">        user: UserId,</span></span></code></pre></div></details><details class="proof"><summary>准备钱包、费用和检查点<small>docs/tutorial/tests/options_examples.rs 405–446</small></summary><div class="codebox"><div><div class="code-meta"><a class="source-link" href="../../tests/options_examples.rs#L405-L446" data-path="docs/tutorial/tests/options_examples.rs" data-hash="#L405-L446">准备钱包、费用和检查点</a><small>docs/tutorial/tests/options_examples.rs 405–446</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>402</i><span class="rs-text">    assert!(q.is_err());</span></span>
+<span class="line"><i>403</i><span class="rs-text">}</span></span>
+<span class="line"><i>404</i><span class="rs-text"></span></span>
+<span class="line marked"><i>405</i><span class="rs-text">#[test]</span></span>
+<span class="line marked"><i>406</i><span class="rs-text"><span class="rs-keyword">fn</span> a_fully_paid_purchase_at_a_better_price_returns_the_surplus() {</span></span>
+<span class="line marked"><i>407</i><span class="rs-text">    <span class="rs-keyword">let</span> <span class="rs-keyword">mut</span> s = OptionState::default();</span></span>
+<span class="line marked"><i>408</i><span class="rs-text">    <span class="rs-keyword">let</span> <span class="rs-keyword">mut</span> spec = ticket();</span></span>
+<span class="line marked"><i>409</i><span class="rs-text">    spec.taker_fee_rate = u(1) / u(100);</span></span>
+<span class="line marked"><i>410</i><span class="rs-text">    spec.maker_fee_rate = u(2) / u(1000);</span></span>
+<span class="line marked"><i>411</i><span class="rs-text">    accept(&amp;<span class="rs-keyword">mut</span> s, OptionCommand::ConfigureContract { spec });</span></span>
+<span class="line marked"><i>412</i><span class="rs-text">    accept(</span></span>
+<span class="line marked"><i>413</i><span class="rs-text">        &amp;<span class="rs-keyword">mut</span> s,</span></span>
+<span class="line marked"><i>414</i><span class="rs-text">        OptionCommand::SetRiskPolicy {</span></span>
+<span class="line marked"><i>415</i><span class="rs-text">            policy: OptionRiskPolicy {</span></span>
+<span class="line marked"><i>416</i><span class="rs-text">                underlying_id: Z,</span></span>
+<span class="line marked"><i>417</i><span class="rs-text">                ..Default::default()</span></span>
+<span class="line marked"><i>418</i><span class="rs-text">            },</span></span>
+<span class="line marked"><i>419</i><span class="rs-text">        },</span></span>
+<span class="line marked"><i>420</i><span class="rs-text">    );</span></span>
+<span class="line marked"><i>421</i><span class="rs-text">    <span class="rs-keyword">for</span> (user, amount) <span class="rs-keyword">in</span> [(7, 800), (8, 5000)] {</span></span>
+<span class="line marked"><i>422</i><span class="rs-text">        accept(</span></span>
+<span class="line marked"><i>423</i><span class="rs-text">            &amp;<span class="rs-keyword">mut</span> s,</span></span>
+<span class="line marked"><i>424</i><span class="rs-text">            OptionCommand::CreditCollateral {</span></span>
+<span class="line marked"><i>425</i><span class="rs-text">                transfer_id: user.into(),</span></span>
+<span class="line marked"><i>426</i><span class="rs-text">                user,</span></span>
+<span class="line marked"><i>427</i><span class="rs-text">                asset: USD,</span></span>
+<span class="line marked"><i>428</i><span class="rs-text">                amount: u(amount),</span></span>
+<span class="line marked"><i>429</i><span class="rs-text">            },</span></span>
+<span class="line marked"><i>430</i><span class="rs-text">        );</span></span>
+<span class="line marked"><i>431</i><span class="rs-text">    }</span></span>
+<span class="line marked"><i>432</i><span class="rs-text">    <span class="rs-keyword">let</span> buy = intent(501, 7, OrderSide::Buy, 4, 1);</span></span>
+<span class="line marked"><i>433</i><span class="rs-text">    assert!(matches!(</span></span>
+<span class="line marked"><i>434</i><span class="rs-text">        s.apply(&amp;buy).outcome,</span></span>
+<span class="line marked"><i>435</i><span class="rs-text">        OptionOutcome::Rejected {</span></span>
+<span class="line marked"><i>436</i><span class="rs-text">            code: OptionErrorCode::RiskCheckpointMissing</span></span>
+<span class="line marked"><i>437</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>438</i><span class="rs-text">    ));</span></span>
+<span class="line marked"><i>439</i><span class="rs-text">    accept(</span></span>
+<span class="line marked"><i>440</i><span class="rs-text">        &amp;<span class="rs-keyword">mut</span> s,</span></span>
+<span class="line marked"><i>441</i><span class="rs-text">        OptionCommand::SetRiskCheckpoint {</span></span>
+<span class="line marked"><i>442</i><span class="rs-text">            checkpoint: table(40, u(4), u(1748)),</span></span>
+<span class="line marked"><i>443</i><span class="rs-text">        },</span></span>
+<span class="line marked"><i>444</i><span class="rs-text">    );</span></span>
+<span class="line marked"><i>445</i><span class="rs-text">    accept(&amp;<span class="rs-keyword">mut</span> s, buy);</span></span>
+<span class="line marked"><i>446</i><span class="rs-text">    assert_eq!((s.available(7, USD), s.held(7, USD)), (u(396), u(404)));</span></span>
+<span class="line"><i>447</i><span class="rs-text">    <span class="rs-keyword">let</span> <span class="rs-keyword">mut</span> ask = intent(502, 8, OrderSide::Sell, 4, 1);</span></span>
+<span class="line"><i>448</i><span class="rs-text">    <span class="rs-keyword">if</span> <span class="rs-keyword">let</span> OptionCommand::PlaceOptionIntent {</span></span>
+<span class="line"><i>449</i><span class="rs-text">        price,</span></span></code></pre></div></details><button class="complete" aria-pressed="false" type="button">标记学完</button></article></div></main><nav class="bottom" aria-label="前后课程"><div class="wrap"><a class="previous" href="10_bridge.html"><small>← 上一课</small>R4.10　现货扣了八百，期权还没到账，哪一条记录决定下一步？</a><a class="forward" href="12_writer.html"><small>下一课 →</small>R4.12　卖出一张收四百，为什么仓位却要求初始 2200、维持 1398？</a></div></nav><footer><div class="wrap"><span>Matchengine Raft　/　494d439　·　教学演算</span><a href="#top">回到顶部 ↑</a></div></footer><dialog id="drawer" aria-label="搜索课程"><div class="drawer-head"><div><h2>全部课程</h2><small id="progress">共 400 课</small></div><button type="button" id="close" aria-label="关闭目录">×</button></div><div class="drawer-modes"><button type="button" id="by-course" aria-pressed="true">搜课程</button><button type="button" id="by-term" aria-pressed="false">查术语</button><a href="../../glossary.html">词典</a><a href="../../replay.html">逐笔调试</a></div><input type="search" id="search" placeholder="搜索课名、术语、函数或编号" aria-label="搜索课名、术语、函数或编号"><div id="results"></div></dialog><script src="../../assets/catalog.js"></script><script src="../../assets/terms.js"></script><script src="../../assets/models.js"></script><script src="../../assets/desks.js"></script><script src="../../assets/labs.js"></script><script src="../../assets/studio.js"></script><script src="../../assets/scenes.js"></script><script src="../../assets/options.js"></script><script src="../../assets/delivery.js"></script><script src="../../assets/expiry-scenes.js"></script><script src="../../assets/reader.js"></script><script src="../../assets/learn.js"></script></body></html>

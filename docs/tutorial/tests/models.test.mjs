@@ -2,6 +2,8 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import '../assets/models.js'
 import '../assets/desks.js'
+import '../assets/options.js'
+import '../assets/delivery.js'
 import '../assets/studio.js'
 const models=globalThis.TradingModels, desks=globalThis.TradingDesks, studio=globalThis.DesignStudio
 const defaults=m=>Object.fromEntries(m.fields.map(f=>[f.name,f.value]))

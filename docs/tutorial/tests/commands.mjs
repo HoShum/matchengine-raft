@@ -8,7 +8,7 @@ import { collect, root } from '../build.mjs'
 export function walkCommands(lessons){
   const cases=new Map()
   for(const {source,id} of lessons)for(const m of source.matchAll(/^\x60(cargo test [^\x60\n]+)\x60$/gm)){
-    if(!/^cargo test --locked --manifest-path (?:match_engine|ledger|perp_ledger|order_system)\/Cargo\.toml (?:--lib|--(?:test|bin) [\w-]+) \w+$/.test(m[1]))throw Error(id+' 检查命令格式')
+    if(!/^cargo test --locked --manifest-path (?:match_engine|ledger|perp_ledger|options_ledger|delivery_ledger|order_system)\/Cargo\.toml (?:--lib|--(?:test|bin) [\w-]+) \w+$/.test(m[1]))throw Error(id+' 检查命令格式')
     if(!cases.has(m[1]))cases.set(m[1],[])
     cases.get(m[1]).push(id)
   }

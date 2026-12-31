@@ -6,11 +6,11 @@
 
 ## 先学会在仓库里定位
 
-从仓库根目录看，match_engine 负责撮合，ledger 负责现货账本，perp_ledger 负责永续账本，order_system 是用户请求进入产品的入口之一。每个 Rust 工程可以有自己的 Cargo.toml。src 是实现，tests 常放跨组件验证，src 内也可以有测试。后续课都按这个版本固定到具体文件与行号。
+从仓库根目录看，match_engine 负责撮合，ledger 负责现货账本，perp_ledger 负责永续账本。期权在 options_ledger，交割合约在 delivery_ledger。order_system 是用户请求进入产品的入口之一。每个 Rust 工程可以有自己的 Cargo.toml。src 是实现，tests 常放跨组件验证，src 内也可以有测试。后续课都按这个版本固定到具体文件与行号。
 
-逐步走读时，先从标题猜哪一个字段被改变，再看高亮行，最后读解释。相邻灰色行提供上下文。运行本课程的本地服务后，可点文件上方的链接看完整文件。没有开发环境也能直接读页面已经嵌入的片段。
+对有到期日的合约，试着把问题拆成两条路。期权先看 pricing.rs，找每份价格如何换算成整张的风险。交割先看 math.rs，弄清金额除以哪一个价格。接着从各自的 expiry.rs 追到 state.rs，检查什么时候锁定结算价、什么时候才改变余额。同名文件要连同服务目录一起认。\n\n逐步走读时，先从标题猜哪一个字段被改变，再看高亮行，最后读解释。相邻灰色行提供上下文。运行本课程的本地服务后，可点文件上方的链接看完整文件。没有开发环境也能直接读页面已经嵌入的片段。
 
-![从 order_system 进入，分别查看 ledger、perp_ledger 和 match_engine 中的受理、投递、撮合与消费。用状态机和故障测试核对最终余额与仓位。](../../assets/rust-trail.svg)
+![从 order_system 追到各自产品的账本，再到 match_engine 看撮合与成交。到期期权查 options_ledger，交割合约查 delivery_ledger。用收据和测试核对每位用户。](../../assets/rust-trail.svg)
 
 ## 把一张纸票变成三个不同的值
 

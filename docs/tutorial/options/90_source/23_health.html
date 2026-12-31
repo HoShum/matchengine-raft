@@ -1,0 +1,266 @@
+<!doctype html>
+<!-- 由 build.mjs 从同名讲义生成。请编辑 Markdown。 -->
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>可用从五百变两百，健康度没变，为什么下一次报价却让它跌破一？ · 交易系统课</title><link rel="stylesheet" href="../../assets/learn.css"><noscript><style>#menu,.complete,.jump-scene,.player,.meter,.term-filter,.path-tools,.path-stage,.path-dots,.policy-work,.policy-footer,.review-tools,#review-note,.check-question>button,a[href="#draft"],.lab-ui{display:none!important}.hero .wrap{grid-template-columns:1fr}.no-script{font-size:15px;line-height:1.7;padding-block:12px}.no-script a{text-decoration:underline}</style></noscript></head>
+<body data-root="../../" data-id="R4.23"><a class="skip" href="#main">跳至正文</a><header class="top"><div class="wrap"><a class="brand" href="../../learning_roadmap.html"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M2 4H18V9H2ZM10 12H26V17H10ZM2 20H18V25H2Z" fill="currentColor"/></svg>交易系统课</a><nav class="sections" aria-label="本页导航"><a href="#main">导读</a><a href="#lab">实验</a><a href="#tour-controls">逐步走读</a><a href="#quiz">练习</a><a href="#sources">源码</a></nav><a class="md" aria-label="查看本页 Markdown 讲义" href="23_health.md">MD</a><button type="button" id="menu" aria-haspopup="dialog"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 5h16M2 10h16M2 15h16" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>目录</button></div><div id="read"></div></header>
+<noscript><p class="no-script wrap">当前可阅读讲义、步骤表和源码。播放动画和交互实验需要启用 JavaScript。<a href="../../learning_roadmap.html#route">查找课程</a>　<a href="../../design/workbook.md">纸笔设计手册</a></p></noscript><section class="hero" id="top"><div class="wrap"><div class="intro"><a class="eyebrow" href="../../learning_roadmap.html#R4">源码　/　期权源码</a><h1>可用从五百变两百，健康度没变，为什么下一次报价却让它跌破一？</h1><p>空头一张，入场四，当前每份标记八，乘数一百，实缴保证金 2200，可用 500。先把三百从可用转入这份仓位，再把标记改成十二、压力改成 2600。两次操作都可能影响界面上的保证金数字，究竟哪次让仓位越线？</p><div class="module-pips" aria-label="模块内课程"><span>R4.23</span><a href="01_contract.html" aria-label="R4.1 把一张三月看涨写进系统，为什么要准备三个不同的编号？" title="把一张三月看涨写进系统，为什么要准备三个不同的编号？"></a><a href="02_chain.html" aria-label="R4.2 期权链第一行不见了，应该查目录、报价还是分页？" title="期权链第一行不见了，应该查目录、报价还是分页？"></a><a href="03_price.html" aria-label="R4.3 估值函数算出 10.4506，怎样不用背公式也能逐行验算？" title="估值函数算出 10.4506，怎样不用背公式也能逐行验算？"></a><a href="04_greeks.html" aria-label="R4.4 定价器和行情表的 Vega 都是 37.52，为什么仍然不能直接照抄？" title="定价器和行情表的 Vega 都是 37.52，为什么仍然不能直接照抄？"></a><a href="05_iv.html" aria-label="R4.5 隐含波动率返回了 500%，为什么还要把价格重新算一遍？" title="隐含波动率返回了 500%，为什么还要把价格重新算一遍？"></a><a href="06_mid.html" aria-label="R4.6 买一五元、卖一三元、上次成交四元，为什么独立取中点有值，完整估值却拒绝？" title="买一五元、卖一三元、上次成交四元，为什么独立取中点有值，完整估值却拒绝？"></a><a href="07_sources.html" aria-label="R4.7 三家都报 120，为什么第一轮仍然沿用 100？" title="三家都报 120，为什么第一轮仍然沿用 100？"></a><a href="08_stress.html" aria-label="R4.8 两层风险金额都写 1747.50，为什么要先运行二十次估值？" title="两层风险金额都写 1747.50，为什么要先运行二十次估值？"></a><a href="09_checkpoint.html" aria-label="R4.9 风险版本从七升到八，为什么合约 31 的标记反而没了？" title="风险版本从七升到八，为什么合约 31 的标记反而没了？"></a><a href="10_bridge.html" aria-label="R4.10 现货扣了八百，期权还没到账，哪一条记录决定下一步？" title="现货扣了八百，期权还没到账，哪一条记录决定下一步？"></a><a href="11_buyer.html" aria-label="R4.11 报价要冻结 404，实际只花了 383.80，差价什么时候回来？" title="报价要冻结 404，实际只花了 383.80，差价什么时候回来？"></a><a href="12_writer.html" aria-label="R4.12 卖出一张收四百，为什么仓位却要求初始 2200、维持 1398？" title="卖出一张收四百，为什么仓位却要求初始 2200、维持 1398？"></a><a href="13_limits.html" aria-label="R4.13 按一张询价却看到最多四张，点四张下单为什么报持仓超限？" title="按一张询价却看到最多四张，点四张下单为什么报持仓超限？"></a><a href="14_epoch.html" aria-label="R4.14 版本差五、时间差五秒、保证金多一元，哪一个会拦住卖单？" title="版本差五、时间差五秒、保证金多一元，哪一个会拦住卖单？"></a><a href="15_intent.html" aria-label="R4.15 下单请求在路上丢了回包，重发为何没有第二笔冻结？" title="下单请求在路上丢了回包，重发为何没有第二笔冻结？"></a><a href="16_dispatch.html" aria-label="R4.16 领走任务的进程消失了，第二台机器怎样把订单送到正确的簿？" title="领走任务的进程消失了，第二台机器怎样把订单送到正确的簿？"></a><a href="17_amend.html" aria-label="R4.17 改成五元再买三张，为什么订单总量变成四张？" title="改成五元再买三张，为什么订单总量变成四张？"></a><a href="18_cancel.html" aria-label="R4.18 改完立刻撤，投递进程如何知道该撤 17 还是 18？" title="改完立刻撤，投递进程如何知道该撤 17 还是 18？"></a><a href="19_page.html" aria-label="R4.19 一页回执被拒了，为什么卖方已经拿到第一笔四百？" title="一页回执被拒了，为什么卖方已经拿到第一笔四百？"></a><a href="20_flip.html" aria-label="R4.20 一张多仓卖了三张，怎么查到已实现两百和新空仓四千四保证金？" title="一张多仓卖了三张，怎么查到已实现两百和新空仓四千四保证金？"></a><a href="21_cash.html" aria-label="R4.21 撤单已经退钱，迟到成交又去哪找保证金？" title="撤单已经退钱，迟到成交又去哪找保证金？"></a><a href="22_interest.html" aria-label="R4.22 同一份合约的未平仓量，为什么源码里真的能读到三个数字？" title="同一份合约的未平仓量，为什么源码里真的能读到三个数字？"></a><a href="23_health.html" aria-label="R4.23 可用从五百变两百，健康度没变，为什么下一次报价却让它跌破一？" title="可用从五百变两百，健康度没变，为什么下一次报价却让它跌破一？" aria-current="page"></a><a href="24_scan.html" aria-label="R4.24 合约 31 总有人触线，32 和 33 怎样轮到检查？" title="合约 31 总有人触线，32 和 33 怎样轮到检查？"></a><a href="25_close.html" aria-label="R4.25 期权空头已经越线，为什么第一轮只有撤单，第二轮可能连强平都没有？" title="期权空头已经越线，为什么第一轮只有撤单，第二轮可能连强平都没有？"></a><a href="26_deficit.html" aria-label="R4.26 回购一千、费用十、罚金二十，手上只有九百，最后缺多少？" title="回购一千、费用十、罚金二十，手上只有九百，最后缺多少？"></a><a href="27_halt.html" aria-label="R4.27 已经过了期权到期时刻，为什么进程还在撤单？" title="已经过了期权到期时刻，为什么进程还在撤单？"></a><a href="28_price.html" aria-label="R4.28 证据写着三路，109.9、110.1 和 150 为什么最后锁成 110？" title="证据写着三路，109.9、110.1 和 150 为什么最后锁成 110？"></a><a href="29_cursor.html" aria-label="R4.29 期权第二页晚了一秒，为什么改时刻可以、改价格不行？" title="期权第二页晚了一秒，为什么改时刻可以、改价格不行？"></a><a href="30_receipts.html" aria-label="R4.30 买方到账 990，卖方只出了 900，怎样解释清算账户和三十元缺口？" title="买方到账 990，卖方只出了 900，怎样解释清算账户和三十元缺口？"></a><a href="31_admin.html" aria-label="R4.31 期权链需要提前换期，管理关闭能不能改掉已经锁定的 110？" title="期权链需要提前换期，管理关闭能不能改掉已经锁定的 110？"></a><a href="32_restore.html" aria-label="R4.32 新节点第一次上线时旧日志已清，如何证明它接住了半条期权链？" title="新节点第一次上线时旧日志已清，如何证明它接住了半条期权链？"></a></div></div><section class="player" data-scene="sourceTrail" data-frames="[[&quot;走读位置&quot;,&quot;可用&quot;,&quot;实缴&quot;,&quot;风险权益&quot;,&quot;读图&quot;],[&quot;确定查询范围&quot;,&quot;500&quot;,&quot;2200&quot;,&quot;待算&quot;,&quot;由用户加具体合约定位。&quot;],[&quot;读每张要求&quot;,&quot;500&quot;,&quot;2200&quot;,&quot;待算&quot;,&quot;原始每张要求先放在局部变量。&quot;],[&quot;算空头浮动项&quot;,&quot;500&quot;,&quot;2200&quot;,&quot;2300&quot;,&quot;四减八乘一百，浮亏四百。&quot;],[&quot;组合健康度&quot;,&quot;500&quot;,&quot;2200&quot;,&quot;2300&quot;,&quot;自由保证金 100，健康度约 1.6452。&quot;],[&quot;检查调整身份&quot;,&quot;500&quot;,&quot;2200&quot;,&quot;2300&quot;,&quot;同一决定只能对应相同关键参数。&quot;],[&quot;内部移动&quot;,&quot;200&quot;,&quot;2500&quot;,&quot;2300&quot;,&quot;保证金增加三百，可用同时减少三百。&quot;],[&quot;纯行情触线&quot;,&quot;200&quot;,&quot;2500&quot;,&quot;1900&quot;,&quot;标记十二，压力 2600，维持 2080。&quot;]]" aria-label="分步动画"><div class="stage"></div><div class="caption" aria-live="polite"></div><div class="controls"><button type="button" class="play">播放</button><button type="button" class="back" aria-label="上一步">←</button><span class="dots"></span><button type="button" class="next" aria-label="下一步">→</button><select class="speed" aria-label="动画速度"><option value="0.7">0.7×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></div></section></div></section>
+<main id="main"><div class="reading wrap"><aside><a class="backlink" href="../../learning_roadmap.html#R4">期权源码</a><nav aria-label="章节定位"><a href="#topic-1">把已经押的钱与最新要求分开</a><a href="#topic-2">逐步走读 · 把已经押的钱与最新要求分开</a><a href="#topic-3">自己验证</a><a href="#quiz">自检与设计练习</a><a href="#sources">源码核对</a></nav><div class="meter"><span>课程进度</span><span class="progress-text"></span><progress aria-label="全课程已学完课数" max="400" value="0"></progress></div></aside><article><h2 id="topic-1">把已经押的钱与最新要求分开</h2><button class="jump-scene" type="button">回到页首逐步播放 ↑</button><div class="table"><table><thead><tr><th scope="col">走读位置</th><th scope="col">可用</th><th scope="col">实缴</th><th scope="col">风险权益</th><th scope="col">读图</th></tr></thead><tbody><tr><td data-label="走读位置">确定查询范围</td><td data-label="可用">500</td><td data-label="实缴">2200</td><td data-label="风险权益">待算</td><td data-label="读图">由用户加具体合约定位。</td></tr><tr><td data-label="走读位置">读每张要求</td><td data-label="可用">500</td><td data-label="实缴">2200</td><td data-label="风险权益">待算</td><td data-label="读图">原始每张要求先放在局部变量。</td></tr><tr><td data-label="走读位置">算空头浮动项</td><td data-label="可用">500</td><td data-label="实缴">2200</td><td data-label="风险权益">2300</td><td data-label="读图">四减八乘一百，浮亏四百。</td></tr><tr><td data-label="走读位置">组合健康度</td><td data-label="可用">500</td><td data-label="实缴">2200</td><td data-label="风险权益">2300</td><td data-label="读图">自由保证金 100，健康度约 1.6452。</td></tr><tr><td data-label="走读位置">检查调整身份</td><td data-label="可用">500</td><td data-label="实缴">2200</td><td data-label="风险权益">2300</td><td data-label="读图">同一决定只能对应相同关键参数。</td></tr><tr><td data-label="走读位置">内部移动</td><td data-label="可用">200</td><td data-label="实缴">2500</td><td data-label="风险权益">2300</td><td data-label="读图">保证金增加三百，可用同时减少三百。</td></tr><tr><td data-label="走读位置">纯行情触线</td><td data-label="可用">200</td><td data-label="实缴">2500</td><td data-label="风险权益">1900</td><td data-label="读图">标记十二，压力 2600，维持 2080。</td></tr></tbody></table></div><section class="lab" id="lab" data-lab="opRemark"><div class="lab-intro"><strong>动手试一试</strong>　先设标记八、压力 1747.5 附近，再改为十二和 2600。最后选择本合约缺行。实验固定实缴与现金之和 2700，比较重算结果与回退值。</div><div class="lab-ui"></div></section><h2 id="topic-2">逐步走读 · 把已经押的钱与最新要求分开</h2><div id="tour-controls"></div><section class="tour-step" id="stop-1"><h3><span>01</span> 确定查询范围</h3><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/options_ledger/src/state.rs#L739-L755" data-path="options_ledger/src/state.rs" data-hash="#L739-L755">确定查询范围</a><small>options_ledger/src/state.rs 739–755</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>736</i><span class="rs-text">    <span class="rs-comment">/// Positions opened before a checkpoint change are re-marked from the</span></span></span>
+<span class="line"><i>737</i><span class="rs-text">    <span class="rs-comment">/// latest replicated stress values; a missing mark falls back to the</span></span></span>
+<span class="line"><i>738</i><span class="rs-text">    <span class="rs-comment">/// snapshot taken at fill so the ledger still reports a stable health.</span></span></span>
+<span class="line marked"><i>739</i><span class="rs-text">    <span class="rs-keyword">fn</span> account_risk_requirements(</span></span>
+<span class="line marked"><i>740</i><span class="rs-text">        &amp;<span class="rs-keyword">self</span>,</span></span>
+<span class="line marked"><i>741</i><span class="rs-text">        user: UserId,</span></span>
+<span class="line marked"><i>742</i><span class="rs-text">        spec: &amp;OptionContractSpec,</span></span>
+<span class="line marked"><i>743</i><span class="rs-text">        policy: Option&lt;&amp;OptionRiskPolicy&gt;,</span></span>
+<span class="line marked"><i>744</i><span class="rs-text">        checkpoint: Option&lt;&amp;OptionRiskCheckpoint&gt;,</span></span>
+<span class="line marked"><i>745</i><span class="rs-text">    ) -&gt; (Fixed, Fixed, Fixed, Fixed) {</span></span>
+<span class="line marked"><i>746</i><span class="rs-text">        <span class="rs-keyword">let</span> <span class="rs-keyword">mut</span> initial = Fixed::ZERO;</span></span>
+<span class="line marked"><i>747</i><span class="rs-text">        <span class="rs-keyword">let</span> <span class="rs-keyword">mut</span> maintenance = Fixed::ZERO;</span></span>
+<span class="line marked"><i>748</i><span class="rs-text">        <span class="rs-keyword">let</span> <span class="rs-keyword">mut</span> margin = Fixed::ZERO;</span></span>
+<span class="line marked"><i>749</i><span class="rs-text">        <span class="rs-keyword">let</span> <span class="rs-keyword">mut</span> short_pnl = Fixed::ZERO;</span></span>
+<span class="line marked"><i>750</i><span class="rs-text">        <span class="rs-keyword">let</span> <span class="rs-keyword">Some</span>(position) = <span class="rs-keyword">self</span>.positions.get(&amp;(user, spec.contract_id)) <span class="rs-keyword">else</span> {</span></span>
+<span class="line marked"><i>751</i><span class="rs-text">            <span class="rs-keyword">return</span> (initial, maintenance, margin, short_pnl);</span></span>
+<span class="line marked"><i>752</i><span class="rs-text">        };</span></span>
+<span class="line marked"><i>753</i><span class="rs-text">        <span class="rs-keyword">if</span> !position.is_open() || !position.is_short() {</span></span>
+<span class="line marked"><i>754</i><span class="rs-text">            <span class="rs-keyword">return</span> (initial, maintenance, margin, short_pnl);</span></span>
+<span class="line marked"><i>755</i><span class="rs-text">        }</span></span>
+<span class="line"><i>756</i><span class="rs-text">        <span class="rs-keyword">let</span> <span class="rs-keyword">mut</span> im = position.im_per_contract;</span></span>
+<span class="line"><i>757</i><span class="rs-text">        <span class="rs-keyword">let</span> <span class="rs-keyword">mut</span> mm = position.mm_per_contract;</span></span>
+<span class="line"><i>758</i><span class="rs-text">        <span class="rs-keyword">if</span> <span class="rs-keyword">let</span> (<span class="rs-keyword">Some</span>(policy), <span class="rs-keyword">Some</span>(checkpoint)) = (policy, checkpoint)</span></span></code></pre></div><p>函数参数里有标的策略，但取仓位时直接用用户和合约号。没有开放空仓就返回零项。不要把这个调用误读为把整个标的下的所有期限和行权价做组合对冲，长仓市值也不会在这里变成可用抵押。</p></section><section class="tour-step" id="stop-2"><h3><span>02</span> 读每张要求</h3><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/options_ledger/src/state.rs#L756-L770" data-path="options_ledger/src/state.rs" data-hash="#L756-L770">读每张要求</a><small>options_ledger/src/state.rs 756–770</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>753</i><span class="rs-text">        <span class="rs-keyword">if</span> !position.is_open() || !position.is_short() {</span></span>
+<span class="line"><i>754</i><span class="rs-text">            <span class="rs-keyword">return</span> (initial, maintenance, margin, short_pnl);</span></span>
+<span class="line"><i>755</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>756</i><span class="rs-text">        <span class="rs-keyword">let</span> <span class="rs-keyword">mut</span> im = position.im_per_contract;</span></span>
+<span class="line marked"><i>757</i><span class="rs-text">        <span class="rs-keyword">let</span> <span class="rs-keyword">mut</span> mm = position.mm_per_contract;</span></span>
+<span class="line marked"><i>758</i><span class="rs-text">        <span class="rs-keyword">if</span> <span class="rs-keyword">let</span> (<span class="rs-keyword">Some</span>(policy), <span class="rs-keyword">Some</span>(checkpoint)) = (policy, checkpoint)</span></span>
+<span class="line marked"><i>759</i><span class="rs-text">            &amp;&amp; <span class="rs-keyword">let</span> <span class="rs-keyword">Some</span>(mark) = checkpoint.mark(spec.contract_id)</span></span>
+<span class="line marked"><i>760</i><span class="rs-text">        {</span></span>
+<span class="line marked"><i>761</i><span class="rs-text">            <span class="rs-keyword">let</span> cap = policy</span></span>
+<span class="line marked"><i>762</i><span class="rs-text">                .leverage_cap(position.margin_mode)</span></span>
+<span class="line marked"><i>763</i><span class="rs-text">                .min(spec.max_leverage)</span></span>
+<span class="line marked"><i>764</i><span class="rs-text">                .max(1);</span></span>
+<span class="line marked"><i>765</i><span class="rs-text">            <span class="rs-keyword">let</span> leverage = position.requested_leverage.clamp(1, cap);</span></span>
+<span class="line marked"><i>766</i><span class="rs-text">            (im, mm, _) = stress_margin_terms(policy, spec, checkpoint, mark, i128::from(leverage));</span></span>
+<span class="line marked"><i>767</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>768</i><span class="rs-text">        initial += im * position.abs_size();</span></span>
+<span class="line marked"><i>769</i><span class="rs-text">        maintenance += mm * position.abs_size();</span></span>
+<span class="line marked"><i>770</i><span class="rs-text">        margin += position.margin;</span></span>
+<span class="line"><i>771</i><span class="rs-text">        <span class="rs-keyword">if</span> <span class="rs-keyword">let</span> <span class="rs-keyword">Some</span>(checkpoint) = checkpoint</span></span>
+<span class="line"><i>772</i><span class="rs-text">            &amp;&amp; <span class="rs-keyword">let</span> <span class="rs-keyword">Some</span>(mark) = checkpoint.mark(spec.contract_id)</span></span>
+<span class="line"><i>773</i><span class="rs-text">        {</span></span></code></pre></div><p>有策略、检查点、合约行才重新走压力金额计算。得到 2200 初始、1398 维持，再乘持仓绝对量。注意重新估算使用保存的申请倍数并夹到一与上限之间，入场报价把零解释成采用上限，两处规则要分别看。</p></section><section class="tour-step" id="stop-3"><h3><span>03</span> 算空头浮动项</h3><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/options_ledger/src/state.rs#L770-L779" data-path="options_ledger/src/state.rs" data-hash="#L770-L779">算空头浮动项</a><small>options_ledger/src/state.rs 770–779</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>767</i><span class="rs-text">        }</span></span>
+<span class="line"><i>768</i><span class="rs-text">        initial += im * position.abs_size();</span></span>
+<span class="line"><i>769</i><span class="rs-text">        maintenance += mm * position.abs_size();</span></span>
+<span class="line marked"><i>770</i><span class="rs-text">        margin += position.margin;</span></span>
+<span class="line marked"><i>771</i><span class="rs-text">        <span class="rs-keyword">if</span> <span class="rs-keyword">let</span> <span class="rs-keyword">Some</span>(checkpoint) = checkpoint</span></span>
+<span class="line marked"><i>772</i><span class="rs-text">            &amp;&amp; <span class="rs-keyword">let</span> <span class="rs-keyword">Some</span>(mark) = checkpoint.mark(spec.contract_id)</span></span>
+<span class="line marked"><i>773</i><span class="rs-text">        {</span></span>
+<span class="line marked"><i>774</i><span class="rs-text">            <span class="rs-comment">// Shorts gain when the mark falls. Long option value is not</span></span></span>
+<span class="line marked"><i>775</i><span class="rs-text">            <span class="rs-comment">// counted as collateral in V1.</span></span></span>
+<span class="line marked"><i>776</i><span class="rs-text">            short_pnl +=</span></span>
+<span class="line marked"><i>777</i><span class="rs-text">                (position.entry_price - mark.mark) * spec.contract_multiplier * position.abs_size();</span></span>
+<span class="line marked"><i>778</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>779</i><span class="rs-text">        (initial, maintenance, margin, short_pnl)</span></span>
+<span class="line"><i>780</i><span class="rs-text">    }</span></span>
+<span class="line"><i>781</i><span class="rs-text"></span></span>
+<span class="line"><i>782</i><span class="rs-text">    <span class="rs-keyword">pub</span> <span class="rs-keyword">fn</span> order_view(&amp;<span class="rs-keyword">self</span>, order_id: OrderId) -&gt; Option&lt;OrderView&gt; {</span></span></code></pre></div><p>标记高于原来卖出价，回购更贵，所以浮动项为负。缺当前行时这里不计这份浮动项，前一站也会保留旧要求。若因此读数看似变好，先查价格完整性，不能据此宣称风险消失。</p></section><section class="tour-step" id="stop-4"><h3><span>04</span> 组合健康度</h3><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/options_ledger/src/state.rs#L700-L733" data-path="options_ledger/src/state.rs" data-hash="#L700-L733">组合健康度</a><small>options_ledger/src/state.rs 700–733</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>697</i><span class="rs-text">        })</span></span>
+<span class="line"><i>698</i><span class="rs-text">    }</span></span>
+<span class="line"><i>699</i><span class="rs-text"></span></span>
+<span class="line marked"><i>700</i><span class="rs-text">    <span class="rs-keyword">pub</span> <span class="rs-keyword">fn</span> account_risk(&amp;<span class="rs-keyword">self</span>, user: UserId, contract: ContractId) -&gt; Option&lt;OptionAccountRisk&gt; {</span></span>
+<span class="line marked"><i>701</i><span class="rs-text">        <span class="rs-keyword">let</span> spec = <span class="rs-keyword">self</span>.contracts.get(&amp;contract)?;</span></span>
+<span class="line marked"><i>702</i><span class="rs-text">        <span class="rs-keyword">let</span> policy = <span class="rs-keyword">self</span>.risk_policies.get(&amp;spec.underlying_id);</span></span>
+<span class="line marked"><i>703</i><span class="rs-text">        <span class="rs-keyword">let</span> checkpoint = <span class="rs-keyword">self</span>.risk_checkpoints.get(&amp;spec.underlying_id);</span></span>
+<span class="line marked"><i>704</i><span class="rs-text">        <span class="rs-keyword">let</span> (initial, maintenance, margin, short_pnl) =</span></span>
+<span class="line marked"><i>705</i><span class="rs-text">            <span class="rs-keyword">self</span>.account_risk_requirements(user, spec, policy, checkpoint);</span></span>
+<span class="line marked"><i>706</i><span class="rs-text">        <span class="rs-keyword">let</span> cash = <span class="rs-keyword">self</span>.available(user, spec.settlement_asset);</span></span>
+<span class="line marked"><i>707</i><span class="rs-text">        <span class="rs-keyword">let</span> equity = cash + margin + short_pnl;</span></span>
+<span class="line marked"><i>708</i><span class="rs-text">        <span class="rs-keyword">let</span> free_margin = equity - initial;</span></span>
+<span class="line marked"><i>709</i><span class="rs-text">        <span class="rs-keyword">let</span> health = <span class="rs-keyword">if</span> maintenance &gt; Fixed::ZERO {</span></span>
+<span class="line marked"><i>710</i><span class="rs-text">            equity / maintenance</span></span>
+<span class="line marked"><i>711</i><span class="rs-text">        } <span class="rs-keyword">else</span> {</span></span>
+<span class="line marked"><i>712</i><span class="rs-text">            Fixed::from_units(1_000)</span></span>
+<span class="line marked"><i>713</i><span class="rs-text">        };</span></span>
+<span class="line marked"><i>714</i><span class="rs-text">        <span class="rs-keyword">let</span> close_only = policy.is_some_and(|policy| {</span></span>
+<span class="line marked"><i>715</i><span class="rs-text">            health &lt;= policy.close_only_health || <span class="rs-keyword">self</span>.risk_is_stale(spec, <span class="rs-keyword">self</span>.seq)</span></span>
+<span class="line marked"><i>716</i><span class="rs-text">        });</span></span>
+<span class="line marked"><i>717</i><span class="rs-text">        <span class="rs-keyword">Some</span>(OptionAccountRisk {</span></span>
+<span class="line marked"><i>718</i><span class="rs-text">            user,</span></span>
+<span class="line marked"><i>719</i><span class="rs-text">            underlying_id: spec.underlying_id,</span></span>
+<span class="line marked"><i>720</i><span class="rs-text">            cash,</span></span>
+<span class="line marked"><i>721</i><span class="rs-text">            margin_equity: equity,</span></span>
+<span class="line marked"><i>722</i><span class="rs-text">            initial_margin: initial,</span></span>
+<span class="line marked"><i>723</i><span class="rs-text">            maintenance_margin: maintenance,</span></span>
+<span class="line marked"><i>724</i><span class="rs-text">            free_margin,</span></span>
+<span class="line marked"><i>725</i><span class="rs-text">            health,</span></span>
+<span class="line marked"><i>726</i><span class="rs-text">            close_only,</span></span>
+<span class="line marked"><i>727</i><span class="rs-text">            liquidation_health: policy.map_or(Fixed::ZERO, |policy| policy.liquidation_health),</span></span>
+<span class="line marked"><i>728</i><span class="rs-text">            risk_ts_ms: checkpoint.map_or(0, |checkpoint| checkpoint.ts_ms),</span></span>
+<span class="line marked"><i>729</i><span class="rs-text">            risk_max_age_ms: policy.map_or(0, |policy| policy.max_risk_age_ms),</span></span>
+<span class="line marked"><i>730</i><span class="rs-text">            risk_epoch: checkpoint.map_or(0, |checkpoint| checkpoint.epoch),</span></span>
+<span class="line marked"><i>731</i><span class="rs-text">            seq: <span class="rs-keyword">self</span>.seq,</span></span>
+<span class="line marked"><i>732</i><span class="rs-text">        })</span></span>
+<span class="line marked"><i>733</i><span class="rs-text">    }</span></span>
+<span class="line"><i>734</i><span class="rs-text"></span></span>
+<span class="line"><i>735</i><span class="rs-text">    <span class="rs-comment">/// Current stress-based IM/MM for one user's short positions in `spec`.</span></span></span>
+<span class="line"><i>736</i><span class="rs-text">    <span class="rs-comment">/// Positions opened before a checkpoint change are re-marked from the</span></span></span></code></pre></div><p>权益等于可用现金加本仓保证金再加浮动项。减初始得自由保证金，除维持得健康度。维持非正时用 1000 占位。只平标志还会看策略门槛与风险表是否缺失，不能只看余额。</p></section><section class="tour-step" id="stop-5"><h3><span>05</span> 检查调整身份</h3><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/options_ledger/src/state.rs#L4392-L4429" data-path="options_ledger/src/state.rs" data-hash="#L4392-L4429">检查调整身份</a><small>options_ledger/src/state.rs 4392–4429</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>4389</i><span class="rs-text">        risk_epoch: u64,</span></span>
+<span class="line"><i>4390</i><span class="rs-text">        seq: u64,</span></span>
+<span class="line"><i>4391</i><span class="rs-text">    ) -&gt; Result&lt;OptionOutcome, OptionErrorCode&gt; {</span></span>
+<span class="line marked"><i>4392</i><span class="rs-text">        <span class="rs-keyword">if</span> target_initial_margin &lt; Fixed::ZERO {</span></span>
+<span class="line marked"><i>4393</i><span class="rs-text">            <span class="rs-keyword">return</span> <span class="rs-keyword">Err</span>(OptionErrorCode::InvalidOrder);</span></span>
+<span class="line marked"><i>4394</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>4395</i><span class="rs-text">        <span class="rs-keyword">if</span> <span class="rs-keyword">let</span> <span class="rs-keyword">Some</span>(existing) = <span class="rs-keyword">self</span>.margin_decisions.get(&amp;decision_id) {</span></span>
+<span class="line marked"><i>4396</i><span class="rs-text">            <span class="rs-keyword">if</span> existing.user != user</span></span>
+<span class="line marked"><i>4397</i><span class="rs-text">                || existing.contract != contract</span></span>
+<span class="line marked"><i>4398</i><span class="rs-text">                || existing.target_margin != target_initial_margin</span></span>
+<span class="line marked"><i>4399</i><span class="rs-text">                || existing.risk_epoch != risk_epoch</span></span>
+<span class="line marked"><i>4400</i><span class="rs-text">            {</span></span>
+<span class="line marked"><i>4401</i><span class="rs-text">                <span class="rs-keyword">return</span> <span class="rs-keyword">Err</span>(OptionErrorCode::DecisionConflict);</span></span>
+<span class="line marked"><i>4402</i><span class="rs-text">            }</span></span>
+<span class="line marked"><i>4403</i><span class="rs-text">            <span class="rs-keyword">let</span> margin = <span class="rs-keyword">self</span></span></span>
+<span class="line marked"><i>4404</i><span class="rs-text">                .positions</span></span>
+<span class="line marked"><i>4405</i><span class="rs-text">                .get(&amp;(user, contract))</span></span>
+<span class="line marked"><i>4406</i><span class="rs-text">                .map_or(Fixed::ZERO, |position| position.margin);</span></span>
+<span class="line marked"><i>4407</i><span class="rs-text">            <span class="rs-keyword">return</span> <span class="rs-keyword">Ok</span>(OptionOutcome::MarginAdjusted {</span></span>
+<span class="line marked"><i>4408</i><span class="rs-text">                decision_id,</span></span>
+<span class="line marked"><i>4409</i><span class="rs-text">                user,</span></span>
+<span class="line marked"><i>4410</i><span class="rs-text">                contract,</span></span>
+<span class="line marked"><i>4411</i><span class="rs-text">                margin,</span></span>
+<span class="line marked"><i>4412</i><span class="rs-text">            });</span></span>
+<span class="line marked"><i>4413</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>4414</i><span class="rs-text">        <span class="rs-keyword">let</span> spec = <span class="rs-keyword">self</span></span></span>
+<span class="line marked"><i>4415</i><span class="rs-text">            .contracts</span></span>
+<span class="line marked"><i>4416</i><span class="rs-text">            .get(&amp;contract)</span></span>
+<span class="line marked"><i>4417</i><span class="rs-text">            .ok_or(OptionErrorCode::UnknownContract)?</span></span>
+<span class="line marked"><i>4418</i><span class="rs-text">            .clone();</span></span>
+<span class="line marked"><i>4419</i><span class="rs-text">        <span class="rs-keyword">let</span> asset = spec.settlement_asset;</span></span>
+<span class="line marked"><i>4420</i><span class="rs-text">        <span class="rs-keyword">let</span> <span class="rs-keyword">mut</span> position = *<span class="rs-keyword">self</span></span></span>
+<span class="line marked"><i>4421</i><span class="rs-text">            .positions</span></span>
+<span class="line marked"><i>4422</i><span class="rs-text">            .get(&amp;(user, contract))</span></span>
+<span class="line marked"><i>4423</i><span class="rs-text">            .ok_or(OptionErrorCode::UnknownPosition)?;</span></span>
+<span class="line marked"><i>4424</i><span class="rs-text">        <span class="rs-keyword">if</span> position.size &gt;= Fixed::ZERO {</span></span>
+<span class="line marked"><i>4425</i><span class="rs-text">            <span class="rs-keyword">return</span> <span class="rs-keyword">Err</span>(OptionErrorCode::UnknownPosition);</span></span>
+<span class="line marked"><i>4426</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>4427</i><span class="rs-text">        <span class="rs-keyword">if</span> position_seq != 0 &amp;&amp; position_seq != position.updated_seq {</span></span>
+<span class="line marked"><i>4428</i><span class="rs-text">            <span class="rs-keyword">return</span> <span class="rs-keyword">Err</span>(OptionErrorCode::DecisionConflict);</span></span>
+<span class="line marked"><i>4429</i><span class="rs-text">        }</span></span>
+<span class="line"><i>4430</i><span class="rs-text">        <span class="rs-keyword">let</span> current = position.margin;</span></span>
+<span class="line"><i>4431</i><span class="rs-text">        <span class="rs-keyword">if</span> target_initial_margin &gt; current {</span></span>
+<span class="line"><i>4432</i><span class="rs-text">            <span class="rs-keyword">let</span> delta = target_initial_margin - current;</span></span></code></pre></div><p>已记录的决定会比较用户、合约、目标保证金和风险轮次，一致则恢复当前保证金结果。新决定还要有空头仓位，非零仓位序号必须吻合。请求写的是目标 2500，不能当作再增加 2500。</p></section><section class="tour-step" id="stop-6"><h3><span>06</span> 内部移动</h3><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/options_ledger/src/state.rs#L4430-L4456" data-path="options_ledger/src/state.rs" data-hash="#L4430-L4456">内部移动</a><small>options_ledger/src/state.rs 4430–4456</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>4427</i><span class="rs-text">        <span class="rs-keyword">if</span> position_seq != 0 &amp;&amp; position_seq != position.updated_seq {</span></span>
+<span class="line"><i>4428</i><span class="rs-text">            <span class="rs-keyword">return</span> <span class="rs-keyword">Err</span>(OptionErrorCode::DecisionConflict);</span></span>
+<span class="line"><i>4429</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>4430</i><span class="rs-text">        <span class="rs-keyword">let</span> current = position.margin;</span></span>
+<span class="line marked"><i>4431</i><span class="rs-text">        <span class="rs-keyword">if</span> target_initial_margin &gt; current {</span></span>
+<span class="line marked"><i>4432</i><span class="rs-text">            <span class="rs-keyword">let</span> delta = target_initial_margin - current;</span></span>
+<span class="line marked"><i>4433</i><span class="rs-text">            <span class="rs-keyword">if</span> <span class="rs-keyword">self</span>.available(user, asset) &lt; delta {</span></span>
+<span class="line marked"><i>4434</i><span class="rs-text">                <span class="rs-keyword">return</span> <span class="rs-keyword">Err</span>(OptionErrorCode::MarginTopUpRequired);</span></span>
+<span class="line marked"><i>4435</i><span class="rs-text">            }</span></span>
+<span class="line marked"><i>4436</i><span class="rs-text">            <span class="rs-keyword">self</span>.adjust_user_available(user, asset, -delta);</span></span>
+<span class="line marked"><i>4437</i><span class="rs-text">            <span class="rs-keyword">self</span>.adjust_user_held(user, asset, delta);</span></span>
+<span class="line marked"><i>4438</i><span class="rs-text">        } <span class="rs-keyword">else</span> <span class="rs-keyword">if</span> target_initial_margin &lt; current {</span></span>
+<span class="line marked"><i>4439</i><span class="rs-text">            <span class="rs-keyword">let</span> release = current - target_initial_margin;</span></span>
+<span class="line marked"><i>4440</i><span class="rs-text">            <span class="rs-keyword">self</span>.adjust_user_held(user, asset, -release);</span></span>
+<span class="line marked"><i>4441</i><span class="rs-text">            <span class="rs-keyword">self</span>.adjust_user_available(user, asset, release);</span></span>
+<span class="line marked"><i>4442</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>4443</i><span class="rs-text">        position.margin = target_initial_margin;</span></span>
+<span class="line marked"><i>4444</i><span class="rs-text">        position.im_per_contract = <span class="rs-keyword">if</span> position.abs_size() &gt; Fixed::ZERO {</span></span>
+<span class="line marked"><i>4445</i><span class="rs-text">            target_initial_margin / position.abs_size()</span></span>
+<span class="line marked"><i>4446</i><span class="rs-text">        } <span class="rs-keyword">else</span> {</span></span>
+<span class="line marked"><i>4447</i><span class="rs-text">            Fixed::ZERO</span></span>
+<span class="line marked"><i>4448</i><span class="rs-text">        };</span></span>
+<span class="line marked"><i>4449</i><span class="rs-text">        position.risk_epoch = risk_epoch;</span></span>
+<span class="line marked"><i>4450</i><span class="rs-text">        position.updated_seq = seq;</span></span>
+<span class="line marked"><i>4451</i><span class="rs-text">        <span class="rs-keyword">self</span>.positions.insert((user, contract), position);</span></span>
+<span class="line marked"><i>4452</i><span class="rs-text">        <span class="rs-keyword">self</span>.contract_positions.insert((contract, user));</span></span>
+<span class="line marked"><i>4453</i><span class="rs-text">        <span class="rs-keyword">self</span>.margin_decisions.insert(</span></span>
+<span class="line marked"><i>4454</i><span class="rs-text">            decision_id,</span></span>
+<span class="line marked"><i>4455</i><span class="rs-text">            MarginAdjustment {</span></span>
+<span class="line marked"><i>4456</i><span class="rs-text">                decision_id,</span></span>
+<span class="line"><i>4457</i><span class="rs-text">                user,</span></span>
+<span class="line"><i>4458</i><span class="rs-text">                contract,</span></span>
+<span class="line"><i>4459</i><span class="rs-text">                target_margin: target_initial_margin,</span></span></code></pre></div><p>调整先求目标与现有差额，增加时检查可用，减少时释放。这个动作没有改变已持张数、原价与当前标记，所以权益、自由保证金和健康度都不变。要改变总量，外部入金会产生不同效果。</p></section><section class="tour-step" id="stop-7"><h3><span>07</span> 纯行情触线</h3><div class="codebox"><div><div class="code-meta"><a class="source-link" href="../../tests/options_examples.rs#L579-L623" data-path="docs/tutorial/tests/options_examples.rs" data-hash="#L579-L623">纯行情触线</a><small>docs/tutorial/tests/options_examples.rs 579–623</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>576</i><span class="rs-text">}</span></span>
+<span class="line"><i>577</i><span class="rs-text"></span></span>
+<span class="line"><i>578</i><span class="rs-text">#[test]</span></span>
+<span class="line marked"><i>579</i><span class="rs-text"><span class="rs-keyword">fn</span> moving_cash_into_margin_does_not_create_equity() {</span></span>
+<span class="line marked"><i>580</i><span class="rs-text">    <span class="rs-keyword">let</span> <span class="rs-keyword">mut</span> s = pair_at_four(2300);</span></span>
+<span class="line marked"><i>581</i><span class="rs-text">    accept(</span></span>
+<span class="line marked"><i>582</i><span class="rs-text">        &amp;<span class="rs-keyword">mut</span> s,</span></span>
+<span class="line marked"><i>583</i><span class="rs-text">        OptionCommand::SetRiskCheckpoint {</span></span>
+<span class="line marked"><i>584</i><span class="rs-text">            checkpoint: table(41, u(8), u(3495) / u(2)),</span></span>
+<span class="line marked"><i>585</i><span class="rs-text">        },</span></span>
+<span class="line marked"><i>586</i><span class="rs-text">    );</span></span>
+<span class="line marked"><i>587</i><span class="rs-text">    <span class="rs-keyword">let</span> before = s.account_risk(8, 31).unwrap();</span></span>
+<span class="line marked"><i>588</i><span class="rs-text">    assert_eq!(</span></span>
+<span class="line marked"><i>589</i><span class="rs-text">        (before.cash, before.margin_equity, before.free_margin),</span></span>
+<span class="line marked"><i>590</i><span class="rs-text">        (u(500), u(2300), u(100))</span></span>
+<span class="line marked"><i>591</i><span class="rs-text">    );</span></span>
+<span class="line marked"><i>592</i><span class="rs-text">    <span class="rs-keyword">let</span> adjust = OptionCommand::AdjustOptionMargin {</span></span>
+<span class="line marked"><i>593</i><span class="rs-text">        decision_id: 33,</span></span>
+<span class="line marked"><i>594</i><span class="rs-text">        user: 8,</span></span>
+<span class="line marked"><i>595</i><span class="rs-text">        contract: 31,</span></span>
+<span class="line marked"><i>596</i><span class="rs-text">        position_seq: s.position(8, 31).unwrap().updated_seq,</span></span>
+<span class="line marked"><i>597</i><span class="rs-text">        target_initial_margin: u(2500),</span></span>
+<span class="line marked"><i>598</i><span class="rs-text">        risk_epoch: 41,</span></span>
+<span class="line marked"><i>599</i><span class="rs-text">    };</span></span>
+<span class="line marked"><i>600</i><span class="rs-text">    accept(&amp;<span class="rs-keyword">mut</span> s, adjust.clone());</span></span>
+<span class="line marked"><i>601</i><span class="rs-text">    accept(&amp;<span class="rs-keyword">mut</span> s, adjust);</span></span>
+<span class="line marked"><i>602</i><span class="rs-text">    <span class="rs-keyword">let</span> after = s.account_risk(8, 31).unwrap();</span></span>
+<span class="line marked"><i>603</i><span class="rs-text">    assert_eq!(after.cash, u(200));</span></span>
+<span class="line marked"><i>604</i><span class="rs-text">    assert_eq!(s.position(8, 31).unwrap().margin, u(2500));</span></span>
+<span class="line marked"><i>605</i><span class="rs-text">    assert_eq!(after.margin_equity, before.margin_equity);</span></span>
+<span class="line marked"><i>606</i><span class="rs-text">    assert_eq!(after.health, before.health);</span></span>
+<span class="line marked"><i>607</i><span class="rs-text">    accept(</span></span>
+<span class="line marked"><i>608</i><span class="rs-text">        &amp;<span class="rs-keyword">mut</span> s,</span></span>
+<span class="line marked"><i>609</i><span class="rs-text">        OptionCommand::SetRiskCheckpoint {</span></span>
+<span class="line marked"><i>610</i><span class="rs-text">            checkpoint: table(42, u(12), u(2600)),</span></span>
+<span class="line marked"><i>611</i><span class="rs-text">        },</span></span>
+<span class="line marked"><i>612</i><span class="rs-text">    );</span></span>
+<span class="line marked"><i>613</i><span class="rs-text">    <span class="rs-keyword">let</span> revalued = s.account_risk(8, 31).unwrap();</span></span>
+<span class="line marked"><i>614</i><span class="rs-text">    assert_eq!(</span></span>
+<span class="line marked"><i>615</i><span class="rs-text">        (</span></span>
+<span class="line marked"><i>616</i><span class="rs-text">            revalued.initial_margin,</span></span>
+<span class="line marked"><i>617</i><span class="rs-text">            revalued.maintenance_margin,</span></span>
+<span class="line marked"><i>618</i><span class="rs-text">            revalued.margin_equity</span></span>
+<span class="line marked"><i>619</i><span class="rs-text">        ),</span></span>
+<span class="line marked"><i>620</i><span class="rs-text">        (u(2860), u(2080), u(1900))</span></span>
+<span class="line marked"><i>621</i><span class="rs-text">    );</span></span>
+<span class="line marked"><i>622</i><span class="rs-text">    assert!(revalued.close_only &amp;&amp; revalued.health &lt; u(1));</span></span>
+<span class="line marked"><i>623</i><span class="rs-text">    s.validate().unwrap();</span></span>
+<span class="line"><i>624</i><span class="rs-text">}</span></span>
+<span class="line"><i>625</i><span class="rs-text"></span></span>
+<span class="line"><i>626</i><span class="rs-text"><span class="rs-comment">// 另一组合约把现价和行权价一起移到 20，保留每份 10 的差额。</span></span></span></code></pre></div><p>随课测试重复同一调整，核对两栏和健康度。再只更新风险检查点，浮亏扩大到八百，权益跌至 1900。新初始 2860，维持 2080，健康度约 0.9135。即使没有新成交，分子和分母也可以同时变化。</p></section><h2 id="topic-3">自己验证</h2><p>执行 <code>node docs/tutorial/tests/rust-examples.mjs --options</code>。重点看 moving_cash 开头的用例。初始与维持要求会再算，实缴仍保留调整后的 2500。检查没有新成交时哪些变量仍然发生了变化。</p><h2 id="quiz">自检与设计练习</h2><details class="quiz"><summary>一份缺行的风险表和完全没有检查点，对只平标志一样吗？</summary><div class="answer"><p>查询辅助函数只看标的检查点是否存在。它可能看不出单行缺失，交易准入和处置仍有独立检查。</p></div></details><details class="quiz"><summary>只把保证金加到</summary><div class="answer"><p>2860 就能解除强平风险吗？ 先看可用能否拿出差额。即便可以，内部划分也不改变现金加抵押合计。风险需靠真实权益或要求的变化改善。</p></div></details><nav class="related" aria-label="关联课程"><strong>回到原理与设计</strong><a href="../07_risk/01_equity.html"><b>O7.1</b><span>卖方钱包里有 500，风控为什么说权益还有 2300？</span></a><a href="../07_risk/02_thresholds.html"><b>O7.2</b><span>健康度从 1.26 降到 1.25，再到 1，系统会做什么？</span></a><a href="../07_risk/03_remark.html"><b>O7.3</b><span>没有任何成交，健康度为什么突然跌破 1？</span></a><a href="../07_risk/04_adjust.html"><b>O7.4</b><span>把可用的 300 转成保证金，健康度为什么原地不动？</span></a><a href="../04_margin/05_modes.html"><b>O4.5</b><span>申请八倍就能把保证金降到八分之一吗？</span></a></nav><h2 id="sources">源码核对</h2><details class="proof"><summary>风险视图如何定义缺失<small>options_ledger/src/state.rs 2573–2577</small></summary><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/options_ledger/src/state.rs#L2573-L2577" data-path="options_ledger/src/state.rs" data-hash="#L2573-L2577">风险视图如何定义缺失</a><small>options_ledger/src/state.rs 2573–2577</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>2570</i><span class="rs-text">        <span class="rs-keyword">Ok</span>(OptionOutcome::TargetStatus { target, close_only })</span></span>
+<span class="line"><i>2571</i><span class="rs-text">    }</span></span>
+<span class="line"><i>2572</i><span class="rs-text"></span></span>
+<span class="line marked"><i>2573</i><span class="rs-text">    <span class="rs-keyword">fn</span> risk_is_stale(&amp;<span class="rs-keyword">self</span>, spec: &amp;OptionContractSpec, _seq: u64) -&gt; bool {</span></span>
+<span class="line marked"><i>2574</i><span class="rs-text">        <span class="rs-comment">// Freshness is enforced at placement where `now_ms` is replicated.</span></span></span>
+<span class="line marked"><i>2575</i><span class="rs-text">        <span class="rs-comment">// Reads treat a missing checkpoint as stale.</span></span></span>
+<span class="line marked"><i>2576</i><span class="rs-text">        !<span class="rs-keyword">self</span>.risk_checkpoints.contains_key(&amp;spec.underlying_id)</span></span>
+<span class="line marked"><i>2577</i><span class="rs-text">    }</span></span>
+<span class="line"><i>2578</i><span class="rs-text">}</span></span>
+<span class="line"><i>2579</i><span class="rs-text"></span></span>
+<span class="line"><i>2580</i><span class="rs-text"><span class="rs-keyword">impl</span> OptionState {</span></span></code></pre></div></details><details class="proof"><summary>已有空仓复用的压力公式<small>options_ledger/src/state.rs 3586–3609</small></summary><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/options_ledger/src/state.rs#L3586-L3609" data-path="options_ledger/src/state.rs" data-hash="#L3586-L3609">已有空仓复用的压力公式</a><small>options_ledger/src/state.rs 3586–3609</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>3583</i><span class="rs-text"><span class="rs-comment">/// Stress-based IM/MM per contract from the latest replicated checkpoint.</span></span></span>
+<span class="line"><i>3584</i><span class="rs-text"><span class="rs-comment">/// Both the prospective-order quote and the existing-position account risk use</span></span></span>
+<span class="line"><i>3585</i><span class="rs-text"><span class="rs-comment">/// this one formula; returns `(im, mm, per_contract_notional)`.</span></span></span>
+<span class="line marked"><i>3586</i><span class="rs-text"><span class="rs-keyword">fn</span> stress_margin_terms(</span></span>
+<span class="line marked"><i>3587</i><span class="rs-text">    policy: &amp;OptionRiskPolicy,</span></span>
+<span class="line marked"><i>3588</i><span class="rs-text">    spec: &amp;OptionContractSpec,</span></span>
+<span class="line marked"><i>3589</i><span class="rs-text">    checkpoint: &amp;OptionRiskCheckpoint,</span></span>
+<span class="line marked"><i>3590</i><span class="rs-text">    mark: OptionMark,</span></span>
+<span class="line marked"><i>3591</i><span class="rs-text">    leverage: i128,</span></span>
+<span class="line marked"><i>3592</i><span class="rs-text">) -&gt; (Fixed, Fixed, Fixed) {</span></span>
+<span class="line marked"><i>3593</i><span class="rs-text">    <span class="rs-keyword">let</span> per_contract_notional =</span></span>
+<span class="line marked"><i>3594</i><span class="rs-text">        checkpoint.underlying_price.max(spec.strike) * spec.contract_multiplier;</span></span>
+<span class="line marked"><i>3595</i><span class="rs-text">    <span class="rs-keyword">let</span> im = ceil_unit(</span></span>
+<span class="line marked"><i>3596</i><span class="rs-text">        policy.im_buffer</span></span>
+<span class="line marked"><i>3597</i><span class="rs-text">            * mark</span></span>
+<span class="line marked"><i>3598</i><span class="rs-text">                .stress_im_per_contract</span></span>
+<span class="line marked"><i>3599</i><span class="rs-text">                .max(policy.im_floor_rate * per_contract_notional)</span></span>
+<span class="line marked"><i>3600</i><span class="rs-text">                .max(per_contract_notional / Fixed::from_units(leverage)),</span></span>
+<span class="line marked"><i>3601</i><span class="rs-text">    );</span></span>
+<span class="line marked"><i>3602</i><span class="rs-text">    <span class="rs-keyword">let</span> mm = ceil_unit(</span></span>
+<span class="line marked"><i>3603</i><span class="rs-text">        policy.mm_buffer</span></span>
+<span class="line marked"><i>3604</i><span class="rs-text">            * mark</span></span>
+<span class="line marked"><i>3605</i><span class="rs-text">                .stress_mm_per_contract</span></span>
+<span class="line marked"><i>3606</i><span class="rs-text">                .max(policy.mm_floor_rate * per_contract_notional),</span></span>
+<span class="line marked"><i>3607</i><span class="rs-text">    );</span></span>
+<span class="line marked"><i>3608</i><span class="rs-text">    (im, mm, per_contract_notional)</span></span>
+<span class="line marked"><i>3609</i><span class="rs-text">}</span></span>
+<span class="line"><i>3610</i><span class="rs-text"></span></span>
+<span class="line"><i>3611</i><span class="rs-text"><span class="rs-keyword">impl</span> OptionState {</span></span>
+<span class="line"><i>3612</i><span class="rs-text">    <span class="rs-keyword">fn</span> apply_events(</span></span></code></pre></div></details><button class="complete" aria-pressed="false" type="button">标记学完</button></article></div></main><nav class="bottom" aria-label="前后课程"><div class="wrap"><a class="previous" href="22_interest.html"><small>← 上一课</small>R4.22　同一份合约的未平仓量，为什么源码里真的能读到三个数字？</a><a class="forward" href="24_scan.html"><small>下一课 →</small>R4.24　合约 31 总有人触线，32 和 33 怎样轮到检查？</a></div></nav><footer><div class="wrap"><span>Matchengine Raft　/　494d439　·　教学演算</span><a href="#top">回到顶部 ↑</a></div></footer><dialog id="drawer" aria-label="搜索课程"><div class="drawer-head"><div><h2>全部课程</h2><small id="progress">共 400 课</small></div><button type="button" id="close" aria-label="关闭目录">×</button></div><div class="drawer-modes"><button type="button" id="by-course" aria-pressed="true">搜课程</button><button type="button" id="by-term" aria-pressed="false">查术语</button><a href="../../glossary.html">词典</a><a href="../../replay.html">逐笔调试</a></div><input type="search" id="search" placeholder="搜索课名、术语、函数或编号" aria-label="搜索课名、术语、函数或编号"><div id="results"></div></dialog><script src="../../assets/catalog.js"></script><script src="../../assets/terms.js"></script><script src="../../assets/models.js"></script><script src="../../assets/desks.js"></script><script src="../../assets/labs.js"></script><script src="../../assets/studio.js"></script><script src="../../assets/scenes.js"></script><script src="../../assets/options.js"></script><script src="../../assets/delivery.js"></script><script src="../../assets/expiry-scenes.js"></script><script src="../../assets/reader.js"></script><script src="../../assets/learn.js"></script></body></html>

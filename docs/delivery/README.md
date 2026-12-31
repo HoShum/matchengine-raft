@@ -1,5 +1,7 @@
 # Delivery futures documentation
 
+[Interactive delivery futures course in Chinese](../tutorial/delivery/README.md) · Calculate inverse PnL in BTC, test the price window and follow a two-page settlement in Rust.
+
 > **Status (2026-12-22): V1 implemented end to end in the OrbStack lab.** The
 > [`delivery_ledger/`](../../delivery_ledger/README.md) crate implements wire **v1** / snapshot
 > **v1** (`MRDLVSNAP`) with inverse math, contract lifecycle, base-coin margin/PnL, paged

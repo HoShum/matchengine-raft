@@ -1,0 +1,283 @@
+<!doctype html>
+<!-- 由 build.mjs 从同名讲义生成。请编辑 Markdown。 -->
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>一张卖出止损如何复用原冻结，又避免触发时把多仓卖反？ · 交易系统课</title><link rel="stylesheet" href="../../assets/learn.css"><noscript><style>#menu,.complete,.jump-scene,.player,.meter,.term-filter,.path-tools,.path-stage,.path-dots,.policy-work,.policy-footer,.review-tools,#review-note,.check-question>button,a[href="#draft"],.lab-ui{display:none!important}.hero .wrap{grid-template-columns:1fr}.no-script{font-size:15px;line-height:1.7;padding-block:12px}.no-script a{text-decoration:underline}</style></noscript></head>
+<body data-root="../../" data-id="R5.15"><a class="skip" href="#main">跳至正文</a><header class="top"><div class="wrap"><a class="brand" href="../../learning_roadmap.html"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M2 4H18V9H2ZM10 12H26V17H10ZM2 20H18V25H2Z" fill="currentColor"/></svg>交易系统课</a><nav class="sections" aria-label="本页导航"><a href="#main">导读</a><a href="#lab">实验</a><a href="#tour-controls">逐步走读</a><a href="#quiz">练习</a><a href="#sources">源码</a></nav><a class="md" aria-label="查看本页 Markdown 讲义" href="15_condition.md">MD</a><button type="button" id="menu" aria-haspopup="dialog"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 5h16M2 10h16M2 15h16" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>目录</button></div><div id="read"></div></header>
+<noscript><p class="no-script wrap">当前可阅读讲义、步骤表和源码。播放动画和交互实验需要启用 JavaScript。<a href="../../learning_roadmap.html#route">查找课程</a>　<a href="../../design/workbook.md">纸笔设计手册</a></p></noscript><section class="hero" id="top"><div class="wrap"><div class="intro"><a class="eyebrow" href="../../learning_roadmap.html#R5">源码　/　交割合约源码</a><h1>一张卖出止损如何复用原冻结，又避免触发时把多仓卖反？</h1><p>准备一份等待触发的条件单，要求标记不高于 20000 时按 19900 限价卖四张，只减仓。登记时多头有十张，触发前其他交易可能把它减到三张。将登记和触发放在不同的账本序号上，沿两次检查追踪冻结归属。</p><div class="module-pips" aria-label="模块内课程"><span>R5.15</span><a href="01_listing.html" aria-label="R5.1 当季合约改名时，怎样防止旧配置把停盘的合约重新开市？" title="当季合约改名时，怎样防止旧配置把停盘的合约重新开市？"></a><a href="02_precise.html" aria-label="R5.2 一张六万美元的委托，哪两行让总冻结多了一聪？" title="一张六万美元的委托，哪两行让总冻结多了一聪？"></a><a href="03_difference.html" aria-label="R5.3 倒数公式写进 Rust 后，为什么先做的是一次减法？" title="倒数公式写进 Rust 后，为什么先做的是一次减法？"></a><a href="04_harmonic.html" aria-label="R5.4 一笔成交既能平旧仓又能开新仓，均价函数怎样知道该不该运行？" title="一笔成交既能平旧仓又能开新仓，均价函数怎样知道该不该运行？"></a><a href="05_tiers.html" aria-label="R5.5 同一份档位表，初始和维持为何挑出不同的回退值？" title="同一份档位表，初始和维持为何挑出不同的回退值？"></a><a href="06_bridge.html" aria-label="R5.6 划入走到一半，哪份记录可以证明用户的钱真的到账了？" title="划入走到一半，哪份记录可以证明用户的钱真的到账了？"></a><a href="07_gateway.html" aria-label="R5.7 同样报 21001，为什么有时被价格步长拦住，有时能过价格带？" title="同样报 21001，为什么有时被价格步长拦住，有时能过价格带？"></a><a href="08_intent.html" aria-label="R5.8 重试怎样穿过只减仓门槛，为什么仍然不能用同一个键改价？" title="重试怎样穿过只减仓门槛，为什么仍然不能用同一个键改价？"></a><a href="09_batch.html" aria-label="R5.9 批量下单第一项已经返回待提交，为什么之后根本找不到订单？" title="批量下单第一项已经返回待提交，为什么之后根本找不到订单？"></a><a href="10_dispatch.html" aria-label="R5.10 提交任务被领走却没回执，怎样核对下一次发送还是同一笔？" title="提交任务被领走却没回执，怎样核对下一次发送还是同一笔？"></a><a href="11_amend.html" aria-label="R5.11 改单金额减少，为什么只记待退，确认送达后还要等一个事件？" title="改单金额减少，为什么只记待退，确认送达后还要等一个事件？"></a><a href="12_cancel.html" aria-label="R5.12 账本还显示原价 100，为什么撤单发向了 101？" title="账本还显示原价 100，为什么撤单发向了 101？"></a><a href="13_projection.html" aria-label="R5.13 整页含两笔成交，如何证明第二笔出错时第一笔还没有落账？" title="整页含两笔成交，如何证明第二笔出错时第一笔还没有落账？"></a><a href="14_holds.html" aria-label="R5.14 从十张买入回执往下读，实际持仓押金少于目标时写进了哪个值？" title="从十张买入回执往下读，实际持仓押金少于目标时写进了哪个值？"></a><a href="15_condition.html" aria-label="R5.15 一张卖出止损如何复用原冻结，又避免触发时把多仓卖反？" title="一张卖出止损如何复用原冻结，又避免触发时把多仓卖反？" aria-current="page"></a><a href="16_publish.html" aria-label="R5.16 实盘取价失败后，谁把旧指数留在页面上，又是谁让它退出采样？" title="实盘取价失败后，谁把旧指数留在页面上，又是谁让它退出采样？"></a><a href="17_window.html" aria-label="R5.17 同一个视图，为什么 healthy 为真而 qualifies 为假？" title="同一个视图，为什么 healthy 为真而 qualifies 为假？"></a><a href="18_checkpoint.html" aria-label="R5.18 为什么刚写入一个标记检查点，就多出一条撤单待办？" title="为什么刚写入一个标记检查点，就多出一条撤单待办？"></a><a href="19_risk.html" aria-label="R5.19 强平线、破产线和健康度，分别在哪一层算？" title="强平线、破产线和健康度，分别在哪一层算？"></a><a href="20_size.html" aria-label="R5.20 十张仓位算出要平四张，为什么真正提交的只剩两张？" title="十张仓位算出要平四张，为什么真正提交的只剩两张？"></a><a href="21_auction.html" aria-label="R5.21 破产价 16666.67、对手限价 16667、强平限价 15960，哪个进了撮合？" title="破产价 16666.67、对手限价 16667、强平限价 15960，哪个进了撮合？"></a><a href="22_delta.html" aria-label="R5.22 真实损失和被处置用户的扣款不一样，差的币由谁出？" title="真实损失和被处置用户的扣款不一样，差的币由谁出？"></a><a href="23_halt.html" aria-label="R5.23 停盘十五秒后机器重启，为什么又开始普通撤单？" title="停盘十五秒后机器重启，为什么又开始普通撤单？"></a><a href="24_lock.html" aria-label="R5.24 第一份价格怎样成为所有结算进程都必须沿用的条款？" title="第一份价格怎样成为所有结算进程都必须沿用的条款？"></a><a href="25_pages.html" aria-label="R5.25 第一次收据已经出了，进程没收到回包，重试会拿到第几页？" title="第一次收据已经出了，进程没收到回包，重试会拿到第几页？"></a><a href="26_receipt.html" aria-label="R5.26 怎样用三行断言证明收据里的 153125 聪？" title="怎样用三行断言证明收据里的 153125 聪？"></a><a href="27_close.html" aria-label="R5.27 正常结算和管理关闭，谁允许跳过摘牌等待？" title="正常结算和管理关闭，谁允许跳过摘牌等待？"></a><a href="28_boundary.html" aria-label="R5.28 同一笔买单最后都读到 42，为什么一次买了四张，一次只有两张？" title="同一笔买单最后都读到 42，为什么一次买了四张，一次只有两张？"></a><a href="29_ingest.html" aria-label="R5.29 读到一页无法入账的事件，哪几种失败还能等？" title="读到一页无法入账的事件，哪几种失败还能等？"></a><a href="30_cost.html" aria-label="R5.30 还有两个并发单位，为什么请求第六十五行就被拒绝？" title="还有两个并发单位，为什么请求第六十五行就被拒绝？"></a><a href="31_read.html" aria-label="R5.31 为什么写入成功后还要带着一个数字去查余额？" title="为什么写入成功后还要带着一个数字去查余额？"></a><a href="32_snapshot.html" aria-label="R5.32 如果第一批交割后停机，快照怎样让第二批接上去？" title="如果第一批交割后停机，快照怎样让第二批接上去？"></a></div></div><section class="player" data-scene="sourceTrail" data-frames="[[&quot;走读位置&quot;,&quot;标记&quot;,&quot;多仓张&quot;,&quot;动作&quot;,&quot;读图&quot;],[&quot;登记条件和资金&quot;,&quot;20100&quot;,&quot;10&quot;,&quot;待触发&quot;,&quot;费用预留已经存在，普通意向还没有建立。&quot;],[&quot;判断方向&quot;,&quot;20000&quot;,&quot;10&quot;,&quot;触价&quot;,&quot;卖出止损采用小于等于。&quot;],[&quot;排除旧决定&quot;,&quot;20000&quot;,&quot;10&quot;,&quot;检查轮次&quot;,&quot;已触发的同号决定可返回已有结果。&quot;],[&quot;复验来源和限制&quot;,&quot;20000&quot;,&quot;10&quot;,&quot;标记有效&quot;,&quot;到账本再判断一次价格条件与来源。&quot;],[&quot;看真实可减量&quot;,&quot;20000&quot;,&quot;3&quot;,&quot;拒绝旧决定&quot;,&quot;另一笔交易先改变了持仓。&quot;],[&quot;使用原预留&quot;,&quot;20000&quot;,&quot;10&quot;,&quot;待提交&quot;,&quot;独立成功对照，未发生其他交易。&quot;]]" aria-label="分步动画"><div class="stage"></div><div class="caption" aria-live="polite"></div><div class="controls"><button type="button" class="play">播放</button><button type="button" class="back" aria-label="上一步">←</button><span class="dots"></span><button type="button" class="next" aria-label="下一步">→</button><select class="speed" aria-label="动画速度"><option value="0.7">0.7×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></div></section></div></section>
+<main id="main"><div class="reading wrap"><aside><a class="backlink" href="../../learning_roadmap.html#R5">交割合约源码</a><nav aria-label="章节定位"><a href="#topic-1">从等待条件到普通意向</a><a href="#topic-2">逐步走读 · 从等待条件到普通意向</a><a href="#topic-3">自己验证</a><a href="#quiz">自检与设计练习</a><a href="#sources">源码核对</a></nav><div class="meter"><span>课程进度</span><span class="progress-text"></span><progress aria-label="全课程已学完课数" max="400" value="0"></progress></div></aside><article><h2 id="topic-1">从等待条件到普通意向</h2><button class="jump-scene" type="button">回到页首逐步播放 ↑</button><div class="table"><table><thead><tr><th scope="col">走读位置</th><th scope="col">标记</th><th scope="col">多仓张</th><th scope="col">动作</th><th scope="col">读图</th></tr></thead><tbody><tr><td data-label="走读位置">登记条件和资金</td><td data-label="标记">20100</td><td data-label="多仓张">10</td><td data-label="动作">待触发</td><td data-label="读图">费用预留已经存在，普通意向还没有建立。</td></tr><tr><td data-label="走读位置">判断方向</td><td data-label="标记">20000</td><td data-label="多仓张">10</td><td data-label="动作">触价</td><td data-label="读图">卖出止损采用小于等于。</td></tr><tr><td data-label="走读位置">排除旧决定</td><td data-label="标记">20000</td><td data-label="多仓张">10</td><td data-label="动作">检查轮次</td><td data-label="读图">已触发的同号决定可返回已有结果。</td></tr><tr><td data-label="走读位置">复验来源和限制</td><td data-label="标记">20000</td><td data-label="多仓张">10</td><td data-label="动作">标记有效</td><td data-label="读图">到账本再判断一次价格条件与来源。</td></tr><tr><td data-label="走读位置">看真实可减量</td><td data-label="标记">20000</td><td data-label="多仓张">3</td><td data-label="动作">拒绝旧决定</td><td data-label="读图">另一笔交易先改变了持仓。</td></tr><tr><td data-label="走读位置">使用原预留</td><td data-label="标记">20000</td><td data-label="多仓张">10</td><td data-label="动作">待提交</td><td data-label="读图">独立成功对照，未发生其他交易。</td></tr></tbody></table></div><section class="lab" id="lab" data-lab="coinTrigger"><div class="lab-intro"><strong>动手试一试</strong>　试卖出止损、买入止盈两种组合。再把版本改成已变化。动画最后恢复为额度与版本都正确的独立情形，比较两种结果。</div><div class="lab-ui"></div></section><h2 id="topic-2">逐步走读 · 从等待条件到普通意向</h2><div id="tour-controls"></div><section class="tour-step" id="stop-1"><h3><span>01</span> 登记条件和资金</h3><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/delivery_ledger/src/state.rs#L3317-L3356" data-path="delivery_ledger/src/state.rs" data-hash="#L3317-L3356">登记条件和资金</a><small>delivery_ledger/src/state.rs 3317–3356</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>3314</i><span class="rs-text">            <span class="rs-keyword">return</span> <span class="rs-keyword">Err</span>(DeliveryErrorCode::InvalidOrder);</span></span>
+<span class="line"><i>3315</i><span class="rs-text">        }</span></span>
+<span class="line"><i>3316</i><span class="rs-text"></span></span>
+<span class="line marked"><i>3317</i><span class="rs-text">        <span class="rs-keyword">let</span> hold_amount = Self::required_order_hold(&amp;spec, volume, price, leverage, reduce_only)</span></span>
+<span class="line marked"><i>3318</i><span class="rs-text">            .ok_or(DeliveryErrorCode::InvalidOrder)?;</span></span>
+<span class="line marked"><i>3319</i><span class="rs-text">        <span class="rs-keyword">if</span> <span class="rs-keyword">self</span>.available(user, spec.base_asset) &lt; hold_amount {</span></span>
+<span class="line marked"><i>3320</i><span class="rs-text">            <span class="rs-keyword">return</span> <span class="rs-keyword">Err</span>(DeliveryErrorCode::InsufficientCollateral);</span></span>
+<span class="line marked"><i>3321</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>3322</i><span class="rs-text">        <span class="rs-keyword">if</span> hold_amount &gt; Fixed::ZERO {</span></span>
+<span class="line marked"><i>3323</i><span class="rs-text">            <span class="rs-keyword">self</span>.user_available(user, spec.base_asset).available -= hold_amount;</span></span>
+<span class="line marked"><i>3324</i><span class="rs-text">            <span class="rs-keyword">self</span>.user_held(user, spec.base_asset).held += hold_amount;</span></span>
+<span class="line marked"><i>3325</i><span class="rs-text">            <span class="rs-keyword">self</span>.holds.insert(</span></span>
+<span class="line marked"><i>3326</i><span class="rs-text">                order_id,</span></span>
+<span class="line marked"><i>3327</i><span class="rs-text">                Hold {</span></span>
+<span class="line marked"><i>3328</i><span class="rs-text">                    id: order_id,</span></span>
+<span class="line marked"><i>3329</i><span class="rs-text">                    user,</span></span>
+<span class="line marked"><i>3330</i><span class="rs-text">                    asset: spec.base_asset,</span></span>
+<span class="line marked"><i>3331</i><span class="rs-text">                    remaining: hold_amount,</span></span>
+<span class="line marked"><i>3332</i><span class="rs-text">                    order_id: <span class="rs-keyword">Some</span>(order_id),</span></span>
+<span class="line marked"><i>3333</i><span class="rs-text">                },</span></span>
+<span class="line marked"><i>3334</i><span class="rs-text">            );</span></span>
+<span class="line marked"><i>3335</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>3336</i><span class="rs-text">        <span class="rs-keyword">let</span> conditional = ConditionalOrder {</span></span>
+<span class="line marked"><i>3337</i><span class="rs-text">            id: order_id,</span></span>
+<span class="line marked"><i>3338</i><span class="rs-text">            client_key,</span></span>
+<span class="line marked"><i>3339</i><span class="rs-text">            user,</span></span>
+<span class="line marked"><i>3340</i><span class="rs-text">            contract,</span></span>
+<span class="line marked"><i>3341</i><span class="rs-text">            side,</span></span>
+<span class="line marked"><i>3342</i><span class="rs-text">            price,</span></span>
+<span class="line marked"><i>3343</i><span class="rs-text">            volume,</span></span>
+<span class="line marked"><i>3344</i><span class="rs-text">            leverage,</span></span>
+<span class="line marked"><i>3345</i><span class="rs-text">            reduce_only,</span></span>
+<span class="line marked"><i>3346</i><span class="rs-text">            trigger_kind,</span></span>
+<span class="line marked"><i>3347</i><span class="rs-text">            trigger_price,</span></span>
+<span class="line marked"><i>3348</i><span class="rs-text">            trigger_source,</span></span>
+<span class="line marked"><i>3349</i><span class="rs-text">            hold_id: order_id,</span></span>
+<span class="line marked"><i>3350</i><span class="rs-text">            hold_asset: spec.base_asset,</span></span>
+<span class="line marked"><i>3351</i><span class="rs-text">            hold_amount,</span></span>
+<span class="line marked"><i>3352</i><span class="rs-text">            decision_id: <span class="rs-keyword">None</span>,</span></span>
+<span class="line marked"><i>3353</i><span class="rs-text">            engine_order,</span></span>
+<span class="line marked"><i>3354</i><span class="rs-text">            state: ConditionalState::Pending,</span></span>
+<span class="line marked"><i>3355</i><span class="rs-text">            created_seq: seq,</span></span>
+<span class="line marked"><i>3356</i><span class="rs-text">            updated_seq: seq,</span></span>
+<span class="line"><i>3357</i><span class="rs-text">        };</span></span>
+<span class="line"><i>3358</i><span class="rs-text">        <span class="rs-keyword">self</span>.conditional_index</span></span>
+<span class="line"><i>3359</i><span class="rs-text">            .entry(contract)</span></span></code></pre></div><p>条件单自己调用最低冻结计算，正金额从可用转到冻结。持有编号采用订单号，后来生成普通委托时要沿用它。观察暂存结构的触发种类、来源、价格和委托限价，后两种价格在本例并不相同。</p></section><section class="tour-step" id="stop-2"><h3><span>02</span> 判断方向</h3><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/delivery_ledger/src/state.rs#L266-L275" data-path="delivery_ledger/src/state.rs" data-hash="#L266-L275">判断方向</a><small>delivery_ledger/src/state.rs 266–275</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>263</i><span class="rs-text"><span class="rs-comment">/// True when `mark` crosses the conditional trigger. A take-profit sell and a</span></span></span>
+<span class="line"><i>264</i><span class="rs-text"><span class="rs-comment">/// stop-loss buy trigger at or above the trigger price; a take-profit buy and a</span></span></span>
+<span class="line"><i>265</i><span class="rs-text"><span class="rs-comment">/// stop-loss sell trigger at or below it.</span></span></span>
+<span class="line marked"><i>266</i><span class="rs-text"><span class="rs-keyword">fn</span> trigger_crossed(kind: TriggerKind, side: OrderSide, trigger_price: Fixed, mark: Fixed) -&gt; bool {</span></span>
+<span class="line marked"><i>267</i><span class="rs-text">    <span class="rs-keyword">match</span> (kind, side) {</span></span>
+<span class="line marked"><i>268</i><span class="rs-text">        (TriggerKind::TakeProfit, OrderSide::Sell) | (TriggerKind::StopLoss, OrderSide::Buy) =&gt; {</span></span>
+<span class="line marked"><i>269</i><span class="rs-text">            mark &gt;= trigger_price</span></span>
+<span class="line marked"><i>270</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>271</i><span class="rs-text">        (TriggerKind::TakeProfit, OrderSide::Buy) | (TriggerKind::StopLoss, OrderSide::Sell) =&gt; {</span></span>
+<span class="line marked"><i>272</i><span class="rs-text">            mark &lt;= trigger_price</span></span>
+<span class="line marked"><i>273</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>274</i><span class="rs-text">        (TriggerKind::Liquidate | TriggerKind::Adl, _) =&gt; <span class="rs-keyword">false</span>,</span></span>
+<span class="line marked"><i>275</i><span class="rs-text">    }</span></span>
+<span class="line"><i>276</i><span class="rs-text">}</span></span>
+<span class="line"><i>277</i><span class="rs-text"></span></span>
+<span class="line"><i>278</i><span class="rs-text">#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]</span></span></code></pre></div><p>先把四种买卖与止盈止损组合分成两对。这个帮助函数只有本次标记、触发价、类型和方向输入。它没有读取前一次标记，所以无法从这里要求“前一秒还没到线”这样的额外条件。</p></section><section class="tour-step" id="stop-3"><h3><span>03</span> 排除旧决定</h3><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/delivery_ledger/src/state.rs#L3456-L3485" data-path="delivery_ledger/src/state.rs" data-hash="#L3456-L3485">排除旧决定</a><small>delivery_ledger/src/state.rs 3456–3485</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>3453</i><span class="rs-text">            .get(&amp;order_id)</span></span>
+<span class="line"><i>3454</i><span class="rs-text">            .cloned()</span></span>
+<span class="line"><i>3455</i><span class="rs-text">            .ok_or(DeliveryErrorCode::UnknownConditional)?;</span></span>
+<span class="line marked"><i>3456</i><span class="rs-text">        <span class="rs-keyword">if</span> conditional.trigger_kind != trigger_kind {</span></span>
+<span class="line marked"><i>3457</i><span class="rs-text">            <span class="rs-keyword">return</span> <span class="rs-keyword">Err</span>(DeliveryErrorCode::InvalidOrder);</span></span>
+<span class="line marked"><i>3458</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>3459</i><span class="rs-text">        <span class="rs-keyword">match</span> conditional.state {</span></span>
+<span class="line marked"><i>3460</i><span class="rs-text">            ConditionalState::Triggered =&gt; {</span></span>
+<span class="line marked"><i>3461</i><span class="rs-text">                <span class="rs-keyword">if</span> conditional.decision_id == <span class="rs-keyword">Some</span>(decision_id) {</span></span>
+<span class="line marked"><i>3462</i><span class="rs-text">                    <span class="rs-keyword">let</span> state = <span class="rs-keyword">self</span></span></span>
+<span class="line marked"><i>3463</i><span class="rs-text">                        .orders</span></span>
+<span class="line marked"><i>3464</i><span class="rs-text">                        .get(&amp;order_id)</span></span>
+<span class="line marked"><i>3465</i><span class="rs-text">                        .map_or(OrderState::PendingSubmit, |order| order.state);</span></span>
+<span class="line marked"><i>3466</i><span class="rs-text">                    <span class="rs-keyword">let</span> view = <span class="rs-keyword">self</span>.account_view(conditional.user, conditional.hold_asset);</span></span>
+<span class="line marked"><i>3467</i><span class="rs-text">                    <span class="rs-keyword">return</span> <span class="rs-keyword">Ok</span>(DeliveryOutcome::Triggered {</span></span>
+<span class="line marked"><i>3468</i><span class="rs-text">                        decision_id,</span></span>
+<span class="line marked"><i>3469</i><span class="rs-text">                        order_id,</span></span>
+<span class="line marked"><i>3470</i><span class="rs-text">                        state,</span></span>
+<span class="line marked"><i>3471</i><span class="rs-text">                        available: view.available,</span></span>
+<span class="line marked"><i>3472</i><span class="rs-text">                        held: view.held,</span></span>
+<span class="line marked"><i>3473</i><span class="rs-text">                    });</span></span>
+<span class="line marked"><i>3474</i><span class="rs-text">                }</span></span>
+<span class="line marked"><i>3475</i><span class="rs-text">                <span class="rs-keyword">return</span> <span class="rs-keyword">Err</span>(DeliveryErrorCode::DecisionConflict);</span></span>
+<span class="line marked"><i>3476</i><span class="rs-text">            }</span></span>
+<span class="line marked"><i>3477</i><span class="rs-text">            ConditionalState::Cancelled =&gt; <span class="rs-keyword">return</span> <span class="rs-keyword">Err</span>(DeliveryErrorCode::InvalidOrder),</span></span>
+<span class="line marked"><i>3478</i><span class="rs-text">            ConditionalState::Pending =&gt; {}</span></span>
+<span class="line marked"><i>3479</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>3480</i><span class="rs-text">        <span class="rs-keyword">if</span> mark &lt;= Fixed::ZERO || mark_epoch == 0 {</span></span>
+<span class="line marked"><i>3481</i><span class="rs-text">            <span class="rs-keyword">return</span> <span class="rs-keyword">Err</span>(DeliveryErrorCode::InvalidOrder);</span></span>
+<span class="line marked"><i>3482</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>3483</i><span class="rs-text">        <span class="rs-keyword">if</span> mark_epoch &lt; <span class="rs-keyword">self</span>.mark_epoch {</span></span>
+<span class="line marked"><i>3484</i><span class="rs-text">            <span class="rs-keyword">return</span> <span class="rs-keyword">Err</span>(DeliveryErrorCode::StaleMark);</span></span>
+<span class="line marked"><i>3485</i><span class="rs-text">        }</span></span>
+<span class="line"><i>3486</i><span class="rs-text">        <span class="rs-keyword">if</span> !trigger_crossed(</span></span>
+<span class="line"><i>3487</i><span class="rs-text">            conditional.trigger_kind,</span></span>
+<span class="line"><i>3488</i><span class="rs-text">            conditional.side,</span></span></code></pre></div><p>若申请类型不符直接拒绝。已经触发时比较决定号，冲突不能再建一单。尚未触发才继续看正价格和轮次。轮号小于账本当前值会被拒绝。这里看轮次也不能替代采集方对墙钟年龄的检查。</p></section><section class="tour-step" id="stop-4"><h3><span>04</span> 复验来源和限制</h3><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/delivery_ledger/src/state.rs#L3486-L3507" data-path="delivery_ledger/src/state.rs" data-hash="#L3486-L3507">复验来源和限制</a><small>delivery_ledger/src/state.rs 3486–3507</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>3483</i><span class="rs-text">        <span class="rs-keyword">if</span> mark_epoch &lt; <span class="rs-keyword">self</span>.mark_epoch {</span></span>
+<span class="line"><i>3484</i><span class="rs-text">            <span class="rs-keyword">return</span> <span class="rs-keyword">Err</span>(DeliveryErrorCode::StaleMark);</span></span>
+<span class="line"><i>3485</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>3486</i><span class="rs-text">        <span class="rs-keyword">if</span> !trigger_crossed(</span></span>
+<span class="line marked"><i>3487</i><span class="rs-text">            conditional.trigger_kind,</span></span>
+<span class="line marked"><i>3488</i><span class="rs-text">            conditional.side,</span></span>
+<span class="line marked"><i>3489</i><span class="rs-text">            conditional.trigger_price,</span></span>
+<span class="line marked"><i>3490</i><span class="rs-text">            mark,</span></span>
+<span class="line marked"><i>3491</i><span class="rs-text">        ) {</span></span>
+<span class="line marked"><i>3492</i><span class="rs-text">            <span class="rs-keyword">return</span> <span class="rs-keyword">Err</span>(DeliveryErrorCode::TriggerNotCrossed);</span></span>
+<span class="line marked"><i>3493</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>3494</i><span class="rs-text">        <span class="rs-keyword">if</span> conditional.trigger_source != TriggerSource::Mark {</span></span>
+<span class="line marked"><i>3495</i><span class="rs-text">            <span class="rs-keyword">return</span> <span class="rs-keyword">Err</span>(DeliveryErrorCode::TriggerSourceUnsupported);</span></span>
+<span class="line marked"><i>3496</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>3497</i><span class="rs-text">        <span class="rs-keyword">let</span> spec = <span class="rs-keyword">self</span></span></span>
+<span class="line marked"><i>3498</i><span class="rs-text">            .contracts</span></span>
+<span class="line marked"><i>3499</i><span class="rs-text">            .get(&amp;conditional.contract)</span></span>
+<span class="line marked"><i>3500</i><span class="rs-text">            .cloned()</span></span>
+<span class="line marked"><i>3501</i><span class="rs-text">            .ok_or(DeliveryErrorCode::UnknownContract)?;</span></span>
+<span class="line marked"><i>3502</i><span class="rs-text">        <span class="rs-keyword">if</span> <span class="rs-keyword">self</span>.target_closed(spec.target) &amp;&amp; !conditional.reduce_only {</span></span>
+<span class="line marked"><i>3503</i><span class="rs-text">            <span class="rs-keyword">return</span> <span class="rs-keyword">Err</span>(DeliveryErrorCode::TargetClosed);</span></span>
+<span class="line marked"><i>3504</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>3505</i><span class="rs-text">        <span class="rs-keyword">if</span> !conditional.reduce_only &amp;&amp; !<span class="rs-keyword">self</span>.bridge_backed(spec.base_asset) {</span></span>
+<span class="line marked"><i>3506</i><span class="rs-text">            <span class="rs-keyword">return</span> <span class="rs-keyword">Err</span>(DeliveryErrorCode::BridgeNotBacked);</span></span>
+<span class="line marked"><i>3507</i><span class="rs-text">        }</span></span>
+<span class="line"><i>3508</i><span class="rs-text"></span></span>
+<span class="line"><i>3509</i><span class="rs-text">        <span class="rs-keyword">let</span> position = <span class="rs-keyword">self</span></span></span>
+<span class="line"><i>3510</i><span class="rs-text">            .positions</span></span></code></pre></div><p>触价并不代表所有来源都被允许。随后检查合约是否存在，普通增险还受目标限制和托管支持约束。本例是只减仓，重点转到下一站的仓位一致性。</p></section><section class="tour-step" id="stop-5"><h3><span>05</span> 看真实可减量</h3><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/delivery_ledger/src/state.rs#L3513-L3551" data-path="delivery_ledger/src/state.rs" data-hash="#L3513-L3551">看真实可减量</a><small>delivery_ledger/src/state.rs 3513–3551</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>3510</i><span class="rs-text">            .positions</span></span>
+<span class="line"><i>3511</i><span class="rs-text">            .get(&amp;(conditional.user, conditional.contract))</span></span>
+<span class="line"><i>3512</i><span class="rs-text">            .copied();</span></span>
+<span class="line marked"><i>3513</i><span class="rs-text">        <span class="rs-keyword">if</span> <span class="rs-keyword">let</span> <span class="rs-keyword">Some</span>(position) = position</span></span>
+<span class="line marked"><i>3514</i><span class="rs-text">            &amp;&amp; position.is_open()</span></span>
+<span class="line marked"><i>3515</i><span class="rs-text">            &amp;&amp; position_seq != 0</span></span>
+<span class="line marked"><i>3516</i><span class="rs-text">            &amp;&amp; position.updated_seq != position_seq</span></span>
+<span class="line marked"><i>3517</i><span class="rs-text">        {</span></span>
+<span class="line marked"><i>3518</i><span class="rs-text">            <span class="rs-keyword">return</span> <span class="rs-keyword">Err</span>(DeliveryErrorCode::StalePosition);</span></span>
+<span class="line marked"><i>3519</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>3520</i><span class="rs-text">        <span class="rs-keyword">if</span> conditional.reduce_only {</span></span>
+<span class="line marked"><i>3521</i><span class="rs-text">            <span class="rs-keyword">let</span> <span class="rs-keyword">Some</span>(position) = position.filter(Position::is_open) <span class="rs-keyword">else</span> {</span></span>
+<span class="line marked"><i>3522</i><span class="rs-text">                <span class="rs-keyword">return</span> <span class="rs-keyword">Err</span>(DeliveryErrorCode::StalePosition);</span></span>
+<span class="line marked"><i>3523</i><span class="rs-text">            };</span></span>
+<span class="line marked"><i>3524</i><span class="rs-text">            <span class="rs-keyword">let</span> reserved = <span class="rs-keyword">self</span>.reserved_reduce_volume(</span></span>
+<span class="line marked"><i>3525</i><span class="rs-text">                conditional.user,</span></span>
+<span class="line marked"><i>3526</i><span class="rs-text">                conditional.contract,</span></span>
+<span class="line marked"><i>3527</i><span class="rs-text">                conditional.side,</span></span>
+<span class="line marked"><i>3528</i><span class="rs-text">                conditional.id,</span></span>
+<span class="line marked"><i>3529</i><span class="rs-text">            );</span></span>
+<span class="line marked"><i>3530</i><span class="rs-text">            <span class="rs-keyword">if</span> position.updated_seq != position_seq</span></span>
+<span class="line marked"><i>3531</i><span class="rs-text">                || position.size.raw().signum() == conditional.side.sign()</span></span>
+<span class="line marked"><i>3532</i><span class="rs-text">                || conditional.volume + reserved &gt; position.size.abs()</span></span>
+<span class="line marked"><i>3533</i><span class="rs-text">            {</span></span>
+<span class="line marked"><i>3534</i><span class="rs-text">                <span class="rs-keyword">return</span> <span class="rs-keyword">Err</span>(DeliveryErrorCode::StalePosition);</span></span>
+<span class="line marked"><i>3535</i><span class="rs-text">            }</span></span>
+<span class="line marked"><i>3536</i><span class="rs-text">        } <span class="rs-keyword">else</span> {</span></span>
+<span class="line marked"><i>3537</i><span class="rs-text">            <span class="rs-keyword">let</span> current = position.map_or(Fixed::ZERO, |position| position.size);</span></span>
+<span class="line marked"><i>3538</i><span class="rs-text">            <span class="rs-keyword">let</span> projected =</span></span>
+<span class="line marked"><i>3539</i><span class="rs-text">                current + Fixed::from_raw(conditional.volume.raw() * conditional.side.sign());</span></span>
+<span class="line marked"><i>3540</i><span class="rs-text">            <span class="rs-keyword">if</span> projected.abs() &gt; spec.max_position {</span></span>
+<span class="line marked"><i>3541</i><span class="rs-text">                <span class="rs-keyword">return</span> <span class="rs-keyword">Err</span>(DeliveryErrorCode::PositionLimit);</span></span>
+<span class="line marked"><i>3542</i><span class="rs-text">            }</span></span>
+<span class="line marked"><i>3543</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>3544</i><span class="rs-text">        <span class="rs-keyword">if</span> conditional.hold_amount &gt; Fixed::ZERO</span></span>
+<span class="line marked"><i>3545</i><span class="rs-text">            &amp;&amp; <span class="rs-keyword">self</span></span></span>
+<span class="line marked"><i>3546</i><span class="rs-text">                .holds</span></span>
+<span class="line marked"><i>3547</i><span class="rs-text">                .get(&amp;conditional.hold_id)</span></span>
+<span class="line marked"><i>3548</i><span class="rs-text">                .is_none_or(|hold| hold.remaining &lt; conditional.hold_amount)</span></span>
+<span class="line marked"><i>3549</i><span class="rs-text">        {</span></span>
+<span class="line marked"><i>3550</i><span class="rs-text">            <span class="rs-keyword">return</span> <span class="rs-keyword">Err</span>(DeliveryErrorCode::InvalidOrder);</span></span>
+<span class="line marked"><i>3551</i><span class="rs-text">        }</span></span>
+<span class="line"><i>3552</i><span class="rs-text"></span></span>
+<span class="line"><i>3553</i><span class="rs-text">        <span class="rs-keyword">let</span> order = OrderIntent {</span></span>
+<span class="line"><i>3554</i><span class="rs-text">            id: conditional.id,</span></span></code></pre></div><p>对于旧版本、持仓不存在、方向不相反或者申请加预留超过旧仓，都不能继续。即使触发重新拿到正确版本，只有三张仍不能按四张卖出。还要检查原冻结是否够用。</p></section><section class="tour-step" id="stop-6"><h3><span>06</span> 使用原预留</h3><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/delivery_ledger/src/state.rs#L3553-L3599" data-path="delivery_ledger/src/state.rs" data-hash="#L3553-L3599">使用原预留</a><small>delivery_ledger/src/state.rs 3553–3599</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>3550</i><span class="rs-text">            <span class="rs-keyword">return</span> <span class="rs-keyword">Err</span>(DeliveryErrorCode::InvalidOrder);</span></span>
+<span class="line"><i>3551</i><span class="rs-text">        }</span></span>
+<span class="line"><i>3552</i><span class="rs-text"></span></span>
+<span class="line marked"><i>3553</i><span class="rs-text">        <span class="rs-keyword">let</span> order = OrderIntent {</span></span>
+<span class="line marked"><i>3554</i><span class="rs-text">            id: conditional.id,</span></span>
+<span class="line marked"><i>3555</i><span class="rs-text">            client_key: conditional.client_key,</span></span>
+<span class="line marked"><i>3556</i><span class="rs-text">            user: conditional.user,</span></span>
+<span class="line marked"><i>3557</i><span class="rs-text">            contract: conditional.contract,</span></span>
+<span class="line marked"><i>3558</i><span class="rs-text">            side: conditional.side,</span></span>
+<span class="line marked"><i>3559</i><span class="rs-text">            price: conditional.price,</span></span>
+<span class="line marked"><i>3560</i><span class="rs-text">            volume: conditional.volume,</span></span>
+<span class="line marked"><i>3561</i><span class="rs-text">            filled_volume: Fixed::ZERO,</span></span>
+<span class="line marked"><i>3562</i><span class="rs-text">            reduce_only: conditional.reduce_only,</span></span>
+<span class="line marked"><i>3563</i><span class="rs-text">            leverage: conditional.leverage,</span></span>
+<span class="line marked"><i>3564</i><span class="rs-text">            hold_id: conditional.hold_id,</span></span>
+<span class="line marked"><i>3565</i><span class="rs-text">            hold_asset: conditional.hold_asset,</span></span>
+<span class="line marked"><i>3566</i><span class="rs-text">            hold_amount: conditional.hold_amount,</span></span>
+<span class="line marked"><i>3567</i><span class="rs-text">            state: OrderState::PendingSubmit,</span></span>
+<span class="line marked"><i>3568</i><span class="rs-text">            cancel_pending: <span class="rs-keyword">false</span>,</span></span>
+<span class="line marked"><i>3569</i><span class="rs-text">            pending_amend: <span class="rs-keyword">None</span>,</span></span>
+<span class="line marked"><i>3570</i><span class="rs-text">            engine_id: <span class="rs-keyword">None</span>,</span></span>
+<span class="line marked"><i>3571</i><span class="rs-text">            engine_sequence: <span class="rs-keyword">None</span>,</span></span>
+<span class="line marked"><i>3572</i><span class="rs-text">            cell: 0,</span></span>
+<span class="line marked"><i>3573</i><span class="rs-text">            decision_id: <span class="rs-keyword">Some</span>(decision_id),</span></span>
+<span class="line marked"><i>3574</i><span class="rs-text">            engine_order: conditional.engine_order,</span></span>
+<span class="line marked"><i>3575</i><span class="rs-text">            created_seq: seq,</span></span>
+<span class="line marked"><i>3576</i><span class="rs-text">            updated_seq: seq,</span></span>
+<span class="line marked"><i>3577</i><span class="rs-text">        };</span></span>
+<span class="line marked"><i>3578</i><span class="rs-text">        <span class="rs-keyword">self</span>.insert_order(order);</span></span>
+<span class="line marked"><i>3579</i><span class="rs-text">        <span class="rs-keyword">if</span> conditional.reduce_only {</span></span>
+<span class="line marked"><i>3580</i><span class="rs-text">            <span class="rs-keyword">self</span>.adjust_reduce_reserved(</span></span>
+<span class="line marked"><i>3581</i><span class="rs-text">                conditional.user,</span></span>
+<span class="line marked"><i>3582</i><span class="rs-text">                conditional.contract,</span></span>
+<span class="line marked"><i>3583</i><span class="rs-text">                conditional.side,</span></span>
+<span class="line marked"><i>3584</i><span class="rs-text">                conditional.volume,</span></span>
+<span class="line marked"><i>3585</i><span class="rs-text">            );</span></span>
+<span class="line marked"><i>3586</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>3587</i><span class="rs-text">        <span class="rs-keyword">self</span>.push_outbox(order_id, OutboxKind::Submit, OutboxState::Pending, seq);</span></span>
+<span class="line marked"><i>3588</i><span class="rs-text">        <span class="rs-keyword">self</span>.remove_conditional_index(&amp;conditional);</span></span>
+<span class="line marked"><i>3589</i><span class="rs-text">        conditional.state = ConditionalState::Triggered;</span></span>
+<span class="line marked"><i>3590</i><span class="rs-text">        conditional.decision_id = <span class="rs-keyword">Some</span>(decision_id);</span></span>
+<span class="line marked"><i>3591</i><span class="rs-text">        conditional.updated_seq = seq;</span></span>
+<span class="line marked"><i>3592</i><span class="rs-text">        <span class="rs-keyword">let</span> user = conditional.user;</span></span>
+<span class="line marked"><i>3593</i><span class="rs-text">        <span class="rs-keyword">let</span> hold_asset = conditional.hold_asset;</span></span>
+<span class="line marked"><i>3594</i><span class="rs-text">        <span class="rs-keyword">self</span>.user_conditionals</span></span>
+<span class="line marked"><i>3595</i><span class="rs-text">            .entry(conditional.user)</span></span>
+<span class="line marked"><i>3596</i><span class="rs-text">            .or_default()</span></span>
+<span class="line marked"><i>3597</i><span class="rs-text">            .insert((conditional.created_seq, order_id));</span></span>
+<span class="line marked"><i>3598</i><span class="rs-text">        <span class="rs-keyword">self</span>.conditionals.insert(order_id, conditional);</span></span>
+<span class="line marked"><i>3599</i><span class="rs-text">        <span class="rs-keyword">self</span>.record_terminal_conditional(order_id);</span></span>
+<span class="line"><i>3600</i><span class="rs-text">        <span class="rs-keyword">self</span>.push_decision(DecisionRecord {</span></span>
+<span class="line"><i>3601</i><span class="rs-text">            decision_id,</span></span>
+<span class="line"><i>3602</i><span class="rs-text">            order_id,</span></span></code></pre></div><p>新 OrderIntent 沿用条件单的用户、持有编号、金额及引擎委托。登记减仓预留、写提交任务、移出待触发索引，最后标记已触发。此时还没有真正卖出任何一张，数量以有序成交为准。</p></section><h2 id="topic-3">自己验证</h2><p><code>cargo test --locked --manifest-path delivery_ledger/Cargo.toml --lib reduce_only_conditional_holds_only_fee_reserve_and_releases_it</code></p><p>该测试验证条件单费用预留与释放。触发决定还需要一个主动提交者。检查客户端查询与写入方法，不要把一个可调用接口当作持续运行的触发任务。</p><h2 id="quiz">自检与设计练习</h2><details class="quiz"><summary>同一张条件单连续触发两次，怎样判断第二次是重试？</summary><div class="answer"><p>需要比较原有决定身份。换一个决定会落入冲突，不能因此冻结两份钱。</p></div></details><details class="quiz"><summary>为什么卖出止损达到条件，却不能保证按</summary><div class="answer"><p>19900 成交？ 触发生成的是指定限价的订单意向。能否成交取决于引擎收到时的对手价量。</p></div></details><nav class="related" aria-label="关联课程"><strong>回到原理与设计</strong><a href="../05_mark/05_trigger.html"><b>C5.5</b><span>止损线到了，为什么还没有成交？</span></a><a href="../04_execution/06_reduce.html"><b>C4.6</b><span>手里有十张多单，为什么不能同时挂两张各卖七张的只减仓单？</span></a><a href="../04_execution/08_cancel.html"><b>C4.8</b><span>撤单成功之后，为什么又补进了两张成交？</span></a></nav><h2 id="sources">源码核对</h2><details class="proof"><summary>触发命令的客户端入口<small>delivery_ledger/src/client.rs 1192–1215</small></summary><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/delivery_ledger/src/client.rs#L1192-L1215" data-path="delivery_ledger/src/client.rs" data-hash="#L1192-L1215">触发命令的客户端入口</a><small>delivery_ledger/src/client.rs 1192–1215</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>1189</i><span class="rs-text">    }</span></span>
+<span class="line"><i>1190</i><span class="rs-text"></span></span>
+<span class="line"><i>1191</i><span class="rs-text">    #[allow(clippy::too_many_arguments)]</span></span>
+<span class="line marked"><i>1192</i><span class="rs-text">    <span class="rs-keyword">pub</span> <span class="rs-keyword">async</span> <span class="rs-keyword">fn</span> trigger_conditional(</span></span>
+<span class="line marked"><i>1193</i><span class="rs-text">        &amp;<span class="rs-keyword">self</span>,</span></span>
+<span class="line marked"><i>1194</i><span class="rs-text">        decision_id: crate::types::DecisionId,</span></span>
+<span class="line marked"><i>1195</i><span class="rs-text">        order_id: OrderId,</span></span>
+<span class="line marked"><i>1196</i><span class="rs-text">        trigger_kind: crate::types::TriggerKind,</span></span>
+<span class="line marked"><i>1197</i><span class="rs-text">        position_seq: u64,</span></span>
+<span class="line marked"><i>1198</i><span class="rs-text">        mark_epoch: u64,</span></span>
+<span class="line marked"><i>1199</i><span class="rs-text">        mark: Fixed,</span></span>
+<span class="line marked"><i>1200</i><span class="rs-text">        reason: &amp;str,</span></span>
+<span class="line marked"><i>1201</i><span class="rs-text">        evidence: &amp;str,</span></span>
+<span class="line marked"><i>1202</i><span class="rs-text">    ) -&gt; Result&lt;DeliveryResponse, ClientError&gt; {</span></span>
+<span class="line marked"><i>1203</i><span class="rs-text">        <span class="rs-keyword">self</span>.submit(&amp;DeliveryCommand::TriggerDeliveryConditional {</span></span>
+<span class="line marked"><i>1204</i><span class="rs-text">            decision_id,</span></span>
+<span class="line marked"><i>1205</i><span class="rs-text">            order_id,</span></span>
+<span class="line marked"><i>1206</i><span class="rs-text">            trigger_kind,</span></span>
+<span class="line marked"><i>1207</i><span class="rs-text">            position_seq,</span></span>
+<span class="line marked"><i>1208</i><span class="rs-text">            mark_epoch,</span></span>
+<span class="line marked"><i>1209</i><span class="rs-text">            mark,</span></span>
+<span class="line marked"><i>1210</i><span class="rs-text">            reason: reason.to_string(),</span></span>
+<span class="line marked"><i>1211</i><span class="rs-text">            evidence: evidence.to_string(),</span></span>
+<span class="line marked"><i>1212</i><span class="rs-text">        })</span></span>
+<span class="line marked"><i>1213</i><span class="rs-text">        .<span class="rs-keyword">await</span></span></span>
+<span class="line marked"><i>1214</i><span class="rs-text">    }</span></span>
+<span class="line marked"><i>1215</i><span class="rs-text"></span></span>
+<span class="line"><i>1216</i><span class="rs-text">    #[allow(clippy::too_many_arguments)]</span></span>
+<span class="line"><i>1217</i><span class="rs-text">    <span class="rs-keyword">pub</span> <span class="rs-keyword">async</span> <span class="rs-keyword">fn</span> start_liquidation(</span></span>
+<span class="line"><i>1218</i><span class="rs-text">        &amp;<span class="rs-keyword">self</span>,</span></span></code></pre></div></details><details class="proof"><summary>决策证据和标记轮次<small>delivery_ledger/src/state.rs 3600–3624</small></summary><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/delivery_ledger/src/state.rs#L3600-L3624" data-path="delivery_ledger/src/state.rs" data-hash="#L3600-L3624">决策证据和标记轮次</a><small>delivery_ledger/src/state.rs 3600–3624</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>3597</i><span class="rs-text">            .insert((conditional.created_seq, order_id));</span></span>
+<span class="line"><i>3598</i><span class="rs-text">        <span class="rs-keyword">self</span>.conditionals.insert(order_id, conditional);</span></span>
+<span class="line"><i>3599</i><span class="rs-text">        <span class="rs-keyword">self</span>.record_terminal_conditional(order_id);</span></span>
+<span class="line marked"><i>3600</i><span class="rs-text">        <span class="rs-keyword">self</span>.push_decision(DecisionRecord {</span></span>
+<span class="line marked"><i>3601</i><span class="rs-text">            decision_id,</span></span>
+<span class="line marked"><i>3602</i><span class="rs-text">            order_id,</span></span>
+<span class="line marked"><i>3603</i><span class="rs-text">            user,</span></span>
+<span class="line marked"><i>3604</i><span class="rs-text">            contract: <span class="rs-keyword">self</span></span></span>
+<span class="line marked"><i>3605</i><span class="rs-text">                .conditionals</span></span>
+<span class="line marked"><i>3606</i><span class="rs-text">                .get(&amp;order_id)</span></span>
+<span class="line marked"><i>3607</i><span class="rs-text">                .map_or(0, |conditional| conditional.contract),</span></span>
+<span class="line marked"><i>3608</i><span class="rs-text">            trigger_kind,</span></span>
+<span class="line marked"><i>3609</i><span class="rs-text">            trigger_price: <span class="rs-keyword">self</span></span></span>
+<span class="line marked"><i>3610</i><span class="rs-text">                .conditionals</span></span>
+<span class="line marked"><i>3611</i><span class="rs-text">                .get(&amp;order_id)</span></span>
+<span class="line marked"><i>3612</i><span class="rs-text">                .map_or(Fixed::ZERO, |conditional| conditional.trigger_price),</span></span>
+<span class="line marked"><i>3613</i><span class="rs-text">            position_seq,</span></span>
+<span class="line marked"><i>3614</i><span class="rs-text">            mark_epoch,</span></span>
+<span class="line marked"><i>3615</i><span class="rs-text">            mark,</span></span>
+<span class="line marked"><i>3616</i><span class="rs-text">            reason: reason.to_string(),</span></span>
+<span class="line marked"><i>3617</i><span class="rs-text">            evidence: evidence.to_string(),</span></span>
+<span class="line marked"><i>3618</i><span class="rs-text">            created_seq: seq,</span></span>
+<span class="line marked"><i>3619</i><span class="rs-text">        });</span></span>
+<span class="line marked"><i>3620</i><span class="rs-text">        <span class="rs-keyword">self</span>.mark_epoch = <span class="rs-keyword">self</span>.mark_epoch.max(mark_epoch);</span></span>
+<span class="line marked"><i>3621</i><span class="rs-text">        <span class="rs-keyword">let</span> view = <span class="rs-keyword">self</span>.account_view(user, hold_asset);</span></span>
+<span class="line marked"><i>3622</i><span class="rs-text">        <span class="rs-keyword">Ok</span>(DeliveryOutcome::Triggered {</span></span>
+<span class="line marked"><i>3623</i><span class="rs-text">            decision_id,</span></span>
+<span class="line marked"><i>3624</i><span class="rs-text">            order_id,</span></span>
+<span class="line"><i>3625</i><span class="rs-text">            state: OrderState::PendingSubmit,</span></span>
+<span class="line"><i>3626</i><span class="rs-text">            available: view.available,</span></span>
+<span class="line"><i>3627</i><span class="rs-text">            held: view.held,</span></span></code></pre></div></details><button class="complete" aria-pressed="false" type="button">标记学完</button></article></div></main><nav class="bottom" aria-label="前后课程"><div class="wrap"><a class="previous" href="14_holds.html"><small>← 上一课</small>R5.14　从十张买入回执往下读，实际持仓押金少于目标时写进了哪个值？</a><a class="forward" href="16_publish.html"><small>下一课 →</small>R5.16　实盘取价失败后，谁把旧指数留在页面上，又是谁让它退出采样？</a></div></nav><footer><div class="wrap"><span>Matchengine Raft　/　494d439　·　教学演算</span><a href="#top">回到顶部 ↑</a></div></footer><dialog id="drawer" aria-label="搜索课程"><div class="drawer-head"><div><h2>全部课程</h2><small id="progress">共 400 课</small></div><button type="button" id="close" aria-label="关闭目录">×</button></div><div class="drawer-modes"><button type="button" id="by-course" aria-pressed="true">搜课程</button><button type="button" id="by-term" aria-pressed="false">查术语</button><a href="../../glossary.html">词典</a><a href="../../replay.html">逐笔调试</a></div><input type="search" id="search" placeholder="搜索课名、术语、函数或编号" aria-label="搜索课名、术语、函数或编号"><div id="results"></div></dialog><script src="../../assets/catalog.js"></script><script src="../../assets/terms.js"></script><script src="../../assets/models.js"></script><script src="../../assets/desks.js"></script><script src="../../assets/labs.js"></script><script src="../../assets/studio.js"></script><script src="../../assets/scenes.js"></script><script src="../../assets/options.js"></script><script src="../../assets/delivery.js"></script><script src="../../assets/expiry-scenes.js"></script><script src="../../assets/reader.js"></script><script src="../../assets/learn.js"></script></body></html>

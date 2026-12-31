@@ -84,6 +84,24 @@
     const kind=el.dataset.scene, paint=board(el,kind,head,frames)
     const play=one('.play',el), last=frames.length-1
     const speed=one('.speed',el)
+    const trace=kind==='sourceTrail'?make('button','trace-jump',''):null
+    if(trace){
+      trace.type='button'
+      trace.onclick=()=>{
+        stop()
+        const button=all('#tour-controls .stop')[at]
+        button.click()
+        button.focus({preventScroll:true})
+        one('#tour-controls').scrollIntoView({block:'start'})
+      }
+      el.append(trace)
+      all('.tour-step').forEach((section,i)=>{
+        const back=make('button','trace-back','↖ 回看第 '+(i+1)+' 帧')
+        back.type='button'
+        back.onclick=()=>focusFrame(i)
+        section.append(back)
+      })
+    }
     let at=0, timer=null
     try {
       const v=localStorage.getItem('trade-course-speed')
@@ -109,6 +127,7 @@
     function show(i){
       at=i
       const r=frames[i]
+      if(trace)trace.textContent='读第 '+(i+1)+' 段源码　↘'
       paint(i)
       one('.flag',el).textContent=r[0]
       one('.scene-step',el).textContent=fmt(i+1)+' / '+fmt(frames.length)

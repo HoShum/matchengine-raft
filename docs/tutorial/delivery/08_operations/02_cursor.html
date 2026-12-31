@@ -1,0 +1,165 @@
+<!doctype html>
+<!-- 由 build.mjs 从同名讲义生成。请编辑 Markdown。 -->
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>两个单元的进度都到 42，为什么仍可能少记两张？ · 交易系统课</title><link rel="stylesheet" href="../../assets/learn.css"><noscript><style>#menu,.complete,.jump-scene,.player,.meter,.term-filter,.path-tools,.path-stage,.path-dots,.policy-work,.policy-footer,.review-tools,#review-note,.check-question>button,a[href="#draft"],.lab-ui{display:none!important}.hero .wrap{grid-template-columns:1fr}.no-script{font-size:15px;line-height:1.7;padding-block:12px}.no-script a{text-decoration:underline}</style></noscript></head>
+<body data-root="../../" data-id="C8.2"><a class="skip" href="#main">跳至正文</a><header class="top"><div class="wrap"><a class="brand" href="../../learning_roadmap.html"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M2 4H18V9H2ZM10 12H26V17H10ZM2 20H18V25H2Z" fill="currentColor"/></svg>交易系统课</a><nav class="sections" aria-label="本页导航"><a href="#main">原理</a><a href="#lab">实验</a><a href="#quiz">练习</a><a href="#sources">源码</a></nav><a class="md" aria-label="查看本页 Markdown 讲义" href="02_cursor.md">MD</a><button type="button" id="menu" aria-haspopup="dialog"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 5h16M2 10h16M2 15h16" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>目录</button></div><div id="read"></div></header>
+<noscript><p class="no-script wrap">当前可阅读讲义、步骤表和源码。播放动画和交互实验需要启用 JavaScript。<a href="../../learning_roadmap.html#route">查找课程</a>　<a href="../../design/workbook.md">纸笔设计手册</a></p></noscript><section class="hero" id="top"><div class="wrap"><div class="intro"><a class="eyebrow" href="../../learning_roadmap.html#C8">交割　/　多单元与恢复</a><h1>两个单元的进度都到 42，为什么仍可能少记两张？</h1><p>设引擎一页覆盖事件 40、41、42。前两条各有两张要记到同一用户的买单，最后一条和这位用户无关。为了分批投递，路由调用者先送 40，再送 41。发第一条时顺手把整页结束位置 42 也写进了命令，问题就这样产生了。</p><div class="module-pips" aria-label="模块内课程"><span>C8.2</span><a href="01_cells.html" aria-label="C8.1 一笔成交分给两套账，怎样知道两边都收到？" title="一笔成交分给两套账，怎样知道两边都收到？"></a><a href="02_cursor.html" aria-label="C8.2 两个单元的进度都到 42，为什么仍可能少记两张？" title="两个单元的进度都到 42，为什么仍可能少记两张？" aria-current="page"></a><a href="03_recovery.html" aria-label="C8.3 一页成交无法入账，什么时候该重试，什么时候必须停下来？" title="一页成交无法入账，什么时候该重试，什么时候必须停下来？"></a><a href="04_barrier.html" aria-label="C8.4 刚刚划入的 BTC，为什么刷新账户又像消失了？" title="刚刚划入的 BTC，为什么刷新账户又像消失了？"></a><a href="05_budget.html" aria-label="C8.5 一次查一行和一次查四千行，能按相同成本限流吗？" title="一次查一行和一次查四千行，能按相同成本限流吗？"></a><a href="06_snapshot.html" aria-label="C8.6 停机后只恢复余额够不够，快照怎样接上后续日志？" title="停机后只恢复余额够不够，快照怎样接上后续日志？"></a></div></div><section class="player" data-scene="cursorLie" data-frames="[[&quot;操作&quot;,&quot;过早提交累计张&quot;,&quot;按序提交累计张&quot;,&quot;预期张数&quot;,&quot;读图&quot;],[&quot;发出前&quot;,&quot;0&quot;,&quot;0&quot;,&quot;4&quot;,&quot;预期两笔各两张。&quot;],[&quot;收到事件 40&quot;,&quot;2&quot;,&quot;2&quot;,&quot;4&quot;,&quot;左边附带 42，右边只报 40。&quot;],[&quot;收到事件 41&quot;,&quot;2&quot;,&quot;4&quot;,&quot;4&quot;,&quot;左边已跳过，右边正常增加。&quot;],[&quot;空列表推进页末&quot;,&quot;2&quot;,&quot;4&quot;,&quot;4&quot;,&quot;两边都看到游标 42。&quot;],[&quot;查 41 的凭据&quot;,&quot;2&quot;,&quot;4&quot;,&quot;4&quot;,&quot;只有右边能找到该笔记录。&quot;]]" aria-label="分步动画"><div class="stage"></div><div class="caption" aria-live="polite"></div><div class="controls"><button type="button" class="play">播放</button><button type="button" class="back" aria-label="上一步">←</button><span class="dots"></span><button type="button" class="next" aria-label="下一步">→</button><select class="speed" aria-label="动画速度"><option value="0.7">0.7×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></div></section></div></section>
+<main id="main"><div class="reading wrap"><aside><a class="backlink" href="../../learning_roadmap.html#C8">多单元与恢复</a><nav aria-label="章节定位"><a href="#topic-1">游标相当于已经读完的书签</a><a href="#topic-2">两次独立回放，共用相同的市场成交</a><a href="#topic-3">把调用方的承诺写成可执行测试</a><a href="#quiz">自检与设计练习</a><a href="#sources">源码核对</a></nav><div class="meter"><span>课程进度</span><span class="progress-text"></span><progress aria-label="全课程已学完课数" max="400" value="0"></progress></div></aside><article><h2 id="topic-1">游标相当于已经读完的书签</h2><p>交割单边过账命令里有两类位置。每条消息携带自己真正的事件号，整批命令另带一个调用者给定的位置。应用时已经见过的事件会跳过，小于等于当前已处理位置的事件也会跳过。最终记录会取已处理位置和参数位置中的较大值。</p><p>因此只送 40 却声明 42，第一笔仍会记上两张，书签却直接来到 42。之后把 41 和同样的参数位置 42 送来，检查发现 41 已经落在旧位置之后无法回看的区间，就会跳过它。结束位置看似完整，订单累计却只有两张。</p><h2 id="topic-2">两次独立回放，共用相同的市场成交</h2><button class="jump-scene" type="button">回到页首逐步播放 ↑</button><div class="table"><table><thead><tr><th scope="col">操作</th><th scope="col">过早提交累计张</th><th scope="col">按序提交累计张</th><th scope="col">预期张数</th><th scope="col">读图</th></tr></thead><tbody><tr><td data-label="操作">发出前</td><td data-label="过早提交累计张">0</td><td data-label="按序提交累计张">0</td><td data-label="预期张数">4</td><td data-label="读图">预期两笔各两张。</td></tr><tr><td data-label="操作">收到事件 40</td><td data-label="过早提交累计张">2</td><td data-label="按序提交累计张">2</td><td data-label="预期张数">4</td><td data-label="读图">左边附带 42，右边只报 40。</td></tr><tr><td data-label="操作">收到事件 41</td><td data-label="过早提交累计张">2</td><td data-label="按序提交累计张">4</td><td data-label="预期张数">4</td><td data-label="读图">左边已跳过，右边正常增加。</td></tr><tr><td data-label="操作">空列表推进页末</td><td data-label="过早提交累计张">2</td><td data-label="按序提交累计张">4</td><td data-label="预期张数">4</td><td data-label="读图">两边都看到游标 42。</td></tr><tr><td data-label="操作">查 41 的凭据</td><td data-label="过早提交累计张">2</td><td data-label="按序提交累计张">4</td><td data-label="预期张数">4</td><td data-label="读图">只有右边能找到该笔记录。</td></tr></tbody></table></div><section class="lab" id="lab" data-lab="coinBoundary"><div class="lab-intro"><strong>动手试一试</strong>　把第一笔参数依次调成 40、41、42。即使只提前一格也会影响第二笔。每次比较末尾位置与单笔凭据是否都支持同一结论。</div><div class="lab-ui"></div></section><figure class="print-map"><div class="map-scroll" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 645" width="760" height="645" role="img" aria-labelledby="title desc" font-family="Inter, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+<title id="title">都写着 42，为什么少了两张？</title><desc id="desc">同一买方在事件 40 和 41 各买两张。过早声明已到 42 会漏过 41。逐笔确认到 41 再推进 42，才能看到四张的仓位。</desc>
+<defs><marker id="head0" markerWidth="5" markerHeight="5" refX="4.5" refY="2.5" orient="auto"><path d="M0 0L5 2.5L0 5Z" fill="#096744"/></marker><marker id="head1" markerWidth="5" markerHeight="5" refX="4.5" refY="2.5" orient="auto"><path d="M0 0L5 2.5L0 5Z" fill="#903914"/></marker></defs>
+<rect x="1" y="1" width="758" height="643" fill="#f5faf7" stroke="#cbdcd3" stroke-width="1.6" rx="17"/>
+<rect x="29" y="26" width="9" height="24" fill="#096744" stroke="#096744" stroke-width="1.6" rx="2"/>
+<text x="50" y="47" text-anchor="start" font-size="18" font-weight="650" fill="#096744">交割　/　恢复与过账</text>
+<text x="728" y="47" text-anchor="end" font-size="15" font-weight="650" fill="#096744" font-family="ui-monospace,monospace">MATCHENGINE RAFT</text>
+<text x="28" y="91" text-anchor="start" font-size="29" font-weight="720" fill="#142b24">都写着 42，为什么少了两张？</text>
+<text x="28" y="130" text-anchor="start" font-size="18" font-weight="500" fill="#42594f">共用同一组成交，分别从空白状态运行。事件 42 对该买方没有影响。</text>
+<text x="123" y="183" text-anchor="middle" font-size="19" font-weight="600" fill="#42594f">发事件 40</text>
+<text x="380" y="183" text-anchor="middle" font-size="19" font-weight="600" fill="#42594f">发事件 41</text>
+<text x="637" y="183" text-anchor="middle" font-size="19" font-weight="600" fill="#42594f">确认页末 42</text>
+<text x="28" y="230" text-anchor="start" font-size="20" font-weight="680" fill="#903914">错误组　第一步就带着整页末尾</text>
+<rect x="28" y="251" width="190" height="92" fill="#ffe297" stroke="#142b24" stroke-width="1.6" rx="11"/>
+<text x="123" y="288" text-anchor="middle" font-size="22" font-weight="680" fill="#142b24">累计两张</text>
+<text x="123" y="321" text-anchor="middle" font-size="17" font-weight="550" fill="#42594f">提前声明 42</text>
+<rect x="285" y="251" width="190" height="92" fill="#ffe297" stroke="#142b24" stroke-width="1.6" rx="11"/>
+<text x="380" y="288" text-anchor="middle" font-size="22" font-weight="680" fill="#142b24">仍两张</text>
+<text x="380" y="321" text-anchor="middle" font-size="17" font-weight="550" fill="#42594f">41 被跳过</text>
+<path d="M219 297h62" fill="none" stroke-linejoin="round" stroke-width="2.6" stroke="#903914" marker-end="url(#head1)" />
+<rect x="542" y="251" width="190" height="92" fill="#ffe297" stroke="#142b24" stroke-width="1.6" rx="11"/>
+<text x="637" y="288" text-anchor="middle" font-size="22" font-weight="680" fill="#142b24">仓位两张</text>
+<text x="637" y="321" text-anchor="middle" font-size="17" font-weight="550" fill="#42594f">位置 42</text>
+<path d="M476 297h62" fill="none" stroke-linejoin="round" stroke-width="2.6" stroke="#903914" marker-end="url(#head1)" />
+<text x="28" y="421" text-anchor="start" font-size="20" font-weight="680" fill="#096744">对照组　只声明已经确认的范围</text>
+<rect x="28" y="442" width="190" height="92" fill="#bff4d9" stroke="#142b24" stroke-width="1.6" rx="11"/>
+<text x="123" y="479" text-anchor="middle" font-size="22" font-weight="680" fill="#142b24">累计两张</text>
+<text x="123" y="512" text-anchor="middle" font-size="17" font-weight="550" fill="#42594f">只确认 40</text>
+<rect x="285" y="442" width="190" height="92" fill="#bff4d9" stroke="#142b24" stroke-width="1.6" rx="11"/>
+<text x="380" y="479" text-anchor="middle" font-size="22" font-weight="680" fill="#142b24">累计四张</text>
+<text x="380" y="512" text-anchor="middle" font-size="17" font-weight="550" fill="#42594f">再确认 41</text>
+<path d="M219 488h62" fill="none" stroke-linejoin="round" stroke-width="2.6" stroke="#096744" marker-end="url(#head0)" />
+<rect x="542" y="442" width="190" height="92" fill="#bff4d9" stroke="#142b24" stroke-width="1.6" rx="11"/>
+<text x="637" y="479" text-anchor="middle" font-size="22" font-weight="680" fill="#142b24">仓位四张</text>
+<text x="637" y="512" text-anchor="middle" font-size="17" font-weight="550" fill="#42594f">位置 42</text>
+<path d="M476 488h62" fill="none" stroke-linejoin="round" stroke-width="2.6" stroke="#096744" marker-end="url(#head0)" />
+<path d="M28 586L732 586" fill="none" stroke-width="1.6" stroke="#cbdcd3"/>
+<text x="32" y="622" text-anchor="start" font-size="17" font-weight="550" fill="#42594f">进度只能说明调用方给了什么承诺。核对事件 41 的凭据和累计成交才能识别漏记。</text>
+</svg>
+</div><figcaption>都写着 42，为什么少了两张？</figcaption></figure><h2 id="topic-3">把调用方的承诺写成可执行测试</h2><p>类型注释描述非空批次只应推进到最后一笔，本页实际验证应用函数同时信任调用方传入的位置。正确的发送顺序是先令每个小批次的参数不越过尚未处理的本地事件，按顺序等待成功，再按协议用空列表推进无本地消息的页尾。</p><p>随课 Rust 实验分别运行两种顺序。两份状态各自都能通过结构校验，结束位置相同，成交量却不一样。可见结构有效、游标赶上、逐事件完整是三种不同的验收要求。发现缺口后应保留日志、定位漏项和受影响用户，按已验证的恢复方案重建或对账。</p><h2 id="quiz">自检与设计练习</h2><details class="quiz"><summary>第一次只带 41 为什么也不对？</summary><div class="answer"><p>后到的事件号正好等于已记录位置，而跳过条件包含相等。当时还没有实际处理过 41。</p></div></details><details class="quiz"><summary>已经把游标报成 42，重新送出 41 一定能修复吗？</summary><div class="answer"><p>不能。旧位置保护仍会挡住它。单靠普通重发无法证明缺口已经消除。</p></div></details><nav class="related practice" aria-label="延伸实验"><strong>把这一课放回整笔交易</strong><a href="../../architecture.html#path-posting"><span>消息动画 · 过账越界 →</span></a></nav><nav class="related" aria-label="关联课程"><strong>对应的源码走读</strong><a href="../90_source/28_boundary.html"><b>R5.28</b><span>同一笔买单最后都读到 42，为什么一次买了四张，一次只有两张？</span></a></nav><h2 id="sources">源码核对</h2><details class="proof"><summary>单元投递命令的约定<small>delivery_ledger/src/types.rs 1203–1213</small></summary><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/delivery_ledger/src/types.rs#L1203-L1213" data-path="delivery_ledger/src/types.rs" data-hash="#L1203-L1213">单元投递命令的约定</a><small>delivery_ledger/src/types.rs 1203–1213</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>1200</i><span class="rs-text">        close_only: bool,</span></span>
+<span class="line"><i>1201</i><span class="rs-text">        reason: String,</span></span>
+<span class="line"><i>1202</i><span class="rs-text">    },</span></span>
+<span class="line marked"><i>1203</i><span class="rs-text">    <span class="rs-comment">/// Apply one cell's side of routed engine events. Each posting carries its</span></span></span>
+<span class="line marked"><i>1204</i><span class="rs-text">    <span class="rs-comment">/// own fee and idempotency key; a cross-cell fill appears once in each cell.</span></span></span>
+<span class="line marked"><i>1205</i><span class="rs-text">    <span class="rs-comment">/// A non-empty batch advances the cell's durable engine cursor only to its</span></span></span>
+<span class="line marked"><i>1206</i><span class="rs-text">    <span class="rs-comment">/// last posting; the router follows it with an empty `ApplyDeliveryPostings`</span></span></span>
+<span class="line marked"><i>1207</i><span class="rs-text">    <span class="rs-comment">/// carrying the page boundary so later same-page events are not skipped.</span></span></span>
+<span class="line marked"><i>1208</i><span class="rs-text">    ApplyDeliveryPostings {</span></span>
+<span class="line marked"><i>1209</i><span class="rs-text">        target: TargetId,</span></span>
+<span class="line marked"><i>1210</i><span class="rs-text">        engine_id: u64,</span></span>
+<span class="line marked"><i>1211</i><span class="rs-text">        cursor: EventId,</span></span>
+<span class="line marked"><i>1212</i><span class="rs-text">        postings: Vec&lt;DeliveryPosting&gt;,</span></span>
+<span class="line marked"><i>1213</i><span class="rs-text">    },</span></span>
+<span class="line"><i>1214</i><span class="rs-text">    BindDeliveryOrder {</span></span>
+<span class="line"><i>1215</i><span class="rs-text">        order_id: OrderId,</span></span>
+<span class="line"><i>1216</i><span class="rs-text">        engine_id: u64,</span></span></code></pre></div></details><details class="proof"><summary>跳过旧位置<small>delivery_ledger/src/state.rs 3728–3742</small></summary><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/delivery_ledger/src/state.rs#L3728-L3742" data-path="delivery_ledger/src/state.rs" data-hash="#L3728-L3742">跳过旧位置</a><small>delivery_ledger/src/state.rs 3728–3742</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>3725</i><span class="rs-text">        postings: &amp;[DeliveryPosting],</span></span>
+<span class="line"><i>3726</i><span class="rs-text">        seq: u64,</span></span>
+<span class="line"><i>3727</i><span class="rs-text">    ) -&gt; Result&lt;DeliveryOutcome, DeliveryErrorCode&gt; {</span></span>
+<span class="line marked"><i>3728</i><span class="rs-text">        <span class="rs-keyword">if</span> <span class="rs-keyword">let</span> <span class="rs-keyword">Some</span>(existing) = <span class="rs-keyword">self</span>.engine_cursors.get(&amp;(target, engine_id))</span></span>
+<span class="line marked"><i>3729</i><span class="rs-text">            &amp;&amp; cursor &lt; *existing</span></span>
+<span class="line marked"><i>3730</i><span class="rs-text">        {</span></span>
+<span class="line marked"><i>3731</i><span class="rs-text">            <span class="rs-keyword">return</span> <span class="rs-keyword">Err</span>(DeliveryErrorCode::InvalidOrder);</span></span>
+<span class="line marked"><i>3732</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>3733</i><span class="rs-text">        <span class="rs-keyword">let</span> <span class="rs-keyword">mut</span> skipped = 0u32;</span></span>
+<span class="line marked"><i>3734</i><span class="rs-text">        <span class="rs-keyword">let</span> existing_cursor = <span class="rs-keyword">self</span>.engine_cursors.get(&amp;(target, engine_id)).copied();</span></span>
+<span class="line marked"><i>3735</i><span class="rs-text">        <span class="rs-keyword">for</span> posting <span class="rs-keyword">in</span> postings {</span></span>
+<span class="line marked"><i>3736</i><span class="rs-text">            <span class="rs-keyword">let</span> key = (target, posting.event_id.log_index, posting.event_id.ordinal);</span></span>
+<span class="line marked"><i>3737</i><span class="rs-text">            <span class="rs-keyword">if</span> <span class="rs-keyword">self</span>.seen_fills.contains(&amp;key)</span></span>
+<span class="line marked"><i>3738</i><span class="rs-text">                || existing_cursor.is_some_and(|cursor| posting.event_id &lt;= cursor)</span></span>
+<span class="line marked"><i>3739</i><span class="rs-text">            {</span></span>
+<span class="line marked"><i>3740</i><span class="rs-text">                skipped += 1;</span></span>
+<span class="line marked"><i>3741</i><span class="rs-text">                <span class="rs-keyword">continue</span>;</span></span>
+<span class="line marked"><i>3742</i><span class="rs-text">            }</span></span>
+<span class="line"><i>3743</i><span class="rs-text">            <span class="rs-keyword">if</span> posting.kind == DeliveryEventKind::Fill {</span></span>
+<span class="line"><i>3744</i><span class="rs-text">                <span class="rs-keyword">let</span> order_id = <span class="rs-keyword">self</span></span></span>
+<span class="line"><i>3745</i><span class="rs-text">                    .resolve_sequence(target, posting.order_sequence)</span></span></code></pre></div></details><details class="proof"><summary>最后取两个位置的较大值<small>delivery_ledger/src/state.rs 3918–3928</small></summary><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/delivery_ledger/src/state.rs#L3918-L3928" data-path="delivery_ledger/src/state.rs" data-hash="#L3918-L3928">最后取两个位置的较大值</a><small>delivery_ledger/src/state.rs 3918–3928</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>3915</i><span class="rs-text">                    }</span></span>
+<span class="line"><i>3916</i><span class="rs-text">                }</span></span>
+<span class="line"><i>3917</i><span class="rs-text">            }</span></span>
+<span class="line marked"><i>3918</i><span class="rs-text">            <span class="rs-keyword">self</span>.record_seen_fill(key);</span></span>
+<span class="line marked"><i>3919</i><span class="rs-text">            last = <span class="rs-keyword">Some</span>(posting.event_id);</span></span>
+<span class="line marked"><i>3920</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>3921</i><span class="rs-text">        <span class="rs-keyword">let</span> final_cursor = last.map_or(cursor, |last| last.max(cursor));</span></span>
+<span class="line marked"><i>3922</i><span class="rs-text">        <span class="rs-keyword">self</span>.engine_cursors</span></span>
+<span class="line marked"><i>3923</i><span class="rs-text">            .insert((target, engine_id), final_cursor);</span></span>
+<span class="line marked"><i>3924</i><span class="rs-text">        <span class="rs-keyword">Ok</span>(DeliveryOutcome::PostingsIngested {</span></span>
+<span class="line marked"><i>3925</i><span class="rs-text">            applied,</span></span>
+<span class="line marked"><i>3926</i><span class="rs-text">            skipped,</span></span>
+<span class="line marked"><i>3927</i><span class="rs-text">            cursor: final_cursor,</span></span>
+<span class="line marked"><i>3928</i><span class="rs-text">        })</span></span>
+<span class="line"><i>3929</i><span class="rs-text">    }</span></span>
+<span class="line"><i>3930</i><span class="rs-text"></span></span>
+<span class="line"><i>3931</i><span class="rs-text">    <span class="rs-keyword">fn</span> cancel_intent(</span></span></code></pre></div></details><details class="proof"><summary>两个结果相异的 Rust 重放<small>docs/tutorial/tests/delivery_examples.rs 333–395</small></summary><div class="codebox"><div><div class="code-meta"><a class="source-link" href="../../tests/delivery_examples.rs#L333-L395" data-path="docs/tutorial/tests/delivery_examples.rs" data-hash="#L333-L395">两个结果相异的 Rust 重放</a><small>docs/tutorial/tests/delivery_examples.rs 333–395</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>330</i><span class="rs-text">    s.validate().unwrap();</span></span>
+<span class="line"><i>331</i><span class="rs-text">}</span></span>
+<span class="line"><i>332</i><span class="rs-text"></span></span>
+<span class="line marked"><i>333</i><span class="rs-text"><span class="rs-keyword">fn</span> local_posting(index: u64, boundary: u64) -&gt; DeliveryCommand {</span></span>
+<span class="line marked"><i>334</i><span class="rs-text">    DeliveryCommand::ApplyDeliveryPostings {</span></span>
+<span class="line marked"><i>335</i><span class="rs-text">        target: 61,</span></span>
+<span class="line marked"><i>336</i><span class="rs-text">        engine_id: 1,</span></span>
+<span class="line marked"><i>337</i><span class="rs-text">        cursor: EventId {</span></span>
+<span class="line marked"><i>338</i><span class="rs-text">            log_index: boundary,</span></span>
+<span class="line marked"><i>339</i><span class="rs-text">            ordinal: 0,</span></span>
+<span class="line marked"><i>340</i><span class="rs-text">        },</span></span>
+<span class="line marked"><i>341</i><span class="rs-text">        postings: vec![DeliveryPosting {</span></span>
+<span class="line marked"><i>342</i><span class="rs-text">            event_id: EventId {</span></span>
+<span class="line marked"><i>343</i><span class="rs-text">                log_index: index,</span></span>
+<span class="line marked"><i>344</i><span class="rs-text">                ordinal: 0,</span></span>
+<span class="line marked"><i>345</i><span class="rs-text">            },</span></span>
+<span class="line marked"><i>346</i><span class="rs-text">            kind: DeliveryEventKind::Fill,</span></span>
+<span class="line marked"><i>347</i><span class="rs-text">            order_sequence: 77,</span></span>
+<span class="line marked"><i>348</i><span class="rs-text">            counterparty_sequence: <span class="rs-keyword">Some</span>(78),</span></span>
+<span class="line marked"><i>349</i><span class="rs-text">            previous_sequence: <span class="rs-keyword">None</span>,</span></span>
+<span class="line marked"><i>350</i><span class="rs-text">            side: OrderSide::Buy,</span></span>
+<span class="line marked"><i>351</i><span class="rs-text">            price: f(<span class="rs-literal">&quot;20000&quot;</span>),</span></span>
+<span class="line marked"><i>352</i><span class="rs-text">            volume: f(<span class="rs-literal">&quot;2&quot;</span>),</span></span>
+<span class="line marked"><i>353</i><span class="rs-text">            notional: Fixed::ZERO,</span></span>
+<span class="line marked"><i>354</i><span class="rs-text">            fee: Fixed::ZERO,</span></span>
+<span class="line marked"><i>355</i><span class="rs-text">            role: PostingRole::Taker,</span></span>
+<span class="line marked"><i>356</i><span class="rs-text">        }],</span></span>
+<span class="line marked"><i>357</i><span class="rs-text">    }</span></span>
+<span class="line marked"><i>358</i><span class="rs-text">}</span></span>
+<span class="line marked"><i>359</i><span class="rs-text"></span></span>
+<span class="line marked"><i>360</i><span class="rs-text">#[test]</span></span>
+<span class="line marked"><i>361</i><span class="rs-text"><span class="rs-keyword">fn</span> a_boundary_ahead_of_the_local_posting_skips_a_later_event() {</span></span>
+<span class="line marked"><i>362</i><span class="rs-text">    <span class="rs-keyword">let</span> <span class="rs-keyword">mut</span> early = paired(<span class="rs-literal">&quot;0.05&quot;</span>);</span></span>
+<span class="line marked"><i>363</i><span class="rs-text">    ok(&amp;<span class="rs-keyword">mut</span> early, local_posting(40, 42));</span></span>
+<span class="line marked"><i>364</i><span class="rs-text">    assert_eq!(early.engine_cursor(61, 1).unwrap().log_index, 42);</span></span>
+<span class="line marked"><i>365</i><span class="rs-text">    assert!(matches!(</span></span>
+<span class="line marked"><i>366</i><span class="rs-text">        ok(&amp;<span class="rs-keyword">mut</span> early, local_posting(41, 42)),</span></span>
+<span class="line marked"><i>367</i><span class="rs-text">        DeliveryOutcome::PostingsIngested {</span></span>
+<span class="line marked"><i>368</i><span class="rs-text">            applied: 0,</span></span>
+<span class="line marked"><i>369</i><span class="rs-text">            skipped: 1,</span></span>
+<span class="line marked"><i>370</i><span class="rs-text">            ..</span></span>
+<span class="line marked"><i>371</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>372</i><span class="rs-text">    ));</span></span>
+<span class="line marked"><i>373</i><span class="rs-text">    assert!(!early.posting_applied(61, 41, 0));</span></span>
+<span class="line marked"><i>374</i><span class="rs-text">    assert_eq!(early.order(301).unwrap().filled_volume, f(<span class="rs-literal">&quot;2&quot;</span>));</span></span>
+<span class="line marked"><i>375</i><span class="rs-text">    <span class="rs-keyword">let</span> <span class="rs-keyword">mut</span> ordered = paired(<span class="rs-literal">&quot;0.05&quot;</span>);</span></span>
+<span class="line marked"><i>376</i><span class="rs-text">    ok(&amp;<span class="rs-keyword">mut</span> ordered, local_posting(40, 40));</span></span>
+<span class="line marked"><i>377</i><span class="rs-text">    ok(&amp;<span class="rs-keyword">mut</span> ordered, local_posting(41, 41));</span></span>
+<span class="line marked"><i>378</i><span class="rs-text">    ok(</span></span>
+<span class="line marked"><i>379</i><span class="rs-text">        &amp;<span class="rs-keyword">mut</span> ordered,</span></span>
+<span class="line marked"><i>380</i><span class="rs-text">        DeliveryCommand::ApplyDeliveryPostings {</span></span>
+<span class="line marked"><i>381</i><span class="rs-text">            target: 61,</span></span>
+<span class="line marked"><i>382</i><span class="rs-text">            engine_id: 1,</span></span>
+<span class="line marked"><i>383</i><span class="rs-text">            cursor: EventId {</span></span>
+<span class="line marked"><i>384</i><span class="rs-text">                log_index: 42,</span></span>
+<span class="line marked"><i>385</i><span class="rs-text">                ordinal: 0,</span></span>
+<span class="line marked"><i>386</i><span class="rs-text">            },</span></span>
+<span class="line marked"><i>387</i><span class="rs-text">            postings: vec![],</span></span>
+<span class="line marked"><i>388</i><span class="rs-text">        },</span></span>
+<span class="line marked"><i>389</i><span class="rs-text">    );</span></span>
+<span class="line marked"><i>390</i><span class="rs-text">    assert!(ordered.posting_applied(61, 41, 0));</span></span>
+<span class="line marked"><i>391</i><span class="rs-text">    assert_eq!(ordered.order(301).unwrap().filled_volume, f(<span class="rs-literal">&quot;4&quot;</span>));</span></span>
+<span class="line marked"><i>392</i><span class="rs-text">    assert_eq!(ordered.engine_cursor(61, 1), early.engine_cursor(61, 1));</span></span>
+<span class="line marked"><i>393</i><span class="rs-text">    ordered.validate().unwrap();</span></span>
+<span class="line marked"><i>394</i><span class="rs-text">    early.validate().unwrap();</span></span>
+<span class="line marked"><i>395</i><span class="rs-text">}</span></span>
+<span class="line"><i>396</i><span class="rs-text"></span></span>
+<span class="line"><i>397</i><span class="rs-text">#[test]</span></span>
+<span class="line"><i>398</i><span class="rs-text"><span class="rs-keyword">fn</span> bridge_conflict_and_backing_are_two_independent_checks() {</span></span></code></pre></div></details><button class="complete" aria-pressed="false" type="button">标记学完</button></article></div></main><nav class="bottom" aria-label="前后课程"><div class="wrap"><a class="previous" href="01_cells.html"><small>← 上一课</small>C8.1　一笔成交分给两套账，怎样知道两边都收到？</a><a class="forward" href="03_recovery.html"><small>下一课 →</small>C8.3　一页成交无法入账，什么时候该重试，什么时候必须停下来？</a></div></nav><footer><div class="wrap"><span>Matchengine Raft　/　494d439　·　教学演算</span><a href="#top">回到顶部 ↑</a></div></footer><dialog id="drawer" aria-label="搜索课程"><div class="drawer-head"><div><h2>全部课程</h2><small id="progress">共 400 课</small></div><button type="button" id="close" aria-label="关闭目录">×</button></div><div class="drawer-modes"><button type="button" id="by-course" aria-pressed="true">搜课程</button><button type="button" id="by-term" aria-pressed="false">查术语</button><a href="../../glossary.html">词典</a><a href="../../replay.html">逐笔调试</a></div><input type="search" id="search" placeholder="搜索课名、术语、函数或编号" aria-label="搜索课名、术语、函数或编号"><div id="results"></div></dialog><script src="../../assets/catalog.js"></script><script src="../../assets/terms.js"></script><script src="../../assets/models.js"></script><script src="../../assets/desks.js"></script><script src="../../assets/labs.js"></script><script src="../../assets/studio.js"></script><script src="../../assets/scenes.js"></script><script src="../../assets/options.js"></script><script src="../../assets/delivery.js"></script><script src="../../assets/expiry-scenes.js"></script><script src="../../assets/reader.js"></script><script src="../../assets/learn.js"></script></body></html>

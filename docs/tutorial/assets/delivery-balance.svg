@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 631" width="760" height="631" role="img" aria-labelledby="title desc" font-family="Inter, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+<title id="title">交割以后，把两个人和费用放在一起</title><desc id="desc">每人原有 0.05 BTC。十张一千美元面值从两万到两万五，多头剩 0.059955，空头剩 0.039955，费用累计 0.00009，总量仍为 0.1 BTC。</desc>
+<defs><marker id="head0" markerWidth="5" markerHeight="5" refX="4.5" refY="2.5" orient="auto"><path d="M0 0L5 2.5L0 5Z" fill="#096744"/></marker><marker id="head1" markerWidth="5" markerHeight="5" refX="4.5" refY="2.5" orient="auto"><path d="M0 0L5 2.5L0 5Z" fill="#903914"/></marker></defs>
+<rect x="1" y="1" width="758" height="629" fill="#f5faf7" stroke="#cbdcd3" stroke-width="1.6" rx="17"/>
+<rect x="29" y="26" width="9" height="24" fill="#096744" stroke="#096744" stroke-width="1.6" rx="2"/>
+<text x="50" y="47" text-anchor="start" font-size="18" font-weight="650" fill="#096744">交割　/　收据对账</text>
+<text x="728" y="47" text-anchor="end" font-size="15" font-weight="650" fill="#096744" font-family="ui-monospace,monospace">MATCHENGINE RAFT</text>
+<text x="28" y="91" text-anchor="start" font-size="29" font-weight="720" fill="#142b24">交割以后，把两个人和费用放在一起</text>
+<text x="28" y="133" text-anchor="start" font-size="17" font-weight="500" fill="#42594f">金额为 BTC。把抵押留在每个人自己的合计栏里，释放时就不用再加一次。</text>
+<text x="38" y="188" text-anchor="start" font-size="19" font-weight="620" fill="#42594f">步骤</text>
+<text x="268" y="188" text-anchor="middle" font-size="19" font-weight="680" fill="#096744">甲 · 多头</text>
+<text x="457" y="188" text-anchor="middle" font-size="19" font-weight="680" fill="#096744">乙 · 空头</text>
+<text x="639" y="188" text-anchor="middle" font-size="19" font-weight="680" fill="#096744">费用账户</text>
+<path d="M28 208L732 208" fill="none" stroke-width="1.6" stroke="#cbdcd3"/>
+<text x="39" y="243" text-anchor="start" font-size="18" font-weight="565" fill="#142b24">入金</text>
+<text x="268" y="243" text-anchor="middle" font-size="19" font-weight="620" fill="#096744" font-family="ui-monospace,monospace">0.050000</text>
+<text x="457" y="243" text-anchor="middle" font-size="19" font-weight="620" fill="#096744" font-family="ui-monospace,monospace">0.050000</text>
+<text x="639" y="243" text-anchor="middle" font-size="19" font-weight="620" fill="#096744" font-family="ui-monospace,monospace">0</text>
+<path d="M28 265L732 265" fill="none" stroke-width="1.6" stroke="#cbdcd3"/>
+<text x="39" y="300" text-anchor="start" font-size="18" font-weight="565" fill="#142b24">开仓扣费</text>
+<text x="268" y="300" text-anchor="middle" font-size="19" font-weight="620" fill="#903914" font-family="ui-monospace,monospace">−0.000025</text>
+<text x="457" y="300" text-anchor="middle" font-size="19" font-weight="620" fill="#903914" font-family="ui-monospace,monospace">−0.000025</text>
+<text x="639" y="300" text-anchor="middle" font-size="19" font-weight="620" fill="#096744" font-family="ui-monospace,monospace">+0.000050</text>
+<path d="M28 322L732 322" fill="none" stroke-width="1.6" stroke="#cbdcd3"/>
+<text x="39" y="357" text-anchor="start" font-size="18" font-weight="565" fill="#142b24">交割毛损益</text>
+<text x="268" y="357" text-anchor="middle" font-size="19" font-weight="620" fill="#096744" font-family="ui-monospace,monospace">+0.010000</text>
+<text x="457" y="357" text-anchor="middle" font-size="19" font-weight="620" fill="#903914" font-family="ui-monospace,monospace">−0.010000</text>
+<text x="639" y="357" text-anchor="middle" font-size="19" font-weight="620" fill="#096744" font-family="ui-monospace,monospace">0</text>
+<path d="M28 379L732 379" fill="none" stroke-width="1.6" stroke="#cbdcd3"/>
+<text x="39" y="414" text-anchor="start" font-size="18" font-weight="565" fill="#142b24">交割扣费</text>
+<text x="268" y="414" text-anchor="middle" font-size="19" font-weight="620" fill="#903914" font-family="ui-monospace,monospace">−0.000020</text>
+<text x="457" y="414" text-anchor="middle" font-size="19" font-weight="620" fill="#903914" font-family="ui-monospace,monospace">−0.000020</text>
+<text x="639" y="414" text-anchor="middle" font-size="19" font-weight="620" fill="#096744" font-family="ui-monospace,monospace">+0.000040</text>
+<rect x="28" y="436" width="704" height="53" fill="#bff4d9" stroke="#bff4d9" stroke-width="1.6" rx="7"/>
+<text x="39" y="471" text-anchor="start" font-size="18" font-weight="700" fill="#142b24">最终余额</text>
+<text x="268" y="471" text-anchor="middle" font-size="19" font-weight="620" fill="#142b24" font-family="ui-monospace,monospace">0.059955</text>
+<text x="457" y="471" text-anchor="middle" font-size="19" font-weight="620" fill="#142b24" font-family="ui-monospace,monospace">0.039955</text>
+<text x="639" y="471" text-anchor="middle" font-size="19" font-weight="620" fill="#142b24" font-family="ui-monospace,monospace">0.000090</text>
+<text x="380" y="541" text-anchor="middle" font-size="20" font-weight="700" fill="#142b24" font-family="ui-monospace,monospace">0.059955 + 0.039955 + 0.000090 = 0.100000 BTC</text>
+<path d="M28 572L732 572" fill="none" stroke-width="1.6" stroke="#cbdcd3"/>
+<text x="32" y="608" text-anchor="start" font-size="17" font-weight="550" fill="#42594f">成交和交割费率均为五个基点。开仓时按 0.05 算费，交割时按 0.04 算费。</text>
+</svg>

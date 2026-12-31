@@ -15,6 +15,8 @@
     "test:offline": "node tests/offline.cjs",
     "test:commands": "node tests/commands.mjs",
     "test:worker": "node tests/rust-examples.mjs --worker",
-    "test:rust": "node tests/rust-examples.mjs"
+    "test:options": "node tests/rust-examples.mjs --options",
+    "test:delivery": "node tests/rust-examples.mjs --delivery",
+    "test:rust": "node tests/rust-examples.mjs && npm run test:options && npm run test:delivery"
   }
 }

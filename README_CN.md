@@ -29,7 +29,7 @@
 
 <sub>[English README](./README.md)</sub>
 
-**[从零设计交易系统 · 交互课程](docs/tutorial/README.md)**　跟一笔限价单学撮合、现货结算与永续风控，完成毕业设计后进入 [Rust 源码走读](docs/tutorial/source/README.md)。
+**[从零设计交易系统 · 交互课程](docs/tutorial/README.md)**　从撮合、现货结算与永续风控学到[期权](docs/tutorial/options/README.md)和[反向交割合约](docs/tutorial/delivery/README.md)，完成独立设计后进入 [Rust 源码走读](docs/tutorial/source/README.md)。
 
 Matchengine Raft 是一个用 Rust 编写的**通用撮合、账本与清算基础设施项目**，为技术实验提供确定性
 价格—时间撮合引擎、复制账本与清算流程、行情传输和 Kubernetes 原生运维能力。它**不是**开箱即用的

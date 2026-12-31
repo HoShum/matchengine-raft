@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 626" width="760" height="626" role="img" aria-labelledby="title desc" font-family="Inter, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+<title id="title">把二十次重新定价放在同一张表里</title><desc id="desc">标的五档、年化波动率两档、时间两档。看涨空仓回购最贵的情景为今天标的 120、年化波动率 30%，每张多付约 1747.50。</desc>
+<defs><marker id="head0" markerWidth="5" markerHeight="5" refX="4.5" refY="2.5" orient="auto"><path d="M0 0L5 2.5L0 5Z" fill="#096744"/></marker><marker id="head1" markerWidth="5" markerHeight="5" refX="4.5" refY="2.5" orient="auto"><path d="M0 0L5 2.5L0 5Z" fill="#903914"/></marker></defs>
+<rect x="1" y="1" width="758" height="624" fill="#f5faf7" stroke="#cbdcd3" stroke-width="1.6" rx="17"/>
+<rect x="29" y="26" width="9" height="24" fill="#096744" stroke="#096744" stroke-width="1.6" rx="2"/>
+<text x="50" y="47" text-anchor="start" font-size="18" font-weight="650" fill="#096744">期权　/　压力损失</text>
+<text x="728" y="47" text-anchor="end" font-size="15" font-weight="650" fill="#096744" font-family="ui-monospace,monospace">MATCHENGINE RAFT</text>
+<text x="28" y="91" text-anchor="start" font-size="29" font-weight="720" fill="#142b24">把二十次重新定价放在同一张表里</text>
+<text x="28" y="132" text-anchor="start" font-size="17" font-weight="500" fill="#42594f">按今天每份约 7.9656 为基准。每张 100 份，格内为新增回购成本，单位美元。</text>
+<text x="32" y="186" text-anchor="start" font-size="17" font-weight="600" fill="#42594f">波动与时点</text>
+<text x="214" y="186" text-anchor="middle" font-size="20" font-weight="680" fill="#096744" font-family="ui-monospace,monospace">80</text>
+<text x="330" y="186" text-anchor="middle" font-size="20" font-weight="680" fill="#096744" font-family="ui-monospace,monospace">90</text>
+<text x="446" y="186" text-anchor="middle" font-size="20" font-weight="680" fill="#096744" font-family="ui-monospace,monospace">100</text>
+<text x="562" y="186" text-anchor="middle" font-size="20" font-weight="680" fill="#096744" font-family="ui-monospace,monospace">110</text>
+<text x="678" y="186" text-anchor="middle" font-size="20" font-weight="680" fill="#096744" font-family="ui-monospace,monospace">120</text>
+<text x="32" y="241" text-anchor="start" font-size="17" font-weight="600" fill="#142b24">20%　今天</text>
+<rect x="160" y="205" width="108" height="58" fill="#ffffff" stroke="#cbdcd3" stroke-width="1.6" rx="8"/>
+<text x="214" y="241" text-anchor="middle" font-size="18" font-weight="555" fill="#42594f" font-family="ui-monospace,monospace">0</text>
+<rect x="276" y="205" width="108" height="58" fill="#ffffff" stroke="#cbdcd3" stroke-width="1.6" rx="8"/>
+<text x="330" y="241" text-anchor="middle" font-size="18" font-weight="555" fill="#42594f" font-family="ui-monospace,monospace">0</text>
+<rect x="392" y="205" width="108" height="58" fill="#ffffff" stroke="#cbdcd3" stroke-width="1.6" rx="8"/>
+<text x="446" y="241" text-anchor="middle" font-size="18" font-weight="555" fill="#42594f" font-family="ui-monospace,monospace">0</text>
+<rect x="508" y="205" width="108" height="58" fill="#e0f1e8" stroke="#cbdcd3" stroke-width="1.6" rx="8"/>
+<text x="562" y="241" text-anchor="middle" font-size="18" font-weight="555" fill="#142b24" font-family="ui-monospace,monospace">632.64</text>
+<rect x="624" y="205" width="108" height="58" fill="#c6e7d4" stroke="#cbdcd3" stroke-width="1.6" rx="8"/>
+<text x="678" y="241" text-anchor="middle" font-size="18" font-weight="555" fill="#142b24" font-family="ui-monospace,monospace">1418.17</text>
+<text x="32" y="311" text-anchor="start" font-size="17" font-weight="600" fill="#142b24">20%　明天</text>
+<rect x="160" y="275" width="108" height="58" fill="#ffffff" stroke="#cbdcd3" stroke-width="1.6" rx="8"/>
+<text x="214" y="311" text-anchor="middle" font-size="18" font-weight="555" fill="#42594f" font-family="ui-monospace,monospace">0</text>
+<rect x="276" y="275" width="108" height="58" fill="#ffffff" stroke="#cbdcd3" stroke-width="1.6" rx="8"/>
+<text x="330" y="311" text-anchor="middle" font-size="18" font-weight="555" fill="#42594f" font-family="ui-monospace,monospace">0</text>
+<rect x="392" y="275" width="108" height="58" fill="#ffffff" stroke="#cbdcd3" stroke-width="1.6" rx="8"/>
+<text x="446" y="311" text-anchor="middle" font-size="18" font-weight="555" fill="#42594f" font-family="ui-monospace,monospace">0</text>
+<rect x="508" y="275" width="108" height="58" fill="#e0f1e8" stroke="#cbdcd3" stroke-width="1.6" rx="8"/>
+<text x="562" y="311" text-anchor="middle" font-size="18" font-weight="555" fill="#142b24" font-family="ui-monospace,monospace">631.63</text>
+<rect x="624" y="275" width="108" height="58" fill="#c6e7d4" stroke="#cbdcd3" stroke-width="1.6" rx="8"/>
+<text x="678" y="311" text-anchor="middle" font-size="18" font-weight="555" fill="#142b24" font-family="ui-monospace,monospace">1417.38</text>
+<text x="32" y="381" text-anchor="start" font-size="17" font-weight="600" fill="#142b24">30%　今天</text>
+<rect x="160" y="345" width="108" height="58" fill="#ffffff" stroke="#cbdcd3" stroke-width="1.6" rx="8"/>
+<text x="214" y="381" text-anchor="middle" font-size="18" font-weight="555" fill="#42594f" font-family="ui-monospace,monospace">0</text>
+<rect x="276" y="345" width="108" height="58" fill="#ffffff" stroke="#cbdcd3" stroke-width="1.6" rx="8"/>
+<text x="330" y="381" text-anchor="middle" font-size="18" font-weight="555" fill="#42594f" font-family="ui-monospace,monospace">0</text>
+<rect x="392" y="345" width="108" height="58" fill="#e0f1e8" stroke="#cbdcd3" stroke-width="1.6" rx="8"/>
+<text x="446" y="381" text-anchor="middle" font-size="18" font-weight="555" fill="#142b24" font-family="ui-monospace,monospace">395.80</text>
+<rect x="508" y="345" width="108" height="58" fill="#c6e7d4" stroke="#cbdcd3" stroke-width="1.6" rx="8"/>
+<text x="562" y="381" text-anchor="middle" font-size="18" font-weight="555" fill="#142b24" font-family="ui-monospace,monospace">1017.54</text>
+<rect x="624" y="345" width="108" height="58" fill="#ffe297" stroke="#903914" stroke-width="1.6" rx="8"/>
+<text x="678" y="381" text-anchor="middle" font-size="18" font-weight="760" fill="#903914" font-family="ui-monospace,monospace">1747.50</text>
+<text x="32" y="451" text-anchor="start" font-size="17" font-weight="600" fill="#142b24">30%　明天</text>
+<rect x="160" y="415" width="108" height="58" fill="#ffffff" stroke="#cbdcd3" stroke-width="1.6" rx="8"/>
+<text x="214" y="451" text-anchor="middle" font-size="18" font-weight="555" fill="#42594f" font-family="ui-monospace,monospace">0</text>
+<rect x="276" y="415" width="108" height="58" fill="#ffffff" stroke="#cbdcd3" stroke-width="1.6" rx="8"/>
+<text x="330" y="451" text-anchor="middle" font-size="18" font-weight="555" fill="#42594f" font-family="ui-monospace,monospace">0</text>
+<rect x="392" y="415" width="108" height="58" fill="#e0f1e8" stroke="#cbdcd3" stroke-width="1.6" rx="8"/>
+<text x="446" y="451" text-anchor="middle" font-size="18" font-weight="555" fill="#142b24" font-family="ui-monospace,monospace">394.17</text>
+<rect x="508" y="415" width="108" height="58" fill="#c6e7d4" stroke="#cbdcd3" stroke-width="1.6" rx="8"/>
+<text x="562" y="451" text-anchor="middle" font-size="18" font-weight="555" fill="#142b24" font-family="ui-monospace,monospace">1015.93</text>
+<rect x="624" y="415" width="108" height="58" fill="#c6e7d4" stroke="#cbdcd3" stroke-width="1.6" rx="8"/>
+<text x="678" y="451" text-anchor="middle" font-size="18" font-weight="555" fill="#142b24" font-family="ui-monospace,monospace">1746.02</text>
+<text x="30" y="516" text-anchor="start" font-size="18" font-weight="500" fill="#42594f">每格先算新价减原价。买回更便宜时，新增损失填零。</text>
+<text x="30" y="547" text-anchor="start" font-size="18" font-weight="670" fill="#903914">取最大的格子，随后还要和比例、杠杆等要求比较。</text>
+<path d="M28 567L732 567" fill="none" stroke-width="1.6" stroke="#cbdcd3"/>
+<text x="32" y="603" text-anchor="start" font-size="17" font-weight="550" fill="#42594f">零利率、无分红、行权价 100，今天还剩一年。有限情景无法覆盖所有未来。</text>
+</svg>

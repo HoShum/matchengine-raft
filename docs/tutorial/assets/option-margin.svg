@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 645" width="760" height="645" role="img" aria-labelledby="title desc" font-family="Inter, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+<title id="title">同一个卖方，为什么有两个门槛？</title><desc id="desc">每张名义一万美元，压力 1747.50。初始列加入杠杆项 2000，取大乘 1.1 得 2200。维持列取大乘 0.8 得 1398。</desc>
+<defs><marker id="head0" markerWidth="5" markerHeight="5" refX="4.5" refY="2.5" orient="auto"><path d="M0 0L5 2.5L0 5Z" fill="#096744"/></marker><marker id="head1" markerWidth="5" markerHeight="5" refX="4.5" refY="2.5" orient="auto"><path d="M0 0L5 2.5L0 5Z" fill="#903914"/></marker></defs>
+<rect x="1" y="1" width="758" height="643" fill="#f5faf7" stroke="#cbdcd3" stroke-width="1.6" rx="17"/>
+<rect x="29" y="26" width="9" height="24" fill="#096744" stroke="#096744" stroke-width="1.6" rx="2"/>
+<text x="50" y="47" text-anchor="start" font-size="18" font-weight="650" fill="#096744">期权　/　卖方抵押</text>
+<text x="728" y="47" text-anchor="end" font-size="15" font-weight="650" fill="#096744" font-family="ui-monospace,monospace">MATCHENGINE RAFT</text>
+<text x="28" y="91" text-anchor="start" font-size="29" font-weight="720" fill="#142b24">同一个卖方，为什么有两个门槛？</text>
+<text x="28" y="130" text-anchor="start" font-size="17" font-weight="500" fill="#42594f">本题每张名义 10000 美元，获准五倍，所有候选先换成每张美元金额。</text>
+<rect x="28" y="159" width="338" height="270" fill="#ffffff" stroke="#cbdcd3" stroke-width="1.6" rx="11"/>
+<text x="197" y="200" text-anchor="middle" font-size="22" font-weight="690" fill="#142b24">开仓前　初始要求</text>
+<text x="56" y="248" text-anchor="start" font-size="18" font-weight="500" fill="#142b24">压力</text>
+<text x="338" y="248" text-anchor="end" font-size="20" font-weight="540" fill="#42594f">1747.50</text>
+<text x="56" y="298" text-anchor="start" font-size="18" font-weight="500" fill="#142b24">比例</text>
+<text x="338" y="298" text-anchor="end" font-size="20" font-weight="540" fill="#42594f">1000</text>
+<rect x="42" y="319" width="310" height="43" fill="#ffe297" stroke="#ffe297" stroke-width="1.6" rx="6"/>
+<text x="56" y="348" text-anchor="start" font-size="18" font-weight="500" fill="#142b24">杠杆</text>
+<text x="338" y="348" text-anchor="end" font-size="20" font-weight="710" fill="#903914">2000</text>
+<text x="197" y="402" text-anchor="middle" font-size="17" font-weight="600" fill="#903914">最高的是杠杆项</text>
+<path d="M197 431v32" fill="none" stroke-linejoin="round" stroke-width="2.6" stroke="#096744" marker-end="url(#head0)" />
+<rect x="28" y="468" width="338" height="94" fill="#bff4d9" stroke="#096744" stroke-width="1.6" rx="11"/>
+<text x="197" y="502" text-anchor="middle" font-size="19" font-weight="605" fill="#096744" font-family="ui-monospace,monospace">2000 × 1.1</text>
+<text x="197" y="541" text-anchor="middle" font-size="23" font-weight="720" fill="#142b24">向上取整　2200</text>
+<rect x="394" y="159" width="338" height="270" fill="#ffffff" stroke="#cbdcd3" stroke-width="1.6" rx="11"/>
+<text x="563" y="200" text-anchor="middle" font-size="22" font-weight="690" fill="#142b24">持仓中　维持要求</text>
+<rect x="408" y="219" width="310" height="43" fill="#ffe297" stroke="#ffe297" stroke-width="1.6" rx="6"/>
+<text x="422" y="248" text-anchor="start" font-size="18" font-weight="500" fill="#142b24">压力</text>
+<text x="704" y="248" text-anchor="end" font-size="20" font-weight="710" fill="#903914">1747.50</text>
+<text x="422" y="298" text-anchor="start" font-size="18" font-weight="500" fill="#142b24">比例</text>
+<text x="704" y="298" text-anchor="end" font-size="20" font-weight="540" fill="#42594f">800</text>
+<text x="422" y="348" text-anchor="start" font-size="18" font-weight="500" fill="#142b24">杠杆</text>
+<text x="704" y="348" text-anchor="end" font-size="20" font-weight="540" fill="#42594f">不参与</text>
+<text x="563" y="402" text-anchor="middle" font-size="17" font-weight="600" fill="#903914">最高的是压力项</text>
+<path d="M563 431v32" fill="none" stroke-linejoin="round" stroke-width="2.6" stroke="#096744" marker-end="url(#head0)" />
+<rect x="394" y="468" width="338" height="94" fill="#bff4d9" stroke="#096744" stroke-width="1.6" rx="11"/>
+<text x="563" y="502" text-anchor="middle" font-size="19" font-weight="605" fill="#096744" font-family="ui-monospace,monospace">1747.50 × 0.8</text>
+<text x="563" y="541" text-anchor="middle" font-size="23" font-weight="720" fill="#142b24">向上取整　1398</text>
+<path d="M28 586L732 586" fill="none" stroke-width="1.6" stroke="#cbdcd3"/>
+<text x="32" y="622" text-anchor="start" font-size="17" font-weight="550" fill="#42594f">下单时按初始门槛算能否新开。在途委托、实际抵押与持仓维持要求分别记录。</text>
+</svg>

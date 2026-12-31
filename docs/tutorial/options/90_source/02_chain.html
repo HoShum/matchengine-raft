@@ -1,0 +1,272 @@
+<!doctype html>
+<!-- 由 build.mjs 从同名讲义生成。请编辑 Markdown。 -->
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>期权链第一行不见了，应该查目录、报价还是分页？ · 交易系统课</title><link rel="stylesheet" href="../../assets/learn.css"><noscript><style>#menu,.complete,.jump-scene,.player,.meter,.term-filter,.path-tools,.path-stage,.path-dots,.policy-work,.policy-footer,.review-tools,#review-note,.check-question>button,a[href="#draft"],.lab-ui{display:none!important}.hero .wrap{grid-template-columns:1fr}.no-script{font-size:15px;line-height:1.7;padding-block:12px}.no-script a{text-decoration:underline}</style></noscript></head>
+<body data-root="../../" data-id="R4.2"><a class="skip" href="#main">跳至正文</a><header class="top"><div class="wrap"><a class="brand" href="../../learning_roadmap.html"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M2 4H18V9H2ZM10 12H26V17H10ZM2 20H18V25H2Z" fill="currentColor"/></svg>交易系统课</a><nav class="sections" aria-label="本页导航"><a href="#main">导读</a><a href="#lab">实验</a><a href="#tour-controls">逐步走读</a><a href="#quiz">练习</a><a href="#sources">源码</a></nav><a class="md" aria-label="查看本页 Markdown 讲义" href="02_chain.md">MD</a><button type="button" id="menu" aria-haspopup="dialog"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 5h16M2 10h16M2 15h16" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>目录</button></div><div id="read"></div></header>
+<noscript><p class="no-script wrap">当前可阅读讲义、步骤表和源码。播放动画和交互实验需要启用 JavaScript。<a href="../../learning_roadmap.html#route">查找课程</a>　<a href="../../design/workbook.md">纸笔设计手册</a></p></noscript><section class="hero" id="top"><div class="wrap"><div class="intro"><a class="eyebrow" href="../../learning_roadmap.html#R4">源码　/　期权源码</a><h1>期权链第一行不见了，应该查目录、报价还是分页？</h1><p>目录里登记八份合约，画面上按月、权利、行权价排序。第一次看到 31 和 33，第二次跳过两行，却没有看见预期的 32。沿定价进程查每一次筛选，确认报价暂缺会不会把合约从登记表删除。</p><div class="module-pips" aria-label="模块内课程"><span>R4.2</span><a href="01_contract.html" aria-label="R4.1 把一张三月看涨写进系统，为什么要准备三个不同的编号？" title="把一张三月看涨写进系统，为什么要准备三个不同的编号？"></a><a href="02_chain.html" aria-label="R4.2 期权链第一行不见了，应该查目录、报价还是分页？" title="期权链第一行不见了，应该查目录、报价还是分页？" aria-current="page"></a><a href="03_price.html" aria-label="R4.3 估值函数算出 10.4506，怎样不用背公式也能逐行验算？" title="估值函数算出 10.4506，怎样不用背公式也能逐行验算？"></a><a href="04_greeks.html" aria-label="R4.4 定价器和行情表的 Vega 都是 37.52，为什么仍然不能直接照抄？" title="定价器和行情表的 Vega 都是 37.52，为什么仍然不能直接照抄？"></a><a href="05_iv.html" aria-label="R4.5 隐含波动率返回了 500%，为什么还要把价格重新算一遍？" title="隐含波动率返回了 500%，为什么还要把价格重新算一遍？"></a><a href="06_mid.html" aria-label="R4.6 买一五元、卖一三元、上次成交四元，为什么独立取中点有值，完整估值却拒绝？" title="买一五元、卖一三元、上次成交四元，为什么独立取中点有值，完整估值却拒绝？"></a><a href="07_sources.html" aria-label="R4.7 三家都报 120，为什么第一轮仍然沿用 100？" title="三家都报 120，为什么第一轮仍然沿用 100？"></a><a href="08_stress.html" aria-label="R4.8 两层风险金额都写 1747.50，为什么要先运行二十次估值？" title="两层风险金额都写 1747.50，为什么要先运行二十次估值？"></a><a href="09_checkpoint.html" aria-label="R4.9 风险版本从七升到八，为什么合约 31 的标记反而没了？" title="风险版本从七升到八，为什么合约 31 的标记反而没了？"></a><a href="10_bridge.html" aria-label="R4.10 现货扣了八百，期权还没到账，哪一条记录决定下一步？" title="现货扣了八百，期权还没到账，哪一条记录决定下一步？"></a><a href="11_buyer.html" aria-label="R4.11 报价要冻结 404，实际只花了 383.80，差价什么时候回来？" title="报价要冻结 404，实际只花了 383.80，差价什么时候回来？"></a><a href="12_writer.html" aria-label="R4.12 卖出一张收四百，为什么仓位却要求初始 2200、维持 1398？" title="卖出一张收四百，为什么仓位却要求初始 2200、维持 1398？"></a><a href="13_limits.html" aria-label="R4.13 按一张询价却看到最多四张，点四张下单为什么报持仓超限？" title="按一张询价却看到最多四张，点四张下单为什么报持仓超限？"></a><a href="14_epoch.html" aria-label="R4.14 版本差五、时间差五秒、保证金多一元，哪一个会拦住卖单？" title="版本差五、时间差五秒、保证金多一元，哪一个会拦住卖单？"></a><a href="15_intent.html" aria-label="R4.15 下单请求在路上丢了回包，重发为何没有第二笔冻结？" title="下单请求在路上丢了回包，重发为何没有第二笔冻结？"></a><a href="16_dispatch.html" aria-label="R4.16 领走任务的进程消失了，第二台机器怎样把订单送到正确的簿？" title="领走任务的进程消失了，第二台机器怎样把订单送到正确的簿？"></a><a href="17_amend.html" aria-label="R4.17 改成五元再买三张，为什么订单总量变成四张？" title="改成五元再买三张，为什么订单总量变成四张？"></a><a href="18_cancel.html" aria-label="R4.18 改完立刻撤，投递进程如何知道该撤 17 还是 18？" title="改完立刻撤，投递进程如何知道该撤 17 还是 18？"></a><a href="19_page.html" aria-label="R4.19 一页回执被拒了，为什么卖方已经拿到第一笔四百？" title="一页回执被拒了，为什么卖方已经拿到第一笔四百？"></a><a href="20_flip.html" aria-label="R4.20 一张多仓卖了三张，怎么查到已实现两百和新空仓四千四保证金？" title="一张多仓卖了三张，怎么查到已实现两百和新空仓四千四保证金？"></a><a href="21_cash.html" aria-label="R4.21 撤单已经退钱，迟到成交又去哪找保证金？" title="撤单已经退钱，迟到成交又去哪找保证金？"></a><a href="22_interest.html" aria-label="R4.22 同一份合约的未平仓量，为什么源码里真的能读到三个数字？" title="同一份合约的未平仓量，为什么源码里真的能读到三个数字？"></a><a href="23_health.html" aria-label="R4.23 可用从五百变两百，健康度没变，为什么下一次报价却让它跌破一？" title="可用从五百变两百，健康度没变，为什么下一次报价却让它跌破一？"></a><a href="24_scan.html" aria-label="R4.24 合约 31 总有人触线，32 和 33 怎样轮到检查？" title="合约 31 总有人触线，32 和 33 怎样轮到检查？"></a><a href="25_close.html" aria-label="R4.25 期权空头已经越线，为什么第一轮只有撤单，第二轮可能连强平都没有？" title="期权空头已经越线，为什么第一轮只有撤单，第二轮可能连强平都没有？"></a><a href="26_deficit.html" aria-label="R4.26 回购一千、费用十、罚金二十，手上只有九百，最后缺多少？" title="回购一千、费用十、罚金二十，手上只有九百，最后缺多少？"></a><a href="27_halt.html" aria-label="R4.27 已经过了期权到期时刻，为什么进程还在撤单？" title="已经过了期权到期时刻，为什么进程还在撤单？"></a><a href="28_price.html" aria-label="R4.28 证据写着三路，109.9、110.1 和 150 为什么最后锁成 110？" title="证据写着三路，109.9、110.1 和 150 为什么最后锁成 110？"></a><a href="29_cursor.html" aria-label="R4.29 期权第二页晚了一秒，为什么改时刻可以、改价格不行？" title="期权第二页晚了一秒，为什么改时刻可以、改价格不行？"></a><a href="30_receipts.html" aria-label="R4.30 买方到账 990，卖方只出了 900，怎样解释清算账户和三十元缺口？" title="买方到账 990，卖方只出了 900，怎样解释清算账户和三十元缺口？"></a><a href="31_admin.html" aria-label="R4.31 期权链需要提前换期，管理关闭能不能改掉已经锁定的 110？" title="期权链需要提前换期，管理关闭能不能改掉已经锁定的 110？"></a><a href="32_restore.html" aria-label="R4.32 新节点第一次上线时旧日志已清，如何证明它接住了半条期权链？" title="新节点第一次上线时旧日志已清，如何证明它接住了半条期权链？"></a></div></div><section class="player" data-scene="sourceTrail" data-frames="[[&quot;走读位置&quot;,&quot;可见行数&quot;,&quot;跳过&quot;,&quot;本页首项&quot;,&quot;读图&quot;],[&quot;把规格缩成定价输入&quot;,&quot;8&quot;,&quot;0&quot;,&quot;待排&quot;,&quot;先分清定价器用到哪些信息。&quot;],[&quot;去掉到期项&quot;,&quot;8&quot;,&quot;0&quot;,&quot;待排&quot;,&quot;本例假定八份还都没有到期。&quot;],[&quot;筛选行情&quot;,&quot;7&quot;,&quot;0&quot;,&quot;待排&quot;,&quot;第二轮 31 没有新鲜报价。&quot;],[&quot;拼接展示行&quot;,&quot;7&quot;,&quot;0&quot;,&quot;待排&quot;,&quot;买卖价和未平仓量有自己的输入来源。&quot;],[&quot;处理查询&quot;,&quot;7&quot;,&quot;2&quot;,&quot;待排&quot;,&quot;每次请求重新读取当前快照。&quot;],[&quot;排序再切页&quot;,&quot;7&quot;,&quot;2&quot;,&quot;34&quot;,&quot;新列表开头变成 33、32、34。&quot;],[&quot;转成波动率点&quot;,&quot;7&quot;,&quot;无&quot;,&quot;按组&quot;,&quot;同一份结果还能生成另一种视图。&quot;]]" aria-label="分步动画"><div class="stage"></div><div class="caption" aria-live="polite"></div><div class="controls"><button type="button" class="play">播放</button><button type="button" class="back" aria-label="上一步">←</button><span class="dots"></span><button type="button" class="next" aria-label="下一步">→</button><select class="speed" aria-label="动画速度"><option value="0.7">0.7×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></div></section></div></section>
+<main id="main"><div class="reading wrap"><aside><a class="backlink" href="../../learning_roadmap.html#R4">期权源码</a><nav aria-label="章节定位"><a href="#topic-1">一条链经过哪些筛选</a><a href="#topic-2">逐步走读 · 一条链经过哪些筛选</a><a href="#topic-3">自己验证</a><a href="#quiz">自检与设计练习</a><a href="#sources">源码核对</a></nav><div class="meter"><span>课程进度</span><span class="progress-text"></span><progress aria-label="全课程已学完课数" max="400" value="0"></progress></div></aside><article><h2 id="topic-1">一条链经过哪些筛选</h2><button class="jump-scene" type="button">回到页首逐步播放 ↑</button><div class="table"><table><thead><tr><th scope="col">走读位置</th><th scope="col">可见行数</th><th scope="col">跳过</th><th scope="col">本页首项</th><th scope="col">读图</th></tr></thead><tbody><tr><td data-label="走读位置">把规格缩成定价输入</td><td data-label="可见行数">8</td><td data-label="跳过">0</td><td data-label="本页首项">待排</td><td data-label="读图">先分清定价器用到哪些信息。</td></tr><tr><td data-label="走读位置">去掉到期项</td><td data-label="可见行数">8</td><td data-label="跳过">0</td><td data-label="本页首项">待排</td><td data-label="读图">本例假定八份还都没有到期。</td></tr><tr><td data-label="走读位置">筛选行情</td><td data-label="可见行数">7</td><td data-label="跳过">0</td><td data-label="本页首项">待排</td><td data-label="读图">第二轮 31 没有新鲜报价。</td></tr><tr><td data-label="走读位置">拼接展示行</td><td data-label="可见行数">7</td><td data-label="跳过">0</td><td data-label="本页首项">待排</td><td data-label="读图">买卖价和未平仓量有自己的输入来源。</td></tr><tr><td data-label="走读位置">处理查询</td><td data-label="可见行数">7</td><td data-label="跳过">2</td><td data-label="本页首项">待排</td><td data-label="读图">每次请求重新读取当前快照。</td></tr><tr><td data-label="走读位置">排序再切页</td><td data-label="可见行数">7</td><td data-label="跳过">2</td><td data-label="本页首项">34</td><td data-label="读图">新列表开头变成 33、32、34。</td></tr><tr><td data-label="走读位置">转成波动率点</td><td data-label="可见行数">7</td><td data-label="跳过">无</td><td data-label="本页首项">按组</td><td data-label="读图">同一份结果还能生成另一种视图。</td></tr></tbody></table></div><section class="lab" id="lab" data-lab="opPage"><div class="lab-intro"><strong>动手试一试</strong>　先显示全部，跳过零行取两行，再设跳过两行。保持偏移不变，让 31 缺报价。抄下消失的一行和真正漏看的合约号，再改为只看看跌。</div><div class="lab-ui"></div></section><h2 id="topic-2">逐步走读 · 一条链经过哪些筛选</h2><div id="tour-controls"></div><section class="tour-step" id="stop-1"><h3><span>01</span> 把规格缩成定价输入</h3><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/options_ledger/src/risk.rs#L27-L52" data-path="options_ledger/src/risk.rs" data-hash="#L27-L52">把规格缩成定价输入</a><small>options_ledger/src/risk.rs 27–52</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>24</i><span class="rs-text"><span class="rs-comment">/// One contract's static terms used by the risk service.</span></span></span>
+<span class="line"><i>25</i><span class="rs-text">#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]</span></span>
+<span class="line"><i>26</i><span class="rs-text">#[serde(rename_all = <span class="rs-literal">&quot;camelCase&quot;</span>)]</span></span>
+<span class="line marked"><i>27</i><span class="rs-text"><span class="rs-keyword">pub</span> <span class="rs-keyword">struct</span> RiskContract {</span></span>
+<span class="line marked"><i>28</i><span class="rs-text">    <span class="rs-keyword">pub</span> contract: ContractId,</span></span>
+<span class="line marked"><i>29</i><span class="rs-text">    <span class="rs-keyword">pub</span> underlying_id: UnderlyingId,</span></span>
+<span class="line marked"><i>30</i><span class="rs-text">    <span class="rs-keyword">pub</span> strike: Fixed,</span></span>
+<span class="line marked"><i>31</i><span class="rs-text">    <span class="rs-keyword">pub</span> expiry_ts: u64,</span></span>
+<span class="line marked"><i>32</i><span class="rs-text">    <span class="rs-keyword">pub</span> right: OptionRight,</span></span>
+<span class="line marked"><i>33</i><span class="rs-text">    <span class="rs-keyword">pub</span> multiplier: Fixed,</span></span>
+<span class="line marked"><i>34</i><span class="rs-text">}</span></span>
+<span class="line marked"><i>35</i><span class="rs-text"></span></span>
+<span class="line marked"><i>36</i><span class="rs-text"><span class="rs-keyword">impl</span> RiskContract {</span></span>
+<span class="line marked"><i>37</i><span class="rs-text">    <span class="rs-keyword">pub</span> <span class="rs-keyword">fn</span> from_spec(spec: &amp;OptionContractSpec) -&gt; Self {</span></span>
+<span class="line marked"><i>38</i><span class="rs-text">        Self {</span></span>
+<span class="line marked"><i>39</i><span class="rs-text">            contract: spec.contract_id,</span></span>
+<span class="line marked"><i>40</i><span class="rs-text">            underlying_id: spec.underlying_id,</span></span>
+<span class="line marked"><i>41</i><span class="rs-text">            strike: spec.strike,</span></span>
+<span class="line marked"><i>42</i><span class="rs-text">            expiry_ts: spec.expiry_ts,</span></span>
+<span class="line marked"><i>43</i><span class="rs-text">            right: spec.right,</span></span>
+<span class="line marked"><i>44</i><span class="rs-text">            multiplier: spec.contract_multiplier,</span></span>
+<span class="line marked"><i>45</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>46</i><span class="rs-text">    }</span></span>
+<span class="line marked"><i>47</i><span class="rs-text"></span></span>
+<span class="line marked"><i>48</i><span class="rs-text">    <span class="rs-keyword">fn</span> pricing_right(<span class="rs-keyword">self</span>) -&gt; PricingRight {</span></span>
+<span class="line marked"><i>49</i><span class="rs-text">        <span class="rs-keyword">match</span> <span class="rs-keyword">self</span>.right {</span></span>
+<span class="line marked"><i>50</i><span class="rs-text">            OptionRight::Call =&gt; PricingRight::Call,</span></span>
+<span class="line marked"><i>51</i><span class="rs-text">            OptionRight::Put =&gt; PricingRight::Put,</span></span>
+<span class="line marked"><i>52</i><span class="rs-text">        }</span></span>
+<span class="line"><i>53</i><span class="rs-text">    }</span></span>
+<span class="line"><i>54</i><span class="rs-text">}</span></span>
+<span class="line"><i>55</i><span class="rs-text"></span></span></code></pre></div><p>RiskContract 留下合约、标的、行权价、到期、权利和乘数。这里没有钱包、冻结和订单队列。定价器输出可展示的风险行，账本仍持有完整规格。不要用定价目录返回行数替代所有登记合约数。</p></section><section class="tour-step" id="stop-2"><h3><span>02</span> 去掉到期项</h3><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/options_ledger/src/bin/options-pricer.rs#L1097-L1119" data-path="options_ledger/src/bin/options-pricer.rs" data-hash="#L1097-L1119">去掉到期项</a><small>options_ledger/src/bin/options-pricer.rs 1097–1119</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>1094</i><span class="rs-text">    pending_move: &amp;<span class="rs-keyword">mut</span> Option&lt;f64&gt;,</span></span>
+<span class="line"><i>1095</i><span class="rs-text">    now: u64,</span></span>
+<span class="line"><i>1096</i><span class="rs-text">) -&gt; Result&lt;Snapshot, String&gt; {</span></span>
+<span class="line marked"><i>1097</i><span class="rs-text">    <span class="rs-comment">// Expired/settled contracts remain in the catalog and contracts file until</span></span></span>
+<span class="line marked"><i>1098</i><span class="rs-text">    <span class="rs-comment">// retention removes them; they have no live marks to evaluate. Keep the</span></span></span>
+<span class="line marked"><i>1099</i><span class="rs-text">    <span class="rs-comment">// underlying index/feed fresh, but publish a healthy empty chain once no</span></span></span>
+<span class="line marked"><i>1100</i><span class="rs-text">    <span class="rs-comment">// contract is live instead of reporting invalid_contract on every tick.</span></span></span>
+<span class="line marked"><i>1101</i><span class="rs-text">    <span class="rs-keyword">let</span> live_contracts: Vec&lt;&amp;RiskContract&gt; = contracts</span></span>
+<span class="line marked"><i>1102</i><span class="rs-text">        .iter()</span></span>
+<span class="line marked"><i>1103</i><span class="rs-text">        .filter(|contract| contract.expiry_ts &gt; now)</span></span>
+<span class="line marked"><i>1104</i><span class="rs-text">        .collect();</span></span>
+<span class="line marked"><i>1105</i><span class="rs-text">    <span class="rs-keyword">if</span> live_contracts.is_empty() {</span></span>
+<span class="line marked"><i>1106</i><span class="rs-text">        <span class="rs-keyword">let</span> underlying =</span></span>
+<span class="line marked"><i>1107</i><span class="rs-text">            <span class="rs-keyword">match</span> fetch_underlying(opt, client, previous_price, pending_move, now).<span class="rs-keyword">await</span> {</span></span>
+<span class="line marked"><i>1108</i><span class="rs-text">                <span class="rs-keyword">Ok</span>(underlying) =&gt; underlying,</span></span>
+<span class="line marked"><i>1109</i><span class="rs-text">                <span class="rs-keyword">Err</span>(error) =&gt; <span class="rs-keyword">match</span> *previous_price {</span></span>
+<span class="line marked"><i>1110</i><span class="rs-text">                    <span class="rs-keyword">Some</span>(price) <span class="rs-keyword">if</span> price.is_finite() &amp;&amp; price &gt; 0.0 =&gt; UnderlyingResult {</span></span>
+<span class="line marked"><i>1111</i><span class="rs-text">                        price: Fixed::from(price),</span></span>
+<span class="line marked"><i>1112</i><span class="rs-text">                        ts_ms: now,</span></span>
+<span class="line marked"><i>1113</i><span class="rs-text">                    },</span></span>
+<span class="line marked"><i>1114</i><span class="rs-text">                    _ =&gt; <span class="rs-keyword">return</span> <span class="rs-keyword">Err</span>(error),</span></span>
+<span class="line marked"><i>1115</i><span class="rs-text">                },</span></span>
+<span class="line marked"><i>1116</i><span class="rs-text">            };</span></span>
+<span class="line marked"><i>1117</i><span class="rs-text">        <span class="rs-keyword">return</span> <span class="rs-keyword">Ok</span>(empty_snapshot(params, &amp;underlying, now));</span></span>
+<span class="line marked"><i>1118</i><span class="rs-text">    }</span></span>
+<span class="line marked"><i>1119</i><span class="rs-text">    <span class="rs-keyword">let</span> underlying = fetch_underlying(opt, client, previous_price, pending_move, now).<span class="rs-keyword">await</span>?;</span></span>
+<span class="line"><i>1120</i><span class="rs-text">    <span class="rs-keyword">let</span> quotes = fetch_quotes(opt, client, now).<span class="rs-keyword">await</span>?;</span></span>
+<span class="line"><i>1121</i><span class="rs-text">    <span class="rs-keyword">let</span> quote_by_contract: BTreeMap&lt;u32, OptionQuote&gt; = quotes</span></span>
+<span class="line"><i>1122</i><span class="rs-text">        .into_iter()</span></span></code></pre></div><p>只有到期严格晚于当前时刻的合约才参与这一轮定价。如果一个都没有，代码尝试获取标的并可回退上次正价，构造正常空快照。此时目录仍可保留旧合约，空链不一定代表进程损坏。</p></section><section class="tour-step" id="stop-3"><h3><span>03</span> 筛选行情</h3><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/options_ledger/src/bin/options-pricer.rs#L1120-L1139" data-path="options_ledger/src/bin/options-pricer.rs" data-hash="#L1120-L1139">筛选行情</a><small>options_ledger/src/bin/options-pricer.rs 1120–1139</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>1117</i><span class="rs-text">        <span class="rs-keyword">return</span> <span class="rs-keyword">Ok</span>(empty_snapshot(params, &amp;underlying, now));</span></span>
+<span class="line"><i>1118</i><span class="rs-text">    }</span></span>
+<span class="line"><i>1119</i><span class="rs-text">    <span class="rs-keyword">let</span> underlying = fetch_underlying(opt, client, previous_price, pending_move, now).<span class="rs-keyword">await</span>?;</span></span>
+<span class="line marked"><i>1120</i><span class="rs-text">    <span class="rs-keyword">let</span> quotes = fetch_quotes(opt, client, now).<span class="rs-keyword">await</span>?;</span></span>
+<span class="line marked"><i>1121</i><span class="rs-text">    <span class="rs-keyword">let</span> quote_by_contract: BTreeMap&lt;u32, OptionQuote&gt; = quotes</span></span>
+<span class="line marked"><i>1122</i><span class="rs-text">        .into_iter()</span></span>
+<span class="line marked"><i>1123</i><span class="rs-text">        .filter(|quote| !quote.is_stale(now, opt.quote_max_age_ms))</span></span>
+<span class="line marked"><i>1124</i><span class="rs-text">        .map(|quote| (quote.contract, quote))</span></span>
+<span class="line marked"><i>1125</i><span class="rs-text">        .collect();</span></span>
+<span class="line marked"><i>1126</i><span class="rs-text">    <span class="rs-keyword">let</span> <span class="rs-keyword">mut</span> evaluated = Vec::new();</span></span>
+<span class="line marked"><i>1127</i><span class="rs-text">    <span class="rs-keyword">let</span> <span class="rs-keyword">mut</span> errors = Vec::new();</span></span>
+<span class="line marked"><i>1128</i><span class="rs-text">    <span class="rs-keyword">for</span> contract <span class="rs-keyword">in</span> live_contracts {</span></span>
+<span class="line marked"><i>1129</i><span class="rs-text">        <span class="rs-keyword">let</span> <span class="rs-keyword">Some</span>(quote) = quote_by_contract.get(&amp;contract.contract).copied() <span class="rs-keyword">else</span> {</span></span>
+<span class="line marked"><i>1130</i><span class="rs-text">            <span class="rs-keyword">continue</span>;</span></span>
+<span class="line marked"><i>1131</i><span class="rs-text">        };</span></span>
+<span class="line marked"><i>1132</i><span class="rs-text">        <span class="rs-keyword">match</span> evaluate_contract(params, *contract, quote, underlying.price, now) {</span></span>
+<span class="line marked"><i>1133</i><span class="rs-text">            <span class="rs-keyword">Ok</span>(option) =&gt; evaluated.push(option),</span></span>
+<span class="line marked"><i>1134</i><span class="rs-text">            <span class="rs-keyword">Err</span>(error) =&gt; errors.push(format!(<span class="rs-literal">&quot;{}: {}&quot;</span>, contract.contract, error.reason())),</span></span>
+<span class="line marked"><i>1135</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>1136</i><span class="rs-text">    }</span></span>
+<span class="line marked"><i>1137</i><span class="rs-text">    <span class="rs-keyword">if</span> evaluated.is_empty() {</span></span>
+<span class="line marked"><i>1138</i><span class="rs-text">        <span class="rs-keyword">return</span> <span class="rs-keyword">Err</span>(format!(<span class="rs-literal">&quot;no evaluated contracts ({})&quot;</span>, errors.join(<span class="rs-literal">&quot;, &quot;</span>)));</span></span>
+<span class="line marked"><i>1139</i><span class="rs-text">    }</span></span>
+<span class="line"><i>1140</i><span class="rs-text">    <span class="rs-keyword">let</span> rows = evaluated</span></span>
+<span class="line"><i>1141</i><span class="rs-text">        .iter()</span></span>
+<span class="line"><i>1142</i><span class="rs-text">        .map(ChainRow::from_evaluated)</span></span></code></pre></div><p>先过滤旧报价，再按合约号取出对应报价。没有就跳过，求值失败则记录原因。若有在期合约却没有任何一次求值成功，会返回错误。这个分支与上一站自然到期的空集合不同。</p></section><section class="tour-step" id="stop-4"><h3><span>04</span> 拼接展示行</h3><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/options_ledger/src/risk.rs#L370-L391" data-path="options_ledger/src/risk.rs" data-hash="#L370-L391">拼接展示行</a><small>options_ledger/src/risk.rs 370–391</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>367</i><span class="rs-text">    <span class="rs-keyword">pub</span> ts_ms: u64,</span></span>
+<span class="line"><i>368</i><span class="rs-text">}</span></span>
+<span class="line"><i>369</i><span class="rs-text"></span></span>
+<span class="line marked"><i>370</i><span class="rs-text"><span class="rs-keyword">impl</span> ChainRow {</span></span>
+<span class="line marked"><i>371</i><span class="rs-text">    <span class="rs-keyword">pub</span> <span class="rs-keyword">fn</span> from_evaluated(option: &amp;EvaluatedOption) -&gt; Self {</span></span>
+<span class="line marked"><i>372</i><span class="rs-text">        Self {</span></span>
+<span class="line marked"><i>373</i><span class="rs-text">            contract: option.contract.contract,</span></span>
+<span class="line marked"><i>374</i><span class="rs-text">            expiry_ts: option.contract.expiry_ts,</span></span>
+<span class="line marked"><i>375</i><span class="rs-text">            right: option.contract.right,</span></span>
+<span class="line marked"><i>376</i><span class="rs-text">            strike: option.contract.strike,</span></span>
+<span class="line marked"><i>377</i><span class="rs-text">            bid: option.quote.bid,</span></span>
+<span class="line marked"><i>378</i><span class="rs-text">            ask: option.quote.ask,</span></span>
+<span class="line marked"><i>379</i><span class="rs-text">            last: option.quote.last,</span></span>
+<span class="line marked"><i>380</i><span class="rs-text">            mark: option.mark,</span></span>
+<span class="line marked"><i>381</i><span class="rs-text">            iv: option.iv,</span></span>
+<span class="line marked"><i>382</i><span class="rs-text">            bid_iv: option.bid_iv,</span></span>
+<span class="line marked"><i>383</i><span class="rs-text">            ask_iv: option.ask_iv,</span></span>
+<span class="line marked"><i>384</i><span class="rs-text">            greeks: option.greeks,</span></span>
+<span class="line marked"><i>385</i><span class="rs-text">            open_interest: option.quote.open_interest,</span></span>
+<span class="line marked"><i>386</i><span class="rs-text">            volume: option.quote.volume,</span></span>
+<span class="line marked"><i>387</i><span class="rs-text">            stress_im_per_contract: option.stress_im_per_contract,</span></span>
+<span class="line marked"><i>388</i><span class="rs-text">            stress_mm_per_contract: option.stress_mm_per_contract,</span></span>
+<span class="line marked"><i>389</i><span class="rs-text">            ts_ms: option.quote.ts_ms,</span></span>
+<span class="line marked"><i>390</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>391</i><span class="rs-text">    }</span></span>
+<span class="line"><i>392</i><span class="rs-text">}</span></span>
+<span class="line"><i>393</i><span class="rs-text"></span></span>
+<span class="line"><i>394</i><span class="rs-text"><span class="rs-comment">/// One page of the chain, sorted by expiry, right (call first), strike and id.</span></span></span></code></pre></div><p>合约条款来自定价规格，买卖、最近成交、未平仓量、成交量和观测时间来自报价，标记、波动率、敏感度与压力金额则来自求值结果。发现某个字段滞后时，应顺着它对应的来源追查。</p></section><section class="tour-step" id="stop-5"><h3><span>05</span> 处理查询</h3><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/options_ledger/src/bin/options-pricer.rs#L1620-L1656" data-path="options_ledger/src/bin/options-pricer.rs" data-hash="#L1620-L1656">处理查询</a><small>options_ledger/src/bin/options-pricer.rs 1620–1656</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>1617</i><span class="rs-text">    }</span></span>
+<span class="line"><i>1618</i><span class="rs-text">}</span></span>
+<span class="line"><i>1619</i><span class="rs-text"></span></span>
+<span class="line marked"><i>1620</i><span class="rs-text"><span class="rs-keyword">async</span> <span class="rs-keyword">fn</span> chain_handler(</span></span>
+<span class="line marked"><i>1621</i><span class="rs-text">    State(state): State&lt;HttpState&gt;,</span></span>
+<span class="line marked"><i>1622</i><span class="rs-text">    Query(query): Query&lt;ChainQuery&gt;,</span></span>
+<span class="line marked"><i>1623</i><span class="rs-text">) -&gt; <span class="rs-keyword">impl</span> IntoResponse {</span></span>
+<span class="line marked"><i>1624</i><span class="rs-text">    <span class="rs-keyword">let</span> guard = state.latest.read().<span class="rs-keyword">await</span>;</span></span>
+<span class="line marked"><i>1625</i><span class="rs-text">    <span class="rs-keyword">let</span> <span class="rs-keyword">Some</span>(snapshot) = guard.as_ref() <span class="rs-keyword">else</span> {</span></span>
+<span class="line marked"><i>1626</i><span class="rs-text">        <span class="rs-keyword">return</span> (</span></span>
+<span class="line marked"><i>1627</i><span class="rs-text">            StatusCode::SERVICE_UNAVAILABLE,</span></span>
+<span class="line marked"><i>1628</i><span class="rs-text">            Json(json!({<span class="rs-literal">&quot;error&quot;</span>: <span class="rs-literal">&quot;no snapshot&quot;</span>})),</span></span>
+<span class="line marked"><i>1629</i><span class="rs-text">        );</span></span>
+<span class="line marked"><i>1630</i><span class="rs-text">    };</span></span>
+<span class="line marked"><i>1631</i><span class="rs-text">    <span class="rs-keyword">if</span> <span class="rs-keyword">let</span> <span class="rs-keyword">Some</span>(underlying) = query.underlying</span></span>
+<span class="line marked"><i>1632</i><span class="rs-text">        &amp;&amp; underlying != snapshot.underlying</span></span>
+<span class="line marked"><i>1633</i><span class="rs-text">    {</span></span>
+<span class="line marked"><i>1634</i><span class="rs-text">        <span class="rs-keyword">return</span> (</span></span>
+<span class="line marked"><i>1635</i><span class="rs-text">            StatusCode::NOT_FOUND,</span></span>
+<span class="line marked"><i>1636</i><span class="rs-text">            Json(json!({<span class="rs-literal">&quot;error&quot;</span>: <span class="rs-literal">&quot;unknown underlying&quot;</span>})),</span></span>
+<span class="line marked"><i>1637</i><span class="rs-text">        );</span></span>
+<span class="line marked"><i>1638</i><span class="rs-text">    }</span></span>
+<span class="line marked"><i>1639</i><span class="rs-text">    <span class="rs-keyword">let</span> right = <span class="rs-keyword">match</span> query.right.as_deref() {</span></span>
+<span class="line marked"><i>1640</i><span class="rs-text">        <span class="rs-keyword">None</span> | <span class="rs-keyword">Some</span>(<span class="rs-literal">&quot;&quot;</span>) =&gt; <span class="rs-keyword">None</span>,</span></span>
+<span class="line marked"><i>1641</i><span class="rs-text">        <span class="rs-keyword">Some</span>(<span class="rs-literal">&quot;call&quot;</span>) =&gt; <span class="rs-keyword">Some</span>(OptionRight::Call),</span></span>
+<span class="line marked"><i>1642</i><span class="rs-text">        <span class="rs-keyword">Some</span>(<span class="rs-literal">&quot;put&quot;</span>) =&gt; <span class="rs-keyword">Some</span>(OptionRight::Put),</span></span>
+<span class="line marked"><i>1643</i><span class="rs-text">        <span class="rs-keyword">Some</span>(_) =&gt; {</span></span>
+<span class="line marked"><i>1644</i><span class="rs-text">            <span class="rs-keyword">return</span> (</span></span>
+<span class="line marked"><i>1645</i><span class="rs-text">                StatusCode::BAD_REQUEST,</span></span>
+<span class="line marked"><i>1646</i><span class="rs-text">                Json(json!({<span class="rs-literal">&quot;error&quot;</span>: <span class="rs-literal">&quot;right must be call or put&quot;</span>})),</span></span>
+<span class="line marked"><i>1647</i><span class="rs-text">            );</span></span>
+<span class="line marked"><i>1648</i><span class="rs-text">        }</span></span>
+<span class="line marked"><i>1649</i><span class="rs-text">    };</span></span>
+<span class="line marked"><i>1650</i><span class="rs-text">    <span class="rs-keyword">let</span> page = chain_page(</span></span>
+<span class="line marked"><i>1651</i><span class="rs-text">        snapshot.rows.clone(),</span></span>
+<span class="line marked"><i>1652</i><span class="rs-text">        query.expiry_ts,</span></span>
+<span class="line marked"><i>1653</i><span class="rs-text">        right,</span></span>
+<span class="line marked"><i>1654</i><span class="rs-text">        query.offset,</span></span>
+<span class="line marked"><i>1655</i><span class="rs-text">        query.limit.unwrap_or(100),</span></span>
+<span class="line marked"><i>1656</i><span class="rs-text">    );</span></span>
+<span class="line"><i>1657</i><span class="rs-text">    (</span></span>
+<span class="line"><i>1658</i><span class="rs-text">        StatusCode::OK,</span></span>
+<span class="line"><i>1659</i><span class="rs-text">        Json(json!({</span></span></code></pre></div><p>先确认已有快照和指定标的，再解析权利类型。默认页长一百。调用时克隆当前快照里的行，并传入到期筛选、权利、偏移和页长。这个调用没有接收上一页固定下来的快照标识。</p></section><section class="tour-step" id="stop-6"><h3><span>06</span> 排序再切页</h3><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/options_ledger/src/risk.rs#L404-L436" data-path="options_ledger/src/risk.rs" data-hash="#L404-L436">排序再切页</a><small>options_ledger/src/risk.rs 404–436</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>401</i><span class="rs-text">    <span class="rs-keyword">pub</span> contracts: Vec&lt;ChainRow&gt;,</span></span>
+<span class="line"><i>402</i><span class="rs-text">}</span></span>
+<span class="line"><i>403</i><span class="rs-text"></span></span>
+<span class="line marked"><i>404</i><span class="rs-text"><span class="rs-keyword">pub</span> <span class="rs-keyword">fn</span> chain_page(</span></span>
+<span class="line marked"><i>405</i><span class="rs-text">    <span class="rs-keyword">mut</span> rows: Vec&lt;ChainRow&gt;,</span></span>
+<span class="line marked"><i>406</i><span class="rs-text">    expiry_ts: Option&lt;u64&gt;,</span></span>
+<span class="line marked"><i>407</i><span class="rs-text">    right: Option&lt;OptionRight&gt;,</span></span>
+<span class="line marked"><i>408</i><span class="rs-text">    offset: usize,</span></span>
+<span class="line marked"><i>409</i><span class="rs-text">    limit: usize,</span></span>
+<span class="line marked"><i>410</i><span class="rs-text">) -&gt; ChainPage {</span></span>
+<span class="line marked"><i>411</i><span class="rs-text">    rows.retain(|row| {</span></span>
+<span class="line marked"><i>412</i><span class="rs-text">        expiry_ts.is_none_or(|expiry| row.expiry_ts == expiry)</span></span>
+<span class="line marked"><i>413</i><span class="rs-text">            &amp;&amp; right.is_none_or(|wanted| row.right == wanted)</span></span>
+<span class="line marked"><i>414</i><span class="rs-text">    });</span></span>
+<span class="line marked"><i>415</i><span class="rs-text">    rows.sort_by_key(|row| {</span></span>
+<span class="line marked"><i>416</i><span class="rs-text">        (</span></span>
+<span class="line marked"><i>417</i><span class="rs-text">            row.expiry_ts,</span></span>
+<span class="line marked"><i>418</i><span class="rs-text">            <span class="rs-keyword">match</span> row.right {</span></span>
+<span class="line marked"><i>419</i><span class="rs-text">                OptionRight::Call =&gt; 0u8,</span></span>
+<span class="line marked"><i>420</i><span class="rs-text">                OptionRight::Put =&gt; 1u8,</span></span>
+<span class="line marked"><i>421</i><span class="rs-text">            },</span></span>
+<span class="line marked"><i>422</i><span class="rs-text">            row.strike,</span></span>
+<span class="line marked"><i>423</i><span class="rs-text">            row.contract,</span></span>
+<span class="line marked"><i>424</i><span class="rs-text">        )</span></span>
+<span class="line marked"><i>425</i><span class="rs-text">    });</span></span>
+<span class="line marked"><i>426</i><span class="rs-text">    <span class="rs-keyword">let</span> total = rows.len();</span></span>
+<span class="line marked"><i>427</i><span class="rs-text">    <span class="rs-keyword">let</span> limit = limit.clamp(1, 500);</span></span>
+<span class="line marked"><i>428</i><span class="rs-text">    <span class="rs-keyword">let</span> offset = offset.min(total);</span></span>
+<span class="line marked"><i>429</i><span class="rs-text">    <span class="rs-keyword">let</span> contracts = rows.into_iter().skip(offset).take(limit).collect();</span></span>
+<span class="line marked"><i>430</i><span class="rs-text">    ChainPage {</span></span>
+<span class="line marked"><i>431</i><span class="rs-text">        total,</span></span>
+<span class="line marked"><i>432</i><span class="rs-text">        offset,</span></span>
+<span class="line marked"><i>433</i><span class="rs-text">        limit,</span></span>
+<span class="line marked"><i>434</i><span class="rs-text">        contracts,</span></span>
+<span class="line marked"><i>435</i><span class="rs-text">    }</span></span>
+<span class="line marked"><i>436</i><span class="rs-text">}</span></span>
+<span class="line"><i>437</i><span class="rs-text"></span></span>
+<span class="line"><i>438</i><span class="rs-text"><span class="rs-comment">/// Observed IV points per expiry/right, sorted by strike.</span></span></span>
+<span class="line"><i>439</i><span class="rs-text">#[derive(Clone, Debug, Serialize, Deserialize)]</span></span></code></pre></div><p>先按条件保留候选，然后依次按到期、看涨优先、行权价和合约号排序。偏移从过滤后的位置算，页长夹在一到五百。第二次跳过的两行里现在多了 32，上一页也没出现过它，整轮就漏看一份。</p></section><section class="tour-step" id="stop-7"><h3><span>07</span> 转成波动率点</h3><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/options_ledger/src/risk.rs#L454-L476" data-path="options_ledger/src/risk.rs" data-hash="#L454-L476">转成波动率点</a><small>options_ledger/src/risk.rs 454–476</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>451</i><span class="rs-text">    <span class="rs-keyword">pub</span> iv: Fixed,</span></span>
+<span class="line"><i>452</i><span class="rs-text">}</span></span>
+<span class="line"><i>453</i><span class="rs-text"></span></span>
+<span class="line marked"><i>454</i><span class="rs-text"><span class="rs-keyword">pub</span> <span class="rs-keyword">fn</span> surfaces(rows: &amp;[ChainRow]) -&gt; Vec&lt;Surface&gt; {</span></span>
+<span class="line marked"><i>455</i><span class="rs-text">    <span class="rs-keyword">let</span> <span class="rs-keyword">mut</span> grouped: BTreeMap&lt;(u64, OptionRight), Vec&lt;SurfacePoint&gt;&gt; = BTreeMap::new();</span></span>
+<span class="line marked"><i>456</i><span class="rs-text">    <span class="rs-keyword">for</span> row <span class="rs-keyword">in</span> rows {</span></span>
+<span class="line marked"><i>457</i><span class="rs-text">        grouped</span></span>
+<span class="line marked"><i>458</i><span class="rs-text">            .entry((row.expiry_ts, row.right))</span></span>
+<span class="line marked"><i>459</i><span class="rs-text">            .or_default()</span></span>
+<span class="line marked"><i>460</i><span class="rs-text">            .push(SurfacePoint {</span></span>
+<span class="line marked"><i>461</i><span class="rs-text">                strike: row.strike,</span></span>
+<span class="line marked"><i>462</i><span class="rs-text">                iv: row.iv,</span></span>
+<span class="line marked"><i>463</i><span class="rs-text">            });</span></span>
+<span class="line marked"><i>464</i><span class="rs-text">    }</span></span>
+<span class="line marked"><i>465</i><span class="rs-text">    grouped</span></span>
+<span class="line marked"><i>466</i><span class="rs-text">        .into_iter()</span></span>
+<span class="line marked"><i>467</i><span class="rs-text">        .map(|((expiry_ts, right), <span class="rs-keyword">mut</span> points)| {</span></span>
+<span class="line marked"><i>468</i><span class="rs-text">            points.sort_by_key(|point| point.strike);</span></span>
+<span class="line marked"><i>469</i><span class="rs-text">            Surface {</span></span>
+<span class="line marked"><i>470</i><span class="rs-text">                expiry_ts,</span></span>
+<span class="line marked"><i>471</i><span class="rs-text">                right,</span></span>
+<span class="line marked"><i>472</i><span class="rs-text">                points,</span></span>
+<span class="line marked"><i>473</i><span class="rs-text">            }</span></span>
+<span class="line marked"><i>474</i><span class="rs-text">        })</span></span>
+<span class="line marked"><i>475</i><span class="rs-text">        .collect()</span></span>
+<span class="line marked"><i>476</i><span class="rs-text">}</span></span>
+<span class="line"><i>477</i><span class="rs-text"></span></span>
+<span class="line"><i>478</i><span class="rs-text"><span class="rs-comment">/// One underlying observation from a configured source.</span></span></span>
+<span class="line"><i>479</i><span class="rs-text">#[derive(Clone, Copy, Debug)]</span></span></code></pre></div><p>按到期和权利分组，再对每组的行权价排序。输出是若干个行权价与隐含波动率的点，没有在两点之间插值。若图表画出一条平滑曲线，需要分清哪些位置有原始观测。</p></section><h2 id="topic-3">自己验证</h2><p><code>cargo test --locked --manifest-path options_ledger/Cargo.toml --lib chain_pages_are_sorted_and_bounded</code></p><p><code>cargo test --locked --manifest-path options_ledger/Cargo.toml --lib surfaces_group_by_expiry_and_right</code></p><p>原测试覆盖相同输入下的顺序、限长与分组。跨刷新实验请切换报价缺失，比较前后快照时间并按合约号核对覆盖范围。</p><h2 id="quiz">自检与设计练习</h2><details class="quiz"><summary>链上查不到一张合约，可以确定已经摘牌吗？</summary><div class="answer"><p>还可能是筛选条件不匹配、已到定价截止、报价缺失、过时或计算失败。最终状态要查合约目录。</p></div></details><details class="quiz"><summary>客户端按合约号去重就能保证不漏吗？</summary><div class="answer"><p>只能避免重复展示，无法找回已经跳过的行。严格导出可以固定一份输入或在快照变化时重新取全量核对。</p></div></details><nav class="related" aria-label="关联课程"><strong>回到原理与设计</strong><a href="../01_rights/07_chain.html"><b>O1.7</b><span>同样写着 Z、100、4，为什么不能互相成交？</span></a><a href="../03_pricer/01_page.html"><b>O3.1</b><span>一张期权链里，为什么翻页会重复一张合约？</span></a><a href="../03_pricer/05_surface.html"><b>O3.5</b><span>波动率微笑是一条线，还是一把分散的点？</span></a><a href="../03_pricer/08_degraded.html"><b>O3.8</b><span>页面有数字、探针也绿，为什么仍然不能放心开仓？</span></a><a href="../09_design/01_charter.html"><b>O9.1</b><span>设计一条只做看跌的期权链，第一张图上写什么？</span></a></nav><h2 id="sources">源码核对</h2><details class="proof"><summary>查询结果自带的时间和分页字段<small>options_ledger/src/bin/options-pricer.rs 1657–1677</small></summary><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/options_ledger/src/bin/options-pricer.rs#L1657-L1677" data-path="options_ledger/src/bin/options-pricer.rs" data-hash="#L1657-L1677">查询结果自带的时间和分页字段</a><small>options_ledger/src/bin/options-pricer.rs 1657–1677</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>1654</i><span class="rs-text">        query.offset,</span></span>
+<span class="line"><i>1655</i><span class="rs-text">        query.limit.unwrap_or(100),</span></span>
+<span class="line"><i>1656</i><span class="rs-text">    );</span></span>
+<span class="line marked"><i>1657</i><span class="rs-text">    (</span></span>
+<span class="line marked"><i>1658</i><span class="rs-text">        StatusCode::OK,</span></span>
+<span class="line marked"><i>1659</i><span class="rs-text">        Json(json!({</span></span>
+<span class="line marked"><i>1660</i><span class="rs-text">            <span class="rs-literal">&quot;underlying&quot;</span>: snapshot.underlying,</span></span>
+<span class="line marked"><i>1661</i><span class="rs-text">            <span class="rs-literal">&quot;underlyingPrice&quot;</span>: snapshot.underlying_price,</span></span>
+<span class="line marked"><i>1662</i><span class="rs-text">            <span class="rs-literal">&quot;underlyingTsMs&quot;</span>: snapshot.mark_view.underlying_ts_ms,</span></span>
+<span class="line marked"><i>1663</i><span class="rs-text">            <span class="rs-literal">&quot;tsMs&quot;</span>: snapshot.ts_ms,</span></span>
+<span class="line marked"><i>1664</i><span class="rs-text">            <span class="rs-literal">&quot;lastAttemptMs&quot;</span>: snapshot.last_attempt_ms,</span></span>
+<span class="line marked"><i>1665</i><span class="rs-text">            <span class="rs-literal">&quot;epoch&quot;</span>: snapshot.epoch,</span></span>
+<span class="line marked"><i>1666</i><span class="rs-text">            <span class="rs-literal">&quot;healthy&quot;</span>: snapshot.healthy,</span></span>
+<span class="line marked"><i>1667</i><span class="rs-text">            <span class="rs-literal">&quot;degraded&quot;</span>: !snapshot.healthy,</span></span>
+<span class="line marked"><i>1668</i><span class="rs-text">            <span class="rs-literal">&quot;sourceError&quot;</span>: snapshot.source_error,</span></span>
+<span class="line marked"><i>1669</i><span class="rs-text">            <span class="rs-literal">&quot;chain&quot;</span>: page,</span></span>
+<span class="line marked"><i>1670</i><span class="rs-text">        })),</span></span>
+<span class="line marked"><i>1671</i><span class="rs-text">    )</span></span>
+<span class="line marked"><i>1672</i><span class="rs-text">}</span></span>
+<span class="line marked"><i>1673</i><span class="rs-text"></span></span>
+<span class="line marked"><i>1674</i><span class="rs-text"><span class="rs-keyword">async</span> <span class="rs-keyword">fn</span> surface_handler(</span></span>
+<span class="line marked"><i>1675</i><span class="rs-text">    State(state): State&lt;HttpState&gt;,</span></span>
+<span class="line marked"><i>1676</i><span class="rs-text">    Query(query): Query&lt;ChainQuery&gt;,</span></span>
+<span class="line marked"><i>1677</i><span class="rs-text">) -&gt; <span class="rs-keyword">impl</span> IntoResponse {</span></span>
+<span class="line"><i>1678</i><span class="rs-text">    <span class="rs-keyword">let</span> guard = state.latest.read().<span class="rs-keyword">await</span>;</span></span>
+<span class="line"><i>1679</i><span class="rs-text">    <span class="rs-keyword">let</span> <span class="rs-keyword">Some</span>(snapshot) = guard.as_ref() <span class="rs-keyword">else</span> {</span></span>
+<span class="line"><i>1680</i><span class="rs-text">        <span class="rs-keyword">return</span> (</span></span></code></pre></div></details><details class="proof"><summary>曲面视图从完整快照另行分组<small>options_ledger/src/bin/options-pricer.rs 1684–1699</small></summary><div class="codebox"><div><div class="code-meta"><a class="source-link" href="https://github.com/HoShum/matchengine-raft/blob/494d439c2aa23b04467e55bb53f6ece86cd7482a/options_ledger/src/bin/options-pricer.rs#L1684-L1699" data-path="options_ledger/src/bin/options-pricer.rs" data-hash="#L1684-L1699">曲面视图从完整快照另行分组</a><small>options_ledger/src/bin/options-pricer.rs 1684–1699</small></div></div><pre tabindex="0" aria-label="Rust 源码"><code><span class="line"><i>1681</i><span class="rs-text">            StatusCode::SERVICE_UNAVAILABLE,</span></span>
+<span class="line"><i>1682</i><span class="rs-text">            Json(json!({<span class="rs-literal">&quot;error&quot;</span>: <span class="rs-literal">&quot;no snapshot&quot;</span>})),</span></span>
+<span class="line"><i>1683</i><span class="rs-text">        );</span></span>
+<span class="line marked"><i>1684</i><span class="rs-text">    };</span></span>
+<span class="line marked"><i>1685</i><span class="rs-text">    <span class="rs-keyword">let</span> <span class="rs-keyword">mut</span> values = surfaces(&amp;snapshot.rows);</span></span>
+<span class="line marked"><i>1686</i><span class="rs-text">    <span class="rs-keyword">if</span> <span class="rs-keyword">let</span> <span class="rs-keyword">Some</span>(expiry) = query.expiry_ts {</span></span>
+<span class="line marked"><i>1687</i><span class="rs-text">        values.retain(|surface| surface.expiry_ts == expiry);</span></span>
+<span class="line marked"><i>1688</i><span class="rs-text">    }</span></span>
+<span class="line marked"><i>1689</i><span class="rs-text">    <span class="rs-keyword">if</span> <span class="rs-keyword">let</span> <span class="rs-keyword">Some</span>(right) = query.right.as_deref() {</span></span>
+<span class="line marked"><i>1690</i><span class="rs-text">        <span class="rs-keyword">let</span> wanted = <span class="rs-keyword">match</span> right {</span></span>
+<span class="line marked"><i>1691</i><span class="rs-text">            <span class="rs-literal">&quot;call&quot;</span> =&gt; OptionRight::Call,</span></span>
+<span class="line marked"><i>1692</i><span class="rs-text">            <span class="rs-literal">&quot;put&quot;</span> =&gt; OptionRight::Put,</span></span>
+<span class="line marked"><i>1693</i><span class="rs-text">            _ =&gt; {</span></span>
+<span class="line marked"><i>1694</i><span class="rs-text">                <span class="rs-keyword">return</span> (</span></span>
+<span class="line marked"><i>1695</i><span class="rs-text">                    StatusCode::BAD_REQUEST,</span></span>
+<span class="line marked"><i>1696</i><span class="rs-text">                    Json(json!({<span class="rs-literal">&quot;error&quot;</span>: <span class="rs-literal">&quot;right must be call or put&quot;</span>})),</span></span>
+<span class="line marked"><i>1697</i><span class="rs-text">                );</span></span>
+<span class="line marked"><i>1698</i><span class="rs-text">            }</span></span>
+<span class="line marked"><i>1699</i><span class="rs-text">        };</span></span>
+<span class="line"><i>1700</i><span class="rs-text">        values.retain(|surface| surface.right == wanted);</span></span>
+<span class="line"><i>1701</i><span class="rs-text">    }</span></span>
+<span class="line"><i>1702</i><span class="rs-text">    (</span></span></code></pre></div></details><button class="complete" aria-pressed="false" type="button">标记学完</button></article></div></main><nav class="bottom" aria-label="前后课程"><div class="wrap"><a class="previous" href="01_contract.html"><small>← 上一课</small>R4.1　把一张三月看涨写进系统，为什么要准备三个不同的编号？</a><a class="forward" href="03_price.html"><small>下一课 →</small>R4.3　估值函数算出 10.4506，怎样不用背公式也能逐行验算？</a></div></nav><footer><div class="wrap"><span>Matchengine Raft　/　494d439　·　教学演算</span><a href="#top">回到顶部 ↑</a></div></footer><dialog id="drawer" aria-label="搜索课程"><div class="drawer-head"><div><h2>全部课程</h2><small id="progress">共 400 课</small></div><button type="button" id="close" aria-label="关闭目录">×</button></div><div class="drawer-modes"><button type="button" id="by-course" aria-pressed="true">搜课程</button><button type="button" id="by-term" aria-pressed="false">查术语</button><a href="../../glossary.html">词典</a><a href="../../replay.html">逐笔调试</a></div><input type="search" id="search" placeholder="搜索课名、术语、函数或编号" aria-label="搜索课名、术语、函数或编号"><div id="results"></div></dialog><script src="../../assets/catalog.js"></script><script src="../../assets/terms.js"></script><script src="../../assets/models.js"></script><script src="../../assets/desks.js"></script><script src="../../assets/labs.js"></script><script src="../../assets/studio.js"></script><script src="../../assets/scenes.js"></script><script src="../../assets/options.js"></script><script src="../../assets/delivery.js"></script><script src="../../assets/expiry-scenes.js"></script><script src="../../assets/reader.js"></script><script src="../../assets/learn.js"></script></body></html>
